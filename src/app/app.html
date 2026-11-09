@@ -1,0 +1,113 @@
+<div class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-amber-200 selection:text-slate-900">
+  
+  <!-- Top Navigation Header -->
+  <app-header />
+
+  <!-- Main View Area -->
+  <main class="flex-1">
+    @switch (quizService.currentPage()) {
+      @case ('landing') {
+        <app-landing />
+      }
+      @case ('register') {
+        <app-register />
+      }
+      @case ('quiz') {
+        <app-quiz-player />
+      }
+      @case ('results') {
+        <app-results />
+      }
+      @case ('leaderboard') {
+        <app-leaderboard />
+      }
+      @case ('curriculum') {
+        <app-curriculum />
+      }
+      @default {
+        <app-landing />
+      }
+    }
+  </main>
+
+  <!-- Clean, Professional Educational Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-8">
+      
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-slate-100">
+        
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-amber-500 flex items-center justify-center text-white font-bold text-sm">
+              &lt;/&gt;
+            </span>
+            <span class="font-extrabold text-slate-900 font-heading text-lg tracking-tight">
+              Young App Builders
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">
+            HTML Champions Challenge · An initiative by <span class="text-slate-700 font-bold">Page Solutions Ltd</span>
+          </p>
+          <p class="text-xs text-amber-600 italic">
+            Learn. Think. Code. Become a Champion!
+          </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="flex flex-wrap items-center gap-6 text-xs font-semibold text-slate-600">
+          <button 
+            type="button" 
+            (click)="quizService.setPage('landing')" 
+            class="hover:text-indigo-600 transition-colors cursor-pointer"
+          >
+            Home
+          </button>
+          <button 
+            type="button" 
+            (click)="quizService.setPage('register')" 
+            class="hover:text-indigo-600 transition-colors cursor-pointer"
+          >
+            Start Quiz
+          </button>
+          <button 
+            type="button" 
+            (click)="quizService.setPage('leaderboard')" 
+            class="hover:text-indigo-600 transition-colors cursor-pointer"
+          >
+            Leaderboard
+          </button>
+          <button 
+            type="button" 
+            (click)="quizService.setPage('curriculum')" 
+            class="hover:text-indigo-600 transition-colors cursor-pointer"
+          >
+            Curriculum Guide
+          </button>
+          <a 
+            href="mailto:techskill.inclusion@gmail.com" 
+            class="text-indigo-600 hover:text-indigo-800 transition-colors flex items-center gap-1"
+          >
+            <mat-icon class="text-xs">email</mat-icon>
+            <span>techskill.inclusion&#64;gmail.com</span>
+          </a>
+        </div>
+
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <p>
+          &copy; 2026 Page Solutions Ltd. Empowering young Nigerian students with essential tech skills.
+        </p>
+        <div class="flex items-center gap-3">
+          <span class="flex items-center gap-1">
+            <mat-icon class="text-xs text-emerald-600">verified</mat-icon> Child Privacy Protected
+          </span>
+          <span>·</span>
+          <span>Free Educational Resource</span>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+</div>

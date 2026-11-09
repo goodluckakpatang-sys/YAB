@@ -1,0 +1,30 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
+import { QuizService } from './services/quiz';
+import { HeaderComponent } from './components/header/header';
+import { LandingComponent } from './components/landing/landing';
+import { RegisterComponent } from './components/register/register';
+import { QuizPlayerComponent } from './components/quiz-player/quiz-player';
+import { ResultsComponent } from './components/results/results';
+import { LeaderboardComponent } from './components/leaderboard/leaderboard';
+import { CurriculumComponent } from './components/curriculum/curriculum';
+
+@Component({
+  selector: 'app-root',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    MatIconModule,
+    HeaderComponent,
+    LandingComponent,
+    RegisterComponent,
+    QuizPlayerComponent,
+    ResultsComponent,
+    LeaderboardComponent,
+    CurriculumComponent,
+  ],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+export class App {
+  readonly quizService = inject(QuizService);
+}

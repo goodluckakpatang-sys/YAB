@@ -1,0 +1,6 @@
+{
+  "name": "Young App Builders – HTML Champions Challenge",
+  "description": "Interactive HTML quiz competition and digital certification platform for Nigerian children aged 7–14 by Page Solutions Ltd.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
