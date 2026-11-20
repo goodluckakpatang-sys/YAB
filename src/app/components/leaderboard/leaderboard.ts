@@ -25,8 +25,77 @@ import { QuizService } from '../../services/quiz';
         </p>
       </div>
 
-      <!-- FILTER TABS (All, Little Coders, Junior Creators, Young Developers) -->
-      <div class="flex items-center justify-center">
+      <!-- FILTER TABS (Quiz Module + Age Track) -->
+      <div class="space-y-3 flex flex-col items-center">
+        <!-- Quiz Filter -->
+        <div class="inline-flex p-1.5 bg-indigo-50 rounded-2xl border border-indigo-200/80 max-w-full overflow-x-auto">
+          <button
+            type="button"
+            (click)="quizService.fetchLeaderboard(quizService.selectedLeaderboardFilter(), 'all')"
+            class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5"
+            [class.bg-white]="quizService.selectedLeaderboardQuizFilter() === 'all'"
+            [class.text-indigo-950]="quizService.selectedLeaderboardQuizFilter() === 'all'"
+            [class.shadow-sm]="quizService.selectedLeaderboardQuizFilter() === 'all'"
+            [class.text-indigo-700]="quizService.selectedLeaderboardQuizFilter() !== 'all'"
+          >
+            <mat-icon class="text-sm">apps</mat-icon>
+            <span>All Quizzes</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="quizService.fetchLeaderboard(quizService.selectedLeaderboardFilter(), 'quiz1')"
+            class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5"
+            [class.bg-white]="quizService.selectedLeaderboardQuizFilter() === 'quiz1'"
+            [class.text-indigo-950]="quizService.selectedLeaderboardQuizFilter() === 'quiz1'"
+            [class.shadow-sm]="quizService.selectedLeaderboardQuizFilter() === 'quiz1'"
+            [class.text-indigo-700]="quizService.selectedLeaderboardQuizFilter() !== 'quiz1'"
+          >
+            <mat-icon class="text-sm">menu_book</mat-icon>
+            <span>Quiz 1: HTML Foundations</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="quizService.fetchLeaderboard(quizService.selectedLeaderboardFilter(), 'quiz2')"
+            class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5"
+            [class.bg-white]="quizService.selectedLeaderboardQuizFilter() === 'quiz2'"
+            [class.text-purple-950]="quizService.selectedLeaderboardQuizFilter() === 'quiz2'"
+            [class.shadow-sm]="quizService.selectedLeaderboardQuizFilter() === 'quiz2'"
+            [class.text-indigo-700]="quizService.selectedLeaderboardQuizFilter() !== 'quiz2'"
+          >
+            <mat-icon class="text-sm">terminal</mat-icon>
+            <span>Quiz 2: First HTML Code</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="quizService.fetchLeaderboard(quizService.selectedLeaderboardFilter(), 'quiz3')"
+            class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5"
+            [class.bg-white]="quizService.selectedLeaderboardQuizFilter() === 'quiz3'"
+            [class.text-emerald-950]="quizService.selectedLeaderboardQuizFilter() === 'quiz3'"
+            [class.shadow-sm]="quizService.selectedLeaderboardQuizFilter() === 'quiz3'"
+            [class.text-indigo-700]="quizService.selectedLeaderboardQuizFilter() !== 'quiz3'"
+          >
+            <mat-icon class="text-sm">image</mat-icon>
+            <span>Quiz 3: HTML Images</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="quizService.fetchLeaderboard(quizService.selectedLeaderboardFilter(), 'quiz4')"
+            class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5"
+            [class.bg-white]="quizService.selectedLeaderboardQuizFilter() === 'quiz4'"
+            [class.text-sky-950]="quizService.selectedLeaderboardQuizFilter() === 'quiz4'"
+            [class.shadow-sm]="quizService.selectedLeaderboardQuizFilter() === 'quiz4'"
+            [class.text-indigo-700]="quizService.selectedLeaderboardQuizFilter() !== 'quiz4'"
+          >
+            <mat-icon class="text-sm">link</mat-icon>
+            <span>Quiz 4: HTML Links</span>
+          </button>
+        </div>
+
+        <!-- Age Track Filter -->
         <div class="inline-flex p-1.5 bg-slate-100 rounded-2xl border border-slate-200/80 max-w-full overflow-x-auto">
           <button
             type="button"
@@ -95,6 +164,9 @@ import { QuizService } from '../../services/quiz';
                 <div class="text-xs text-slate-500 font-medium">
                   {{ second.studentClass }} · Age {{ second.age }}
                 </div>
+                <div class="text-[11px] font-semibold text-indigo-700 mt-0.5">
+                  {{ second.quizTitle || 'Quiz 1: HTML Foundations' }}
+                </div>
               </div>
               <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
                 <div class="text-lg font-mono font-extrabold text-slate-800">
@@ -123,6 +195,9 @@ import { QuizService } from '../../services/quiz';
                 <div class="text-xs text-slate-500 font-medium">
                   {{ first.studentClass }} · Age {{ first.age }}
                 </div>
+                <div class="text-[11px] font-semibold text-indigo-700 mt-0.5">
+                  {{ first.quizTitle || 'Quiz 1: HTML Foundations' }}
+                </div>
               </div>
               <div class="p-3 rounded-2xl bg-amber-100/60 border border-amber-200">
                 <div class="text-2xl font-mono font-extrabold text-amber-900">
@@ -147,6 +222,9 @@ import { QuizService } from '../../services/quiz';
                 </div>
                 <div class="text-xs text-slate-500 font-medium">
                   {{ third.studentClass }} · Age {{ third.age }}
+                </div>
+                <div class="text-[11px] font-semibold text-indigo-700 mt-0.5">
+                  {{ third.quizTitle || 'Quiz 1: HTML Foundations' }}
                 </div>
               </div>
               <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
@@ -244,8 +322,15 @@ import { QuizService } from '../../services/quiz';
 
                     <!-- Track / Class -->
                     <td class="py-4 px-4 sm:px-6 text-xs text-slate-600">
-                      <div class="font-semibold text-slate-800">{{ entry.levelName }}</div>
-                      <div class="text-[11px] text-slate-400">{{ entry.studentClass }}</div>
+                      <div class="font-semibold text-slate-800">{{ entry.levelName }} · {{ entry.studentClass }}</div>
+                      <div class="text-[11px] font-medium mt-0.5"
+                        [class.text-sky-700]="entry.quizId === 'quiz4'"
+                        [class.text-emerald-700]="entry.quizId === 'quiz3'"
+                        [class.text-purple-700]="entry.quizId === 'quiz2'"
+                        [class.text-indigo-700]="entry.quizId !== 'quiz2' && entry.quizId !== 'quiz3' && entry.quizId !== 'quiz4'"
+                      >
+                        {{ entry.quizTitle || 'Quiz 1: HTML Foundations' }}
+                      </div>
                     </td>
 
                     <!-- Score -->

@@ -60,6 +60,133 @@ HTML in Abuja.&lt;/p&gt;</code></pre>
 
       </div>
 
+      <!-- QUIZ 2 STUDY SPOTLIGHT: WRITING YOUR FIRST HTML CODE -->
+      <div class="bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 border border-indigo-800 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-300">
+            Quiz 2 Study Guide · Practice Unto Mastery
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold font-heading text-white">
+            Your Very First HTML Webpage
+          </h2>
+          <p class="text-xs sm:text-sm text-indigo-100 leading-relaxed">
+            Every webpage follows this classic 7-part blueprint. Study each line carefully, then jump into <strong>Quiz 2</strong> to write and preview it live!
+          </p>
+          <ul class="text-xs text-slate-300 space-y-1.5">
+            <li><span class="font-mono text-amber-300">&lt;!DOCTYPE html&gt;</span> — Tells the browser this is modern HTML5</li>
+            <li><span class="font-mono text-amber-300">&lt;html&gt;...&lt;/html&gt;</span> — Wraps the entire webpage container</li>
+            <li><span class="font-mono text-amber-300">&lt;body&gt;...&lt;/body&gt;</span> — Holds everything visible on the screen</li>
+            <li><span class="font-mono text-amber-300">&lt;h1&gt;...&lt;/h1&gt;</span> &amp; <span class="font-mono text-amber-300">&lt;p&gt;...&lt;/p&gt;</span> — Your heading and paragraph!</li>
+          </ul>
+          <div class="pt-2">
+            <button
+              type="button"
+              (click)="quizService.startQuizRegistration('quiz2')"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-extrabold text-sm text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-lg transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">terminal</mat-icon>
+              <span>Practice This in Quiz 2 &rarr;</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5 font-mono text-xs sm:text-sm text-amber-300 leading-relaxed overflow-x-auto">
+            <div class="text-[11px] text-slate-500 pb-2 mb-3 border-b border-slate-800">index.html · Starter Blueprint</div>
+            <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;body&gt;
+
+&lt;h1&gt;My First Heading&lt;/h1&gt;
+&lt;p&gt;My first paragraph.&lt;/p&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ 3 STUDY SPOTLIGHT: HTML IMAGES -->
+      <div class="bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 text-white rounded-3xl p-6 sm:p-8 border border-emerald-800 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">
+            Quiz 3 Study Guide · HTML Images Mastery
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold font-heading text-white">
+            Adding Pictures with &lt;img&gt;
+          </h2>
+          <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+            HTML images are defined with the empty <span class="font-mono text-emerald-300">&lt;img&gt;</span> tag (no closing tag!). Four attributes tell the browser what to display and how big it should be:
+          </p>
+          <ul class="text-xs text-slate-300 space-y-1.5">
+            <li><span class="font-mono text-emerald-300">src="w3schools.jpg"</span> — Source file path of the picture</li>
+            <li><span class="font-mono text-emerald-300">alt="W3Schools.com"</span> — Alternative text for accessibility &amp; fallback</li>
+            <li><span class="font-mono text-emerald-300">width="104"</span> — Sets the image width in pixels</li>
+            <li><span class="font-mono text-emerald-300">height="142"</span> — Sets the image height in pixels</li>
+          </ul>
+          <div class="pt-2">
+            <button
+              type="button"
+              (click)="quizService.startQuizRegistration('quiz3')"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-extrabold text-sm text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-lg transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">image</mat-icon>
+              <span>Practice This in Quiz 3 &rarr;</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5 font-mono text-xs sm:text-sm text-emerald-300 leading-relaxed overflow-x-auto">
+            <div class="text-[11px] text-slate-500 pb-2 mb-3 border-b border-slate-800">html_images.html · &lt;img&gt; Example</div>
+            <pre><code>&lt;img
+  src="w3schools.jpg"
+  alt="W3Schools.com"
+  width="104"
+  height="142"&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ 4 STUDY SPOTLIGHT: HTML LINKS -->
+      <div class="bg-gradient-to-br from-sky-950 via-slate-900 to-blue-950 text-white rounded-3xl p-6 sm:p-8 border border-sky-800 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-300">
+            Quiz 4 Study Guide · HTML Links Mastery
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold font-heading text-white">
+            Connecting Pages with &lt;a&gt;
+          </h2>
+          <p class="text-xs sm:text-sm text-sky-100 leading-relaxed">
+            HTML links are defined with the <span class="font-mono text-sky-300">&lt;a&gt;</span> (anchor) tag! Everything between <span class="font-mono text-sky-300">&lt;a&gt;</span> and <span class="font-mono text-sky-300">&lt;/a&gt;</span> becomes clickable:
+          </p>
+          <ul class="text-xs text-slate-300 space-y-1.5">
+            <li><span class="font-mono text-sky-300">&lt;a&gt;...&lt;/a&gt;</span> — Anchor element wrapping the clickable link</li>
+            <li><span class="font-mono text-sky-300">href="https://www.w3schools.com"</span> — Destination web address (URL)</li>
+            <li><span class="font-mono text-sky-300">This is a link</span> — Visible text visitors see and click</li>
+          </ul>
+          <div class="pt-2">
+            <button
+              type="button"
+              (click)="quizService.startQuizRegistration('quiz4')"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-extrabold text-sm text-slate-950 bg-sky-400 hover:bg-sky-300 shadow-lg transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">link</mat-icon>
+              <span>Practice This in Quiz 4 &rarr;</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5 font-mono text-xs sm:text-sm text-sky-300 leading-relaxed overflow-x-auto">
+            <div class="text-[11px] text-slate-500 pb-2 mb-3 border-b border-slate-800">html_links.html · &lt;a&gt; Example</div>
+            <pre><code>&lt;a href="https://www.w3schools.com"&gt;
+  This is a link
+&lt;/a&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+
       <!-- 25 SPECIFIC CURRICULUM TOPICS GRID -->
       <div class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm space-y-6">
         

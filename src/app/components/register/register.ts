@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { QuizService } from '../../services/quiz';
-import { LEVEL_INFO } from '../../data/questions.data';
-import { DifficultyLevel } from '../../models/quiz.model';
+import { LEVEL_INFO, QUIZ_CATALOG } from '../../data/questions.data';
+import { DifficultyLevel, QuizId } from '../../models/quiz.model';
 
 @Component({
   selector: 'app-register',
@@ -45,6 +45,90 @@ import { DifficultyLevel } from '../../models/quiz.model';
               </div>
             </div>
           }
+
+          <!-- Quiz Selection -->
+          <div class="space-y-2">
+            <div class="block text-sm font-bold text-slate-800">
+              Choose Your Quiz Challenge <span class="text-rose-500">*</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                (click)="chooseQuiz('quiz1')"
+                class="p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer space-y-1"
+                [class.border-indigo-600]="selectedQuiz() === 'quiz1'"
+                [class.bg-indigo-50]="selectedQuiz() === 'quiz1'"
+                [class.border-slate-200]="selectedQuiz() !== 'quiz1'"
+                [class.bg-white]="selectedQuiz() !== 'quiz1'"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-indigo-700 uppercase">Quiz 1</span>
+                  @if (selectedQuiz() === 'quiz1') {
+                    <mat-icon class="text-indigo-600 text-base">check_circle</mat-icon>
+                  }
+                </div>
+                <div class="text-sm font-bold text-slate-900 font-heading">HTML Foundations</div>
+                <div class="text-[11px] text-slate-500">Concepts &amp; browsers</div>
+              </button>
+
+              <button
+                type="button"
+                (click)="chooseQuiz('quiz2')"
+                class="p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer space-y-1"
+                [class.border-amber-500]="selectedQuiz() === 'quiz2'"
+                [class.bg-amber-50]="selectedQuiz() === 'quiz2'"
+                [class.border-slate-200]="selectedQuiz() !== 'quiz2'"
+                [class.bg-white]="selectedQuiz() !== 'quiz2'"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-amber-700 uppercase">Quiz 2</span>
+                  @if (selectedQuiz() === 'quiz2') {
+                    <mat-icon class="text-amber-600 text-base">check_circle</mat-icon>
+                  }
+                </div>
+                <div class="text-sm font-bold text-slate-900 font-heading">Write First HTML</div>
+                <div class="text-[11px] text-slate-500">Page skeleton &amp; preview</div>
+              </button>
+
+              <button
+                type="button"
+                (click)="chooseQuiz('quiz3')"
+                class="p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer space-y-1"
+                [class.border-emerald-600]="selectedQuiz() === 'quiz3'"
+                [class.bg-emerald-50]="selectedQuiz() === 'quiz3'"
+                [class.border-slate-200]="selectedQuiz() !== 'quiz3'"
+                [class.bg-white]="selectedQuiz() !== 'quiz3'"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-emerald-700 uppercase">Quiz 3</span>
+                  @if (selectedQuiz() === 'quiz3') {
+                    <mat-icon class="text-emerald-600 text-base">check_circle</mat-icon>
+                  }
+                </div>
+                <div class="text-sm font-bold text-slate-900 font-heading">HTML Images</div>
+                <div class="text-[11px] text-slate-500">&lt;img&gt;, src, alt &amp; size</div>
+              </button>
+
+              <button
+                type="button"
+                (click)="chooseQuiz('quiz4')"
+                class="p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer space-y-1"
+                [class.border-sky-600]="selectedQuiz() === 'quiz4'"
+                [class.bg-sky-50]="selectedQuiz() === 'quiz4'"
+                [class.border-slate-200]="selectedQuiz() !== 'quiz4'"
+                [class.bg-white]="selectedQuiz() !== 'quiz4'"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-sky-700 uppercase">Quiz 4</span>
+                  @if (selectedQuiz() === 'quiz4') {
+                    <mat-icon class="text-sky-600 text-base">check_circle</mat-icon>
+                  }
+                </div>
+                <div class="text-sm font-bold text-slate-900 font-heading">HTML Links</div>
+                <div class="text-[11px] text-slate-500">&lt;a&gt;, href &amp; link text</div>
+              </button>
+            </div>
+          </div>
 
           <!-- A. Student Name -->
           <div class="space-y-2">
@@ -205,8 +289,12 @@ export class RegisterComponent implements OnInit {
   readonly formError = signal<string | null>(null);
   readonly detectedLevel = signal<DifficultyLevel | null>(null);
   readonly detectedLevelInfo = signal<{ name: string; ageRange: string; description: string; badgeColor: string } | null>(null);
+  readonly selectedQuiz = signal<QuizId>('quiz1');
+  readonly quizCatalog = QUIZ_CATALOG;
 
   ngOnInit(): void {
+    this.selectedQuiz.set(this.quizService.selectedQuizId());
+
     // If student was already registered, prefill without clearing
     const existing = this.quizService.student();
     if (existing) {
@@ -217,6 +305,11 @@ export class RegisterComponent implements OnInit {
       });
       this.onAgeChange();
     }
+  }
+
+  chooseQuiz(quizId: QuizId): void {
+    this.selectedQuiz.set(quizId);
+    this.quizService.selectQuiz(quizId);
   }
 
   isFieldInvalid(field: 'fullName' | 'age' | 'studentClass'): boolean {
@@ -266,6 +359,6 @@ export class RegisterComponent implements OnInit {
       return;
     }
 
-    this.quizService.registerStudent(name, age, sClass);
+    this.quizService.registerStudent(name, age, sClass, this.selectedQuiz());
   }
 }

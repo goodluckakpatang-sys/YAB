@@ -53,21 +53,45 @@ import { QuizService } from '../../services/quiz';
             </div>
 
             <!-- CTA Buttons -->
-            <div class="flex flex-wrap items-center gap-4 pt-2">
+            <div class="flex flex-wrap items-center gap-3 pt-2">
               <button
-                (click)="quizService.setPage('register')"
-                class="inline-flex items-center justify-center gap-3 px-8 py-4 text-base sm:text-lg font-bold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-amber-500 hover:opacity-95 rounded-2xl shadow-lg shadow-indigo-300 transition-all transform active:scale-98"
+                (click)="quizService.startQuizRegistration('quiz1')"
+                class="inline-flex items-center justify-center gap-2.5 px-6 py-4 text-sm sm:text-base font-bold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-amber-500 hover:opacity-95 rounded-2xl shadow-lg shadow-indigo-300 transition-all transform active:scale-98 cursor-pointer"
               >
-                <mat-icon class="text-2xl">play_circle_filled</mat-icon>
-                <span>START MY QUIZ</span>
+                <mat-icon class="text-xl">play_circle_filled</mat-icon>
+                <span>START QUIZ 1</span>
+              </button>
+
+              <button
+                (click)="quizService.startQuizRegistration('quiz2')"
+                class="inline-flex items-center justify-center gap-2 px-6 py-4 text-sm sm:text-base font-bold text-slate-900 bg-amber-400 hover:bg-amber-300 rounded-2xl shadow-lg shadow-amber-200 transition-all transform active:scale-98 cursor-pointer"
+              >
+                <mat-icon class="text-xl">terminal</mat-icon>
+                <span>QUIZ 2: WRITE CODE</span>
+              </button>
+
+              <button
+                (click)="quizService.startQuizRegistration('quiz3')"
+                class="inline-flex items-center justify-center gap-2 px-6 py-4 text-sm sm:text-base font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-2xl shadow-lg shadow-emerald-200 transition-all transform active:scale-98 cursor-pointer"
+              >
+                <mat-icon class="text-xl">image</mat-icon>
+                <span>QUIZ 3: HTML IMAGES</span>
+              </button>
+
+              <button
+                (click)="quizService.startQuizRegistration('quiz4')"
+                class="inline-flex items-center justify-center gap-2 px-6 py-4 text-sm sm:text-base font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-2xl shadow-lg shadow-sky-200 transition-all transform active:scale-98 cursor-pointer"
+              >
+                <mat-icon class="text-xl">link</mat-icon>
+                <span>QUIZ 4: HTML LINKS</span>
               </button>
 
               <button
                 (click)="quizService.setPage('curriculum')"
-                class="inline-flex items-center justify-center gap-2 px-6 py-4 text-sm sm:text-base font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl transition-all"
+                class="inline-flex items-center justify-center gap-2 px-5 py-4 text-sm sm:text-base font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl transition-all cursor-pointer"
               >
                 <mat-icon class="text-indigo-600">menu_book</mat-icon>
-                <span>View Curriculum</span>
+                <span>Curriculum</span>
               </button>
             </div>
 
@@ -112,7 +136,7 @@ import { QuizService } from '../../services/quiz';
                   </div>
                   <button 
                     (click)="quizService.setPage('register')"
-                    class="text-xs font-bold text-indigo-600 hover:text-indigo-700 px-2 py-1"
+                    class="text-xs font-bold text-indigo-600 hover:text-indigo-700 px-2 py-1 cursor-pointer"
                   >
                     Join In &rarr;
                   </button>
@@ -121,6 +145,153 @@ import { QuizService } from '../../services/quiz';
               </div>
 
             </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- CHOOSE YOUR QUIZ TRACK: QUIZ 1, QUIZ 2, QUIZ 3, QUIZ 4 -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Four Interactive Challenges</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading">
+            Choose Your HTML Adventure
+          </h2>
+          <p class="text-sm text-slate-600">
+            Master website basics in Quiz 1, build your first webpage in Quiz 2, code pictures in Quiz 3, or link the web in Quiz 4!
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- QUIZ 1 CARD -->
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border-2 border-indigo-100 hover:border-indigo-300 shadow-sm transition-all flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                <span class="font-bold text-indigo-700 uppercase tracking-wider">Quiz 1 · Foundations</span>
+                <span>10 Questions</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-slate-900 font-heading">
+                Introduction to Websites &amp; HTML
+              </h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Explore what websites and browsers are, discover opening and closing tags, and master headings, paragraphs, hyperlinks, and images.
+              </p>
+              <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 pt-1">
+                <div class="flex items-center gap-1.5"><mat-icon class="text-indigo-600 text-base">check_circle</mat-icon> Web browsers</div>
+                <div class="flex items-center gap-1.5"><mat-icon class="text-indigo-600 text-base">check_circle</mat-icon> HTML tags</div>
+                <div class="flex items-center gap-1.5"><mat-icon class="text-indigo-600 text-base">check_circle</mat-icon> Explanations</div>
+                <div class="flex items-center gap-1.5"><mat-icon class="text-indigo-600 text-base">check_circle</mat-icon> PNG Certificate</div>
+              </div>
+            </div>
+            <button
+              (click)="quizService.startQuizRegistration('quiz1')"
+              class="w-full py-3.5 px-5 rounded-2xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <mat-icon class="text-lg">quiz</mat-icon>
+              <span>Start Quiz 1</span>
+            </button>
+          </div>
+
+          <!-- QUIZ 2 CARD -->
+          <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-7 border-2 border-amber-400/50 shadow-xl flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between text-xs font-semibold text-amber-300">
+                <span class="font-bold uppercase tracking-wider">Quiz 2 · Code Mastery</span>
+                <span>Live Preview</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-white font-heading">
+                Writing Your First HTML Code
+              </h3>
+              <p class="text-sm text-indigo-100 leading-relaxed">
+                Practice writing your first real HTML5 document step by step with instant coaching and a Live Browser Preview!
+              </p>
+
+              <!-- Code preview of what they will master -->
+              <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 font-mono text-xs text-amber-300 leading-relaxed overflow-x-auto">
+                <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;body&gt;
+
+&lt;h1&gt;My First Heading&lt;/h1&gt;
+&lt;p&gt;My first paragraph.&lt;/p&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+              </div>
+            </div>
+
+            <button
+              (click)="quizService.startQuizRegistration('quiz2')"
+              class="w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-lg shadow-amber-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <mat-icon class="text-lg">code</mat-icon>
+              <span>Start Quiz 2</span>
+            </button>
+          </div>
+
+          <!-- QUIZ 3 CARD -->
+          <div class="bg-gradient-to-br from-emerald-950 via-teal-950 to-slate-900 text-white rounded-3xl p-6 sm:p-7 border-2 border-emerald-400/50 shadow-xl flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between text-xs font-semibold text-emerald-300">
+                <span class="font-bold uppercase tracking-wider">Quiz 3 · HTML Images</span>
+                <span>&lt;img&gt; Studio</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-white font-heading">
+                HTML Images &amp; Attributes
+              </h3>
+              <p class="text-sm text-emerald-100 leading-relaxed">
+                Master the &lt;img&gt; tag and its 4 essential attributes—src, alt, width, and height—with live dimension previews!
+              </p>
+
+              <!-- Example HTML Image snippet -->
+              <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 font-mono text-xs text-emerald-300 leading-relaxed overflow-x-auto">
+                <pre><code>&lt;img
+  src="w3schools.jpg"
+  alt="W3Schools.com"
+  width="104"
+  height="142"&gt;</code></pre>
+              </div>
+            </div>
+
+            <button
+              (click)="quizService.startQuizRegistration('quiz3')"
+              class="w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-lg shadow-emerald-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <mat-icon class="text-lg">image</mat-icon>
+              <span>Start Quiz 3: Images</span>
+            </button>
+          </div>
+
+          <!-- QUIZ 4 CARD -->
+          <div class="bg-gradient-to-br from-sky-950 via-blue-950 to-slate-900 text-white rounded-3xl p-6 sm:p-7 border-2 border-sky-400/50 shadow-xl flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between text-xs font-semibold text-sky-300">
+                <span class="font-bold uppercase tracking-wider">Quiz 4 · HTML Links</span>
+                <span>&lt;a&gt; Studio</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-white font-heading">
+                HTML Links &amp; Hyperlinks
+              </h3>
+              <p class="text-sm text-sky-100 leading-relaxed">
+                Practice creating clickable hyperlinks with the &lt;a&gt; tag, href attribute, and descriptive link text!
+              </p>
+
+              <!-- Example HTML Link snippet -->
+              <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 font-mono text-xs text-sky-300 leading-relaxed overflow-x-auto">
+                <pre><code>&lt;a href="https://www.w3schools.com"&gt;
+  This is a link
+&lt;/a&gt;</code></pre>
+              </div>
+            </div>
+
+            <button
+              (click)="quizService.startQuizRegistration('quiz4')"
+              class="w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm text-slate-950 bg-sky-400 hover:bg-sky-300 shadow-lg shadow-sky-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <mat-icon class="text-lg">link</mat-icon>
+              <span>Start Quiz 4: Links</span>
+            </button>
           </div>
 
         </div>

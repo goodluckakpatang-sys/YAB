@@ -6,8 +6,10 @@ import {
   ViewChild,
   computed,
   inject,
-  signal
+  signal,
+  PLATFORM_ID
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import confetti from 'canvas-confetti';
 import { QuizService } from '../../services/quiz';
@@ -272,19 +274,34 @@ import { QuizResult } from '../../models/quiz.model';
                   {{ ans.questionText }}
                 </div>
 
-                <div class="text-xs space-y-1.5 pt-1">
-                  <div class="text-slate-600">
-                    <span class="font-bold">Your Answer: </span>
-                    <span [class.text-emerald-700]="ans.isCorrect" [class.text-rose-700]="!ans.isCorrect">
-                      {{ ans.selectedIndex >= 0 ? ans.options[ans.selectedIndex] : 'No answer selected' }}
-                    </span>
-                  </div>
-
-                  @if (!ans.isCorrect) {
-                    <div class="text-emerald-800 font-semibold">
-                      <span class="font-bold">Correct Answer: </span>
-                      <span>{{ ans.options[ans.correctIndex] }}</span>
+                <div class="text-xs space-y-2 pt-1">
+                  @if (ans.questionType === 'code-write') {
+                    <div class="space-y-2">
+                      <div>
+                        <div class="font-bold text-slate-700 mb-1">Your HTML Code:</div>
+                        <pre class="p-3 rounded-xl bg-slate-900 text-amber-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap"><code>{{ ans.submittedCode || '(No code written)' }}</code></pre>
+                      </div>
+                      @if (!ans.isCorrect && ans.expectedCode) {
+                        <div>
+                          <div class="font-bold text-emerald-800 mb-1">Example Solution:</div>
+                          <pre class="p-3 rounded-xl bg-emerald-950 text-emerald-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap"><code>{{ ans.expectedCode }}</code></pre>
+                        </div>
+                      }
                     </div>
+                  } @else {
+                    <div class="text-slate-600">
+                      <span class="font-bold">Your Answer: </span>
+                      <span [class.text-emerald-700]="ans.isCorrect" [class.text-rose-700]="!ans.isCorrect">
+                        {{ ans.selectedIndex >= 0 ? ans.options[ans.selectedIndex] : 'No answer selected' }}
+                      </span>
+                    </div>
+
+                    @if (!ans.isCorrect) {
+                      <div class="text-emerald-800 font-semibold">
+                        <span class="font-bold">Correct Answer: </span>
+                        <span>{{ ans.options[ans.correctIndex] }}</span>
+                      </div>
+                    }
                   }
 
                   <div class="p-3 rounded-xl bg-white border border-slate-200/80 text-slate-600 mt-2">
@@ -301,14 +318,60 @@ import { QuizResult } from '../../models/quiz.model';
 
         <!-- FOOTER ACTIONS -->
         <div class="flex flex-wrap items-center justify-between gap-4 p-6 rounded-3xl bg-slate-50 border border-slate-200">
-          <button
-            type="button"
-            (click)="quizService.restartQuiz()"
-            class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-sm text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 shadow-sm transition-all cursor-pointer"
-          >
-            <mat-icon class="text-base">replay</mat-icon>
-            <span>Retake Quiz</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              (click)="quizService.restartQuiz()"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 shadow-sm transition-all cursor-pointer"
+            >
+              <mat-icon class="text-base">replay</mat-icon>
+              <span>Retake Full Quiz</span>
+            </button>
+
+            @if (result.incorrectCount > 0) {
+              <button
+                type="button"
+                (click)="quizService.practiceMissedQuestions()"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-amber-950 bg-amber-400 hover:bg-amber-300 shadow-sm transition-all cursor-pointer"
+              >
+                <mat-icon class="text-base">fitness_center</mat-icon>
+                <span>Practice Missed ({{ result.incorrectCount }}) Until Mastery</span>
+              </button>
+            }
+
+            @if (result.quizId === 'quiz1') {
+              <button
+                type="button"
+                (click)="quizService.switchToQuiz2()"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all cursor-pointer"
+              >
+                <mat-icon class="text-base">terminal</mat-icon>
+                <span>Next: Try Quiz 2 (Write HTML)</span>
+              </button>
+            }
+
+            @if (result.quizId !== 'quiz3' && result.quizId !== 'quiz4') {
+              <button
+                type="button"
+                (click)="quizService.switchToQuiz3()"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-all cursor-pointer"
+              >
+                <mat-icon class="text-base">image</mat-icon>
+                <span>Next: Try Quiz 3 (HTML Images)</span>
+              </button>
+            }
+
+            @if (result.quizId !== 'quiz4') {
+              <button
+                type="button"
+                (click)="quizService.switchToQuiz4()"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-sky-600 hover:bg-sky-700 shadow-sm transition-all cursor-pointer"
+              >
+                <mat-icon class="text-base">link</mat-icon>
+                <span>Next: Try Quiz 4 (HTML Links)</span>
+              </button>
+            }
+          </div>
 
           <button
             type="button"
@@ -366,7 +429,7 @@ import { QuizResult } from '../../models/quiz.model';
               <div class="text-slate-600 pt-1 text-[11px] whitespace-pre-line leading-relaxed">
 Hello Young App Builders Team,
 
-I have successfully completed the Introduction to Websites and HTML Challenge.
+I have successfully completed the {{ result.quizTitle }} Challenge.
 
 Here are my results:
 Name: {{ result.student.fullName }}
@@ -470,6 +533,7 @@ Please find my certificate attached.
 export class ResultsComponent implements OnInit {
   readonly quizService = inject(QuizService);
   readonly certificateService = inject(CertificateService);
+  private platformId = inject(PLATFORM_ID);
 
   @ViewChild('certCanvas') certCanvasRef?: ElementRef<HTMLCanvasElement>;
 
@@ -483,7 +547,7 @@ export class ResultsComponent implements OnInit {
 
   ngOnInit(): void {
     const result = this.quizService.quizResult();
-    if (result) {
+    if (result && isPlatformBrowser(this.platformId)) {
       // Fire celebratory confetti for good performance!
       if (result.percentage >= 50) {
         this.triggerCelebrationConfetti();
@@ -580,7 +644,7 @@ export class ResultsComponent implements OnInit {
     const body = encodeURIComponent(
 `Hello Young App Builders Team,
 
-I have successfully completed the Introduction to Websites and HTML Challenge.
+I have successfully completed the ${result.quizTitle} Challenge.
 
 Here are my results:
 

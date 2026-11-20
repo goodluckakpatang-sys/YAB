@@ -144,7 +144,7 @@ export class CertificateService {
     // 5. Official Award Statement
     ctx.fillStyle = '#475569';
     ctx.font = '400 16px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('for successfully participating in the Young App Builders Introduction to Websites and HTML Challenge', width / 2, 420);
+    ctx.fillText(`for successfully participating in the Young App Builders ${result.quizTitle} Challenge`, width / 2, 420);
     ctx.fillText('and demonstrating outstanding dedication, problem-solving skills, and tech knowledge.', width / 2, 445);
 
     // 6. Visual Achievement Badge / Medallion Centerpiece

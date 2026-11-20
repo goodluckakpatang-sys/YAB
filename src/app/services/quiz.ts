@@ -1,9 +1,11 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
+import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import {
   StudentInfo,
   Question,
   DifficultyLevel,
+  QuizId,
   QuizResult,
   AchievementLevel,
   LeaderboardEntry,
@@ -14,7 +16,17 @@ import {
   LEVEL_1_QUESTIONS,
   LEVEL_2_QUESTIONS,
   LEVEL_3_QUESTIONS,
-  LEVEL_INFO
+  QUIZ2_LEVEL_1_QUESTIONS,
+  QUIZ2_LEVEL_2_QUESTIONS,
+  QUIZ2_LEVEL_3_QUESTIONS,
+  QUIZ3_LEVEL_1_QUESTIONS,
+  QUIZ3_LEVEL_2_QUESTIONS,
+  QUIZ3_LEVEL_3_QUESTIONS,
+  QUIZ4_LEVEL_1_QUESTIONS,
+  QUIZ4_LEVEL_2_QUESTIONS,
+  QUIZ4_LEVEL_3_QUESTIONS,
+  LEVEL_INFO,
+  QUIZ_CATALOG
 } from '../data/questions.data';
 
 @Injectable({
@@ -22,9 +34,13 @@ import {
 })
 export class QuizService {
   private http = inject(HttpClient);
+  private platformId = inject(PLATFORM_ID);
 
   // App navigation state
   readonly currentPage = signal<PageView>('landing');
+
+  // Selected Quiz Module ('quiz1' or 'quiz2')
+  readonly selectedQuizId = signal<QuizId>('quiz1');
 
   // Student details
   readonly student = signal<StudentInfo | null>(null);
@@ -38,8 +54,20 @@ export class QuizService {
   // Quiz navigation index
   readonly currentIndex = signal<number>(0);
 
-  // Selected answers: map of question index to chosen option index
+  // Selected answers for multiple-choice & code-fill: map of question index to chosen option index
   readonly userAnswers = signal<Record<number, number>>({});
+
+  // Typed HTML answers for code-write: map of question index to raw HTML string
+  readonly userCodeAnswers = signal<Record<number, string>>({});
+
+  // Mastery status for code-write questions
+  readonly codeMastered = signal<Record<number, boolean>>({});
+
+  // Coaching feedback messages for code-write questions
+  readonly codeFeedback = signal<Record<number, { passed: boolean; message: string }>>({});
+
+  // Practice mode flag (when practicing missed questions)
+  readonly isPracticeMode = signal<boolean>(false);
 
   // Feedback display flag for each question (so student can see explanation)
   readonly questionSubmitted = signal<Record<number, boolean>>({});
@@ -54,8 +82,13 @@ export class QuizService {
   readonly leaderboard = signal<LeaderboardEntry[]>([]);
   readonly leaderboardLoading = signal<boolean>(false);
   readonly selectedLeaderboardFilter = signal<string>('all');
+  readonly selectedLeaderboardQuizFilter = signal<string>('all');
 
   // Computed values
+  readonly quizDetails = computed(() => {
+    return QUIZ_CATALOG[this.selectedQuizId()];
+  });
+
   readonly currentQuestion = computed<Question | undefined>(() => {
     const list = this.questions();
     const idx = this.currentIndex();
@@ -67,7 +100,36 @@ export class QuizService {
   });
 
   readonly answeredQuestionsCount = computed<number>(() => {
-    return Object.keys(this.userAnswers()).length;
+    const list = this.questions();
+    const mcMap = this.userAnswers();
+    const codeSubmitted = this.questionSubmitted();
+    const masteredMap = this.codeMastered();
+    let count = 0;
+    list.forEach((q, idx) => {
+      if (q.questionType === 'code-write') {
+        if (masteredMap[idx] || codeSubmitted[idx]) {
+          count++;
+        }
+      } else if (mcMap[idx] !== undefined) {
+        count++;
+      }
+    });
+    return count;
+  });
+
+  readonly masteredCount = computed<number>(() => {
+    const list = this.questions();
+    const mcMap = this.userAnswers();
+    const masteredMap = this.codeMastered();
+    let count = 0;
+    list.forEach((q, idx) => {
+      if (q.questionType === 'code-write') {
+        if (masteredMap[idx]) count++;
+      } else if (mcMap[idx] === q.correctIndex) {
+        count++;
+      }
+    });
+    return count;
   });
 
   readonly isAllAnswered = computed<boolean>(() => {
@@ -86,13 +148,26 @@ export class QuizService {
   });
 
   constructor() {
-    this.fetchLeaderboard();
+    if (isPlatformBrowser(this.platformId)) {
+      this.fetchLeaderboard();
+    }
   }
 
   // Navigation
   setPage(page: PageView): void {
     this.currentPage.set(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (isPlatformBrowser(this.platformId)) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  selectQuiz(quizId: QuizId): void {
+    this.selectedQuizId.set(quizId);
+  }
+
+  startQuizRegistration(quizId: QuizId): void {
+    this.selectedQuizId.set(quizId);
+    this.setPage('register');
   }
 
   // Determine difficulty level by age
@@ -102,41 +177,74 @@ export class QuizService {
     return 'level3';
   }
 
+  private getQuestionBank(quizId: QuizId, level: DifficultyLevel): Question[] {
+    if (quizId === 'quiz2') {
+      if (level === 'level1') return [...QUIZ2_LEVEL_1_QUESTIONS];
+      if (level === 'level2') return [...QUIZ2_LEVEL_2_QUESTIONS];
+      return [...QUIZ2_LEVEL_3_QUESTIONS];
+    }
+    if (quizId === 'quiz3') {
+      if (level === 'level1') return [...QUIZ3_LEVEL_1_QUESTIONS];
+      if (level === 'level2') return [...QUIZ3_LEVEL_2_QUESTIONS];
+      return [...QUIZ3_LEVEL_3_QUESTIONS];
+    }
+    if (quizId === 'quiz4') {
+      if (level === 'level1') return [...QUIZ4_LEVEL_1_QUESTIONS];
+      if (level === 'level2') return [...QUIZ4_LEVEL_2_QUESTIONS];
+      return [...QUIZ4_LEVEL_3_QUESTIONS];
+    }
+    if (level === 'level1') return [...LEVEL_1_QUESTIONS];
+    if (level === 'level2') return [...LEVEL_2_QUESTIONS];
+    return [...LEVEL_3_QUESTIONS];
+  }
+
+  private initializeSession(bank: Question[], practiceMode = false): void {
+    this.questions.set(bank);
+    this.currentIndex.set(0);
+    this.userAnswers.set({});
+    this.questionSubmitted.set({});
+    this.codeMastered.set({});
+    this.codeFeedback.set({});
+    this.isPracticeMode.set(practiceMode);
+
+    // Pre-populate starter code for any code-write questions
+    const starterMap: Record<number, string> = {};
+    bank.forEach((q, idx) => {
+      if (q.questionType === 'code-write' && q.codeWrite) {
+        starterMap[idx] = q.codeWrite.starterCode;
+      }
+    });
+    this.userCodeAnswers.set(starterMap);
+
+    this.quizResult.set(null);
+    this.showSubmitModal.set(false);
+    this.setPage('quiz');
+  }
+
   // Register student and initialize quiz
-  registerStudent(fullName: string, age: number, studentClass: string): void {
+  registerStudent(fullName: string, age: number, studentClass: string, quizId?: QuizId): void {
+    const chosenQuiz = quizId || this.selectedQuizId();
+    this.selectedQuizId.set(chosenQuiz);
+
     const level = this.getDifficultyForAge(age);
     const info: StudentInfo = {
       fullName: fullName.trim(),
       age,
       studentClass,
       level,
-      levelName: LEVEL_INFO[level].name
+      levelName: LEVEL_INFO[level].name,
+      quizId: chosenQuiz,
+      quizTitle: QUIZ_CATALOG[chosenQuiz].title
     };
 
     this.student.set(info);
     this.activeLevel.set(level);
 
-    // Load appropriate question bank
-    let bank: Question[] = [];
-    if (level === 'level1') {
-      bank = [...LEVEL_1_QUESTIONS];
-    } else if (level === 'level2') {
-      bank = [...LEVEL_2_QUESTIONS];
-    } else {
-      bank = [...LEVEL_3_QUESTIONS];
-    }
-
-    this.questions.set(bank);
-    this.currentIndex.set(0);
-    this.userAnswers.set({});
-    this.questionSubmitted.set({});
-    this.quizResult.set(null);
-    this.showSubmitModal.set(false);
-
-    this.setPage('quiz');
+    const bank = this.getQuestionBank(chosenQuiz, level);
+    this.initializeSession(bank, false);
   }
 
-  // Answer selection
+  // Answer selection for multiple-choice & code-fill
   selectOption(optionIndex: number): void {
     const idx = this.currentIndex();
     const current = { ...this.userAnswers() };
@@ -144,9 +252,278 @@ export class QuizService {
     this.userAnswers.set(current);
   }
 
+  // Update typed code for code-write questions
+  updateCodeAnswer(code: string): void {
+    const idx = this.currentIndex();
+    const current = { ...this.userCodeAnswers() };
+    current[idx] = code;
+    this.userCodeAnswers.set(current);
+
+    if (this.codeMastered()[idx]) {
+      const mastered = { ...this.codeMastered() };
+      mastered[idx] = false;
+      this.codeMastered.set(mastered);
+    }
+  }
+
+  // Validate code-write submission and provide friendly mastery coaching
+  checkCodeAnswer(): { passed: boolean; message: string } {
+    const idx = this.currentIndex();
+    const question = this.currentQuestion();
+    if (!question || !question.codeWrite) {
+      return { passed: false, message: 'No code validation rule found.' };
+    }
+
+    const rawCode = this.userCodeAnswers()[idx] ?? '';
+    const evaluation = this.validateCodeString(question, rawCode);
+
+    const feedbackMap = { ...this.codeFeedback() };
+    feedbackMap[idx] = evaluation;
+    this.codeFeedback.set(feedbackMap);
+
+    const masteredMap = { ...this.codeMastered() };
+    masteredMap[idx] = evaluation.passed;
+    this.codeMastered.set(masteredMap);
+
+    const submittedMap = { ...this.questionSubmitted() };
+    submittedMap[idx] = true;
+    this.questionSubmitted.set(submittedMap);
+
+    return evaluation;
+  }
+
+  validateCodeString(question: Question, rawCode: string): { passed: boolean; message: string } {
+    const rule = question.codeWrite;
+    if (!rule) return { passed: false, message: 'No validation rule configured.' };
+
+    const withoutComments = rawCode.replace(/<!--[\s\S]*?-->/g, ' ');
+    const cleaned = withoutComments.replace(/\s+/g, ' ').trim();
+    const normalized = cleaned.replace(/'/g, '"').toLowerCase();
+
+    if (!cleaned) {
+      return {
+        passed: false,
+        message: 'Your editor is still empty! Type or tap the HTML buttons below to write your code.'
+      };
+    }
+
+    // Check forbidden tokens (common beginner mistakes like </img>, <image, source=)
+    if (rule.forbiddenTokens && rule.forbiddenTokens.length > 0) {
+      for (const bad of rule.forbiddenTokens) {
+        if (normalized.includes(bad.toLowerCase())) {
+          if (bad.toLowerCase() === '</img>' || bad.toLowerCase() === '</image>') {
+            return {
+              passed: false,
+              message: `Remember: <img> is an empty tag! Please remove ${bad} from your code.`
+            };
+          }
+          if (bad.toLowerCase() === '<image') {
+            return {
+              passed: false,
+              message: 'Use <img (short for image) instead of <image!'
+            };
+          }
+          if (bad.toLowerCase() === 'source=') {
+            return {
+              passed: false,
+              message: 'Use src= (not source=) to specify the image file name!'
+            };
+          }
+          if (bad.toLowerCase() === '<link' || bad.toLowerCase() === '</link>' || bad.toLowerCase() === '<anchor' || bad.toLowerCase() === '</anchor>') {
+            return {
+              passed: false,
+              message: `Use <a> and </a> (not ${bad}) to create clickable HTML hyperlinks!`
+            };
+          }
+          if (bad.toLowerCase() === 'url=') {
+            return {
+              passed: false,
+              message: 'Use href="..." (not url=...) for the destination web address!'
+            };
+          }
+          if (bad.toLowerCase() === 'src=' && rule.requiredTokens.includes('<a')) {
+            return {
+              passed: false,
+              message: 'HTML links use href="..." (not src=...) for the link address!'
+            };
+          }
+          return {
+            passed: false,
+            message: `Remove or fix "${bad}" in your HTML code before running again.`
+          };
+        }
+      }
+    }
+
+    // Check required tokens
+    for (const token of rule.requiredTokens) {
+      const target = token.toLowerCase();
+      if (!normalized.includes(target)) {
+        if (target === '<a') {
+          return {
+            passed: false,
+            message: 'Start your hyperlink with the <a tag!'
+          };
+        }
+        if (target.startsWith('href=')) {
+          return {
+            passed: false,
+            message: `Include ${token} inside the <a> tag so the browser knows where the link should go!`
+          };
+        }
+        if (target === '</a>') {
+          return {
+            passed: false,
+            message: 'Don\'t forget to close your hyperlink with </a> after the clickable text!'
+          };
+        }
+        if (target === '<img') {
+          return {
+            passed: false,
+            message: 'Start your image element with the <img tag!'
+          };
+        }
+        if (target.startsWith('src=')) {
+          return {
+            passed: false,
+            message: `Make sure you include ${token} so the browser knows which image file to load!`
+          };
+        }
+        if (target.startsWith('alt=')) {
+          return {
+            passed: false,
+            message: `Don't forget ${token === 'alt="' ? 'alt="..."' : token} to provide alternative text for the image!`
+          };
+        }
+        if (target.startsWith('width=')) {
+          return {
+            passed: false,
+            message: `Add ${token} inside the <img> tag to set the image width!`
+          };
+        }
+        if (target.startsWith('height=')) {
+          return {
+            passed: false,
+            message: `Add ${token} inside the <img> tag to set the image height!`
+          };
+        }
+        if (target.startsWith('</')) {
+          return {
+            passed: false,
+            message: `Almost there! Don't forget the closing tag ${token} (make sure it has the forward slash /).`
+          };
+        }
+        if (target.startsWith('<!doctype')) {
+          return {
+            passed: false,
+            message: 'Start your webpage with <!DOCTYPE html> on the very first line!'
+          };
+        }
+        if (target.startsWith('<')) {
+          return {
+            passed: false,
+            message: `Your code is missing the ${token} tag. Try adding ${token} in the right place!`
+          };
+        }
+        return {
+          passed: false,
+          message: `Check your text or attribute inside the tags—make sure it includes ${token}!`
+        };
+      }
+    }
+
+    // Ensure custom alt="..." has non-empty descriptive text
+    if (rule.requiredTokens.includes('alt="')) {
+      const altMatch = /alt="([^"]*)"/i.exec(cleaned.replace(/'/g, '"'));
+      if (!altMatch || !altMatch[1].trim()) {
+        return {
+          passed: false,
+          message: 'Write descriptive alternative text inside alt="..." (for example: alt="Gold Champion Trophy")!'
+        };
+      }
+    }
+
+    // Check ordered sequence (nesting / document structure order)
+    if (rule.orderedTokens && rule.orderedTokens.length > 0) {
+      let lastPos = -1;
+      for (const token of rule.orderedTokens) {
+        const target = token.toLowerCase();
+        const foundPos = normalized.indexOf(target, lastPos + 1);
+        if (foundPos === -1) {
+          if (target === '</html>' || target === '</body>') {
+            return {
+              passed: false,
+              message: 'Check the order at the bottom: </body> must close BEFORE </html>!'
+            };
+          }
+          if (target === '>' && normalized.includes('<img')) {
+            return {
+              passed: false,
+              message: 'Make sure your <img> tag ends with a closing > angle bracket after all attributes!'
+            };
+          }
+          return {
+            passed: false,
+            message: `Check the order of your tags—${token} appears out of sequence.`
+          };
+        }
+        lastPos = foundPos;
+      }
+    }
+
+    // Ensure <h1> and <p> actually contain text between their opening and closing tags
+    if (rule.requiredTokens.includes('<h1>') && rule.requiredTokens.includes('</h1>')) {
+      const h1Start = normalized.indexOf('<h1>');
+      const h1End = normalized.indexOf('</h1>', h1Start);
+      if (h1Start !== -1 && h1End !== -1) {
+        const inner = cleaned.slice(h1Start + 4, h1End).trim();
+        if (!inner) {
+          return {
+            passed: false,
+            message: 'Put some heading text inside <h1>...</h1> (for example: <h1>My First Heading</h1>)!'
+          };
+        }
+      }
+    }
+
+    if (rule.requiredTokens.includes('<p>') && rule.requiredTokens.includes('</p>')) {
+      const pStart = normalized.indexOf('<p>');
+      const pEnd = normalized.indexOf('</p>', pStart);
+      if (pStart !== -1 && pEnd !== -1) {
+        const inner = cleaned.slice(pStart + 3, pEnd).trim();
+        if (!inner) {
+          return {
+            passed: false,
+            message: 'Write a sentence inside <p>...</p> (for example: <p>My first paragraph.</p>)!'
+          };
+        }
+      }
+    }
+
+    if (rule.requiredTokens.includes('</a>')) {
+      const aMatch = /<a\b[^>]*>([\s\S]*?)<\/a>/i.exec(cleaned);
+      if (!aMatch || !aMatch[1].trim()) {
+        return {
+          passed: false,
+          message: 'Put clickable link text inside <a>...</a> (for example: <a href="https://www.w3schools.com">This is a link</a>)!'
+        };
+      }
+    }
+
+    return {
+      passed: true,
+      message: 'Awesome HTML coding! Your tags and attributes are spot-on!'
+    };
+  }
+
   // Mark answer verified to show instant feedback / explanation
   verifyCurrentAnswer(): void {
     const idx = this.currentIndex();
+    const q = this.currentQuestion();
+    if (q?.questionType === 'code-write') {
+      this.checkCodeAnswer();
+      return;
+    }
     const current = { ...this.questionSubmitted() };
     current[idx] = true;
     this.questionSubmitted.set(current);
@@ -187,30 +564,55 @@ export class QuizService {
 
     const questionsList = this.questions();
     const answersMap = this.userAnswers();
+    const codeAnswersMap = this.userCodeAnswers();
 
     let correct = 0;
     const recordedAnswers: QuizAnswer[] = [];
 
     questionsList.forEach((q, idx) => {
-      const selected = answersMap[idx] ?? -1;
-      const isCorrect = selected === q.correctIndex;
-      if (isCorrect) {
-        correct++;
+      const qType = q.questionType || 'multiple-choice';
+      if (qType === 'code-write') {
+        const rawCode = codeAnswersMap[idx] ?? '';
+        const evalResult = this.validateCodeString(q, rawCode);
+        const isCorrect = evalResult.passed;
+        if (isCorrect) {
+          correct++;
+        }
+        recordedAnswers.push({
+          questionId: q.id,
+          questionType: qType,
+          questionText: q.text,
+          options: [],
+          selectedIndex: -1,
+          correctIndex: 0,
+          submittedCode: rawCode,
+          expectedCode: q.codeWrite?.expectedCode || '',
+          isCorrect,
+          explanation: q.explanation,
+          topic: q.curriculumTopic
+        });
+      } else {
+        const selected = answersMap[idx] ?? -1;
+        const isCorrect = selected === q.correctIndex;
+        if (isCorrect) {
+          correct++;
+        }
+        recordedAnswers.push({
+          questionId: q.id,
+          questionType: qType,
+          questionText: q.text,
+          options: q.options,
+          selectedIndex: selected,
+          correctIndex: q.correctIndex,
+          isCorrect,
+          explanation: q.explanation,
+          topic: q.curriculumTopic
+        });
       }
-      recordedAnswers.push({
-        questionId: q.id,
-        questionText: q.text,
-        options: q.options,
-        selectedIndex: selected,
-        correctIndex: q.correctIndex,
-        isCorrect,
-        explanation: q.explanation,
-        topic: q.curriculumTopic
-      });
     });
 
     const total = questionsList.length;
-    const percentage = Math.round((correct / total) * 100);
+    const percentage = total > 0 ? Math.round((correct / total) * 100) : 0;
 
     let achievement: AchievementLevel = 'HTML Star in Training';
     if (percentage >= 90) {
@@ -221,13 +623,23 @@ export class QuizService {
       achievement = 'Bronze HTML Champion';
     }
 
-    const uniqueId = `YAB-HTML-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const prefix =
+      student.quizId === 'quiz4'
+        ? 'YAB-LINK'
+        : student.quizId === 'quiz3'
+          ? 'YAB-IMG'
+          : student.quizId === 'quiz2'
+            ? 'YAB-HTML2'
+            : 'YAB-HTML';
+    const uniqueId = `${prefix}-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const dateOptions: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' };
     const dateFormatted = new Date().toLocaleDateString('en-NG', dateOptions);
 
     const result: QuizResult = {
       student,
+      quizId: student.quizId,
+      quizTitle: student.quizTitle,
       totalQuestions: total,
       correctCount: correct,
       incorrectCount: total - correct,
@@ -238,20 +650,47 @@ export class QuizService {
       answers: recordedAnswers
     };
 
+    const wasPracticeMode = this.isPracticeMode();
     this.quizResult.set(result);
     this.showSubmitModal.set(false);
     this.setPage('results');
 
-    // Post to backend leaderboard
-    this.saveResultToLeaderboard(result);
+    // Only post full quiz runs (not partial practice subsets) to leaderboard
+    if (!wasPracticeMode) {
+      this.saveResultToLeaderboard(result);
+    }
+  }
+
+  // Practice only missed questions until mastery!
+  practiceMissedQuestions(): void {
+    const result = this.quizResult();
+    if (!result) return;
+    const missedIds = new Set(result.answers.filter((a) => !a.isCorrect).map((a) => a.questionId));
+    if (missedIds.size === 0) {
+      this.restartQuiz();
+      return;
+    }
+
+    const fullBank = this.getQuestionBank(result.quizId, result.student.level);
+    const missedBank = fullBank.filter((q) => missedIds.has(q.id));
+    if (missedBank.length > 0) {
+      this.initializeSession(missedBank, true);
+    } else {
+      this.restartQuiz();
+    }
   }
 
   // Leaderboard API operations
-  fetchLeaderboard(level = 'all'): void {
+  fetchLeaderboard(level = this.selectedLeaderboardFilter(), quizId = this.selectedLeaderboardQuizFilter()): void {
     this.leaderboardLoading.set(true);
     this.selectedLeaderboardFilter.set(level);
+    this.selectedLeaderboardQuizFilter.set(quizId);
 
-    const url = level === 'all' ? '/api/leaderboard' : `/api/leaderboard?level=${encodeURIComponent(level)}`;
+    const params: string[] = [];
+    if (level && level !== 'all') params.push(`level=${encodeURIComponent(level)}`);
+    if (quizId && quizId !== 'all') params.push(`quizId=${encodeURIComponent(quizId)}`);
+    const url = params.length > 0 ? `/api/leaderboard?${params.join('&')}` : '/api/leaderboard';
+
     this.http.get<{ success: boolean; entries: LeaderboardEntry[] }>(url).subscribe({
       next: (res) => {
         if (res && res.entries) {
@@ -272,6 +711,8 @@ export class QuizService {
       studentClass: result.student.studentClass,
       level: result.student.level,
       levelName: result.student.levelName,
+      quizId: result.quizId,
+      quizTitle: result.quizTitle,
       score: result.correctCount,
       totalQuestions: result.totalQuestions,
       percentage: result.percentage,
@@ -282,7 +723,7 @@ export class QuizService {
     this.http.post<{ success: boolean; entry: LeaderboardEntry; rank: number }>('/api/leaderboard', payload).subscribe({
       next: (res) => {
         if (res && res.entry) {
-          this.fetchLeaderboard(this.selectedLeaderboardFilter());
+          this.fetchLeaderboard(this.selectedLeaderboardFilter(), this.selectedLeaderboardQuizFilter());
         }
       },
       error: (err) => {
@@ -294,9 +735,36 @@ export class QuizService {
   restartQuiz(): void {
     const student = this.student();
     if (student) {
-      this.registerStudent(student.fullName, student.age, student.studentClass);
+      this.registerStudent(student.fullName, student.age, student.studentClass, student.quizId);
     } else {
       this.setPage('register');
+    }
+  }
+
+  switchToQuiz2(): void {
+    const student = this.student();
+    if (student) {
+      this.registerStudent(student.fullName, student.age, student.studentClass, 'quiz2');
+    } else {
+      this.startQuizRegistration('quiz2');
+    }
+  }
+
+  switchToQuiz3(): void {
+    const student = this.student();
+    if (student) {
+      this.registerStudent(student.fullName, student.age, student.studentClass, 'quiz3');
+    } else {
+      this.startQuizRegistration('quiz3');
+    }
+  }
+
+  switchToQuiz4(): void {
+    const student = this.student();
+    if (student) {
+      this.registerStudent(student.fullName, student.age, student.studentClass, 'quiz4');
+    } else {
+      this.startQuizRegistration('quiz4');
     }
   }
 }

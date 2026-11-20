@@ -1,10 +1,23 @@
 export type DifficultyLevel = 'level1' | 'level2' | 'level3';
 
-export type AchievementLevel = 
+export type QuizId = 'quiz1' | 'quiz2' | 'quiz3' | 'quiz4';
+
+export type QuestionType = 'multiple-choice' | 'code-fill' | 'code-write';
+
+export type AchievementLevel =
   | 'Gold HTML Champion'
   | 'Silver HTML Champion'
   | 'Bronze HTML Champion'
   | 'HTML Star in Training';
+
+export interface QuizMeta {
+  id: QuizId;
+  title: string;
+  shortTitle: string;
+  subtitle: string;
+  description: string;
+  badgeText: string;
+}
 
 export interface StudentInfo {
   fullName: string;
@@ -12,25 +25,44 @@ export interface StudentInfo {
   studentClass: string;
   level: DifficultyLevel;
   levelName: string;
+  quizId: QuizId;
+  quizTitle: string;
+}
+
+export interface CodeValidationRule {
+  requiredTokens: string[];
+  orderedTokens?: string[];
+  forbiddenTokens?: string[];
+  hint: string;
+  starterCode: string;
+  expectedCode: string;
+  helperTags: string[];
 }
 
 export interface Question {
   id: number;
   curriculumTopic: string;
+  questionType?: QuestionType;
   text: string;
   codeSnippet?: string;
   scenario?: string;
   options: string[];
   correctIndex: number;
   explanation: string;
+  codeFillBefore?: string;
+  codeFillAfter?: string;
+  codeWrite?: CodeValidationRule;
 }
 
 export interface QuizAnswer {
   questionId: number;
+  questionType: QuestionType;
   questionText: string;
   options: string[];
   selectedIndex: number;
   correctIndex: number;
+  submittedCode?: string;
+  expectedCode?: string;
   isCorrect: boolean;
   explanation: string;
   topic: string;
@@ -38,6 +70,8 @@ export interface QuizAnswer {
 
 export interface QuizResult {
   student: StudentInfo;
+  quizId: QuizId;
+  quizTitle: string;
   totalQuestions: number;
   correctCount: number;
   incorrectCount: number;
@@ -55,6 +89,8 @@ export interface LeaderboardEntry {
   studentClass: string;
   level: DifficultyLevel;
   levelName: string;
+  quizId?: QuizId;
+  quizTitle?: string;
   score: number;
   totalQuestions: number;
   percentage: number;

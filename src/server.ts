@@ -21,6 +21,8 @@ interface LeaderboardEntry {
   studentClass: string;
   level: string; // 'level1' | 'level2' | 'level3'
   levelName: string;
+  quizId?: string;
+  quizTitle?: string;
   score: number;
   totalQuestions: number;
   percentage: number;
@@ -164,9 +166,13 @@ function sanitizeForPrivacy(fullName: string): string {
 
 app.get('/api/leaderboard', (req, res): void => {
   const level = req.query['level'] as string | undefined;
+  const quizId = req.query['quizId'] as string | undefined;
   let results = [...leaderboardData];
   if (level && level !== 'all') {
     results = results.filter((entry) => entry.level === level);
+  }
+  if (quizId && quizId !== 'all') {
+    results = results.filter((entry) => (entry.quizId || 'quiz1') === quizId);
   }
   results.sort((a, b) => {
     if (b.percentage !== a.percentage) {
@@ -179,7 +185,7 @@ app.get('/api/leaderboard', (req, res): void => {
 
 app.post('/api/leaderboard', (req, res): void => {
   try {
-    const { name, age, studentClass, level, levelName, score, totalQuestions, percentage, achievement, certificateId } = req.body;
+    const { name, age, studentClass, level, levelName, quizId, quizTitle, score, totalQuestions, percentage, achievement, certificateId } = req.body;
     if (!name || age === undefined || !studentClass || score === undefined || totalQuestions === undefined) {
       res.status(400).json({ success: false, message: 'Missing required quiz submission fields' });
       return;
@@ -193,6 +199,8 @@ app.post('/api/leaderboard', (req, res): void => {
       studentClass: String(studentClass),
       level: level || 'level1',
       levelName: levelName || 'HTML Challenge',
+      quizId: quizId || 'quiz1',
+      quizTitle: quizTitle || 'Introduction to Websites and HTML',
       score: Number(score),
       totalQuestions: Number(totalQuestions),
       percentage: Number(percentage),
@@ -204,7 +212,7 @@ app.post('/api/leaderboard', (req, res): void => {
     leaderboardData.unshift(newEntry);
 
     // Calculate rank
-    const sameLevel = leaderboardData.filter((e) => e.level === newEntry.level);
+    const sameLevel = leaderboardData.filter((e) => e.level === newEntry.level && (e.quizId || 'quiz1') === newEntry.quizId);
     sameLevel.sort((a, b) => b.percentage - a.percentage);
     const rank = sameLevel.findIndex((e) => e.id === newEntry.id) + 1;
 
