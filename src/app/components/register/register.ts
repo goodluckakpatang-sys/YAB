@@ -3,7 +3,7 @@ import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angula
 import { MatIconModule } from '@angular/material/icon';
 import { QuizService } from '../../services/quiz';
 import { LEVEL_INFO, QUIZ_CATALOG } from '../../data/questions.data';
-import { DifficultyLevel, QuizId } from '../../models/quiz.model';
+import { DifficultyLevel, QuizCategoryMode, QuizId } from '../../models/quiz.model';
 
 @Component({
   selector: 'app-register',
@@ -127,6 +127,98 @@ import { DifficultyLevel, QuizId } from '../../models/quiz.model';
                 <div class="text-sm font-bold text-slate-900 font-heading">HTML Links</div>
                 <div class="text-[11px] text-slate-500">&lt;a&gt;, href &amp; link text</div>
               </button>
+
+              <button
+                type="button"
+                (click)="chooseQuiz('quiz5')"
+                class="p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer space-y-1"
+                [class.border-rose-600]="selectedQuiz() === 'quiz5'"
+                [class.bg-rose-50]="selectedQuiz() === 'quiz5'"
+                [class.border-slate-200]="selectedQuiz() !== 'quiz5'"
+                [class.bg-white]="selectedQuiz() !== 'quiz5'"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-rose-700 uppercase">Quiz 5</span>
+                  @if (selectedQuiz() === 'quiz5') {
+                    <mat-icon class="text-rose-600 text-base">check_circle</mat-icon>
+                  }
+                </div>
+                <div class="text-sm font-bold text-slate-900 font-heading">HTML Styles</div>
+                <div class="text-[11px] text-slate-500">style="property:value;" · colors &amp; fonts</div>
+              </button>
+
+              <button
+                type="button"
+                (click)="chooseQuiz('quiz6')"
+                class="p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer space-y-1"
+                [class.border-violet-600]="selectedQuiz() === 'quiz6'"
+                [class.bg-violet-50]="selectedQuiz() === 'quiz6'"
+                [class.border-slate-200]="selectedQuiz() !== 'quiz6'"
+                [class.bg-white]="selectedQuiz() !== 'quiz6'"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-violet-700 uppercase">Quiz 6</span>
+                  @if (selectedQuiz() === 'quiz6') {
+                    <mat-icon class="text-violet-600 text-base">check_circle</mat-icon>
+                  }
+                </div>
+                <div class="text-sm font-bold text-slate-900 font-heading">HTML Attributes</div>
+                <div class="text-[11px] text-slate-500">href, src, alt, lang, title &amp; quotes</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Category Mode Selection (Quiz vs Coding Typing Mastery) -->
+          <div class="space-y-2">
+            <div class="block text-sm font-bold text-slate-800">
+              Choose Practice Category <span class="text-rose-500">*</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                (click)="chooseCategory('quiz')"
+                class="p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer space-y-1"
+                [class.border-indigo-600]="selectedCategory() === 'quiz'"
+                [class.bg-indigo-50]="selectedCategory() === 'quiz'"
+                [class.border-slate-200]="selectedCategory() !== 'quiz'"
+                [class.bg-white]="selectedCategory() !== 'quiz'"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-indigo-700 uppercase inline-flex items-center gap-1">
+                    <mat-icon class="text-sm">quiz</mat-icon>
+                    <span>Quiz Challenge</span>
+                  </span>
+                  @if (selectedCategory() === 'quiz') {
+                    <mat-icon class="text-indigo-600 text-base">check_circle</mat-icon>
+                  }
+                </div>
+                <div class="text-[11px] text-slate-600">
+                  Answer questions, build code &amp; earn your certificate
+                </div>
+              </button>
+
+              <button
+                type="button"
+                (click)="chooseCategory('typing')"
+                class="p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer space-y-1"
+                [class.border-amber-500]="selectedCategory() === 'typing'"
+                [class.bg-amber-50]="selectedCategory() === 'typing'"
+                [class.border-slate-200]="selectedCategory() !== 'typing'"
+                [class.bg-white]="selectedCategory() !== 'typing'"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-amber-800 uppercase inline-flex items-center gap-1">
+                    <mat-icon class="text-sm">keyboard</mat-icon>
+                    <span>Typing Mastery</span>
+                  </span>
+                  @if (selectedCategory() === 'typing') {
+                    <mat-icon class="text-amber-600 text-base">check_circle</mat-icon>
+                  }
+                </div>
+                <div class="text-[11px] text-slate-600">
+                  Type real HTML code across 4 coding mastery levels
+                </div>
+              </button>
             </div>
           </div>
 
@@ -240,8 +332,8 @@ import { DifficultyLevel, QuizId } from '../../models/quiz.model';
             type="submit"
             class="w-full py-4 px-6 text-base sm:text-lg font-bold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-amber-500 hover:opacity-95 rounded-2xl shadow-lg shadow-indigo-300 transition-all flex items-center justify-center gap-2 active:scale-98 cursor-pointer"
           >
-            <mat-icon>rocket_launch</mat-icon>
-            <span>LET'S START THE QUIZ</span>
+            <mat-icon>{{ selectedCategory() === 'typing' ? 'keyboard' : 'rocket_launch' }}</mat-icon>
+            <span>{{ selectedCategory() === 'typing' ? "LET'S START TYPING MASTERY" : "LET'S START THE QUIZ" }}</span>
           </button>
 
           <!-- Back to home -->
@@ -290,10 +382,12 @@ export class RegisterComponent implements OnInit {
   readonly detectedLevel = signal<DifficultyLevel | null>(null);
   readonly detectedLevelInfo = signal<{ name: string; ageRange: string; description: string; badgeColor: string } | null>(null);
   readonly selectedQuiz = signal<QuizId>('quiz1');
+  readonly selectedCategory = signal<QuizCategoryMode>('quiz');
   readonly quizCatalog = QUIZ_CATALOG;
 
   ngOnInit(): void {
     this.selectedQuiz.set(this.quizService.selectedQuizId());
+    this.selectedCategory.set(this.quizService.selectedCategoryMode());
 
     // If student was already registered, prefill without clearing
     const existing = this.quizService.student();
@@ -310,6 +404,11 @@ export class RegisterComponent implements OnInit {
   chooseQuiz(quizId: QuizId): void {
     this.selectedQuiz.set(quizId);
     this.quizService.selectQuiz(quizId);
+  }
+
+  chooseCategory(mode: QuizCategoryMode): void {
+    this.selectedCategory.set(mode);
+    this.quizService.selectCategoryMode(mode);
   }
 
   isFieldInvalid(field: 'fullName' | 'age' | 'studentClass'): boolean {
@@ -359,6 +458,6 @@ export class RegisterComponent implements OnInit {
       return;
     }
 
-    this.quizService.registerStudent(name, age, sClass, this.selectedQuiz());
+    this.quizService.registerStudent(name, age, sClass, this.selectedQuiz(), this.selectedCategory());
   }
 }

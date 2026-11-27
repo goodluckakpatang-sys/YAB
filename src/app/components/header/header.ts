@@ -41,9 +41,16 @@ import { PageView } from '../../models/quiz.model';
           <button 
             (click)="navigate('register')"
             [class.text-indigo-600]="quizService.currentPage() === 'register' || quizService.currentPage() === 'quiz'"
-            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1"
+            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer"
           >
             Take Quiz
+          </button>
+          <button 
+            (click)="openTypingLab()"
+            [class.text-indigo-600]="quizService.currentPage() === 'typing'"
+            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer"
+          >
+            Typing Lab
           </button>
           <button 
             (click)="navigate('leaderboard')"
@@ -91,5 +98,13 @@ export class HeaderComponent {
       if (!confirmLeave) return;
     }
     this.quizService.setPage(page);
+  }
+
+  openTypingLab(): void {
+    if (this.quizService.currentPage() === 'quiz') {
+      const confirmLeave = window.confirm('You have an active quiz session. Do you want to pause or exit? Your answers are saved.');
+      if (!confirmLeave) return;
+    }
+    this.quizService.openTypingStudio(this.quizService.selectedQuizId());
   }
 }

@@ -78,14 +78,22 @@ HTML in Abuja.&lt;/p&gt;</code></pre>
             <li><span class="font-mono text-amber-300">&lt;body&gt;...&lt;/body&gt;</span> — Holds everything visible on the screen</li>
             <li><span class="font-mono text-amber-300">&lt;h1&gt;...&lt;/h1&gt;</span> &amp; <span class="font-mono text-amber-300">&lt;p&gt;...&lt;/p&gt;</span> — Your heading and paragraph!</li>
           </ul>
-          <div class="pt-2">
+          <div class="pt-2 flex flex-wrap gap-2.5">
             <button
               type="button"
               (click)="quizService.startQuizRegistration('quiz2')"
-              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-extrabold text-sm text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-lg transition-all cursor-pointer"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-extrabold text-sm text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-lg transition-all cursor-pointer"
             >
               <mat-icon class="text-lg">terminal</mat-icon>
               <span>Practice This in Quiz 2 &rarr;</span>
+            </button>
+            <button
+              type="button"
+              (click)="quizService.openTypingStudio('quiz2')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-amber-200 bg-white/10 hover:bg-white/20 border border-amber-300/30 transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">keyboard</mat-icon>
+              <span>Typing Mastery</span>
             </button>
           </div>
         </div>
@@ -124,14 +132,22 @@ HTML in Abuja.&lt;/p&gt;</code></pre>
             <li><span class="font-mono text-emerald-300">width="104"</span> — Sets the image width in pixels</li>
             <li><span class="font-mono text-emerald-300">height="142"</span> — Sets the image height in pixels</li>
           </ul>
-          <div class="pt-2">
+          <div class="pt-2 flex flex-wrap gap-2.5">
             <button
               type="button"
               (click)="quizService.startQuizRegistration('quiz3')"
-              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-extrabold text-sm text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-lg transition-all cursor-pointer"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-extrabold text-sm text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-lg transition-all cursor-pointer"
             >
               <mat-icon class="text-lg">image</mat-icon>
               <span>Practice This in Quiz 3 &rarr;</span>
+            </button>
+            <button
+              type="button"
+              (click)="quizService.openTypingStudio('quiz3')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-emerald-200 bg-white/10 hover:bg-white/20 border border-emerald-300/30 transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">keyboard</mat-icon>
+              <span>Typing Mastery</span>
             </button>
           </div>
         </div>
@@ -165,14 +181,22 @@ HTML in Abuja.&lt;/p&gt;</code></pre>
             <li><span class="font-mono text-sky-300">href="https://www.w3schools.com"</span> — Destination web address (URL)</li>
             <li><span class="font-mono text-sky-300">This is a link</span> — Visible text visitors see and click</li>
           </ul>
-          <div class="pt-2">
+          <div class="pt-2 flex flex-wrap gap-2.5">
             <button
               type="button"
               (click)="quizService.startQuizRegistration('quiz4')"
-              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-extrabold text-sm text-slate-950 bg-sky-400 hover:bg-sky-300 shadow-lg transition-all cursor-pointer"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-extrabold text-sm text-slate-950 bg-sky-400 hover:bg-sky-300 shadow-lg transition-all cursor-pointer"
             >
               <mat-icon class="text-lg">link</mat-icon>
               <span>Practice This in Quiz 4 &rarr;</span>
+            </button>
+            <button
+              type="button"
+              (click)="quizService.openTypingStudio('quiz4')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-sky-200 bg-white/10 hover:bg-white/20 border border-sky-300/30 transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">keyboard</mat-icon>
+              <span>Typing Mastery</span>
             </button>
           </div>
         </div>
@@ -183,6 +207,119 @@ HTML in Abuja.&lt;/p&gt;</code></pre>
             <pre><code>&lt;a href="https://www.w3schools.com"&gt;
   This is a link
 &lt;/a&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ 5 STUDY SPOTLIGHT: HTML STYLES -->
+      <div class="bg-gradient-to-br from-rose-950 via-slate-900 to-purple-950 text-white rounded-3xl p-6 sm:p-8 border border-rose-800 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-rose-300">
+            Quiz 5 Study Guide · HTML Styles Mastery
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold font-heading text-white">
+            Styling Elements with style="property:value;"
+          </h2>
+          <p class="text-xs sm:text-sm text-rose-100 leading-relaxed">
+            The HTML <span class="font-mono text-rose-300">style</span> attribute adds colors, fonts, text sizes, and alignment using a CSS property and value:
+          </p>
+          <ul class="text-xs text-slate-300 space-y-1.5">
+            <li><span class="font-mono text-rose-300">background-color:powderblue;</span> — Background color for &lt;body&gt;, &lt;h1&gt;, or &lt;p&gt;</li>
+            <li><span class="font-mono text-rose-300">color:blue;</span> / <span class="font-mono text-rose-300">color:red;</span> — Text color for an element</li>
+            <li><span class="font-mono text-rose-300">font-family:verdana;</span> / <span class="font-mono text-rose-300">courier;</span> — Font typeface</li>
+            <li><span class="font-mono text-rose-300">font-size:300%;</span> / <span class="font-mono text-rose-300">160%;</span> — Text size</li>
+            <li><span class="font-mono text-rose-300">text-align:center;</span> — Horizontal text alignment</li>
+          </ul>
+          <div class="pt-2 flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              (click)="quizService.startQuizRegistration('quiz5')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-extrabold text-sm text-slate-950 bg-rose-400 hover:bg-rose-300 shadow-lg transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">palette</mat-icon>
+              <span>Practice This in Quiz 5 &rarr;</span>
+            </button>
+            <button
+              type="button"
+              (click)="quizService.openTypingStudio('quiz5')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-rose-200 bg-white/10 hover:bg-white/20 border border-rose-300/30 transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">keyboard</mat-icon>
+              <span>Typing Mastery</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5 font-mono text-xs sm:text-sm text-rose-300 leading-relaxed overflow-x-auto">
+            <div class="text-[11px] text-slate-500 pb-2 mb-3 border-b border-slate-800">html_styles.html · Style Examples</div>
+            <pre><code>&lt;body style="background-color:powderblue;"&gt;
+
+&lt;h1 style="color:blue;font-family:verdana;font-size:300%;text-align:center;"&gt;
+  This is a heading
+&lt;/h1&gt;
+
+&lt;p style="color:red;font-family:courier;font-size:160%;text-align:center;"&gt;
+  This is a paragraph.
+&lt;/p&gt;
+
+&lt;/body&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ 6 STUDY SPOTLIGHT: HTML ATTRIBUTES -->
+      <div class="bg-gradient-to-br from-violet-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 border border-violet-800 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-violet-300">
+            Quiz 6 Study Guide · HTML Attributes Mastery
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold font-heading text-white">
+            Attributes Provide Extra Info in Start Tags
+          </h2>
+          <p class="text-xs sm:text-sm text-violet-100 leading-relaxed">
+            All HTML elements can have attributes written as <span class="font-mono text-violet-300">name="value"</span> pairs in the start tag:
+          </p>
+          <ul class="text-xs text-slate-300 space-y-1.5">
+            <li><span class="font-mono text-violet-300">href</span> &amp; <span class="font-mono text-violet-300">src</span> — Link URLs &amp; image paths (prefer relative URLs!)</li>
+            <li><span class="font-mono text-violet-300">width</span>, <span class="font-mono text-violet-300">height</span> &amp; <span class="font-mono text-violet-300">alt</span> — Image pixel dimensions &amp; fallback text</li>
+            <li><span class="font-mono text-violet-300">style</span> &amp; <span class="font-mono text-violet-300">lang="en-US"</span> — Inline CSS styling &amp; page language/country</li>
+            <li><span class="font-mono text-violet-300">title="I'm a tooltip"</span> — Extra hover tooltip info</li>
+            <li>Always use <strong>lowercase</strong> names and <strong>quote</strong> values (double or single quotes)!</li>
+          </ul>
+          <div class="pt-2 flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              (click)="quizService.startQuizRegistration('quiz6')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-extrabold text-sm text-slate-950 bg-violet-400 hover:bg-violet-300 shadow-lg transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">tune</mat-icon>
+              <span>Practice This in Quiz 6 &rarr;</span>
+            </button>
+            <button
+              type="button"
+              (click)="quizService.openTypingStudio('quiz6')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-violet-200 bg-white/10 hover:bg-white/20 border border-violet-300/30 transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">keyboard</mat-icon>
+              <span>Typing Mastery</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5 font-mono text-xs sm:text-sm text-violet-300 leading-relaxed overflow-x-auto">
+            <div class="text-[11px] text-slate-500 pb-2 mb-3 border-b border-slate-800">html_attributes.html · Attribute Examples</div>
+            <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en-US"&gt;
+&lt;body&gt;
+  &lt;a href="https://www.w3schools.com"&gt;Visit W3Schools&lt;/a&gt;
+  &lt;img src="img_girl.jpg" alt="Girl with a jacket" width="500" height="600"&gt;
+  &lt;p style="color:red;"&gt;This is a red paragraph.&lt;/p&gt;
+  &lt;p title="I'm a tooltip"&gt;This is a paragraph.&lt;/p&gt;
+  &lt;p title='John "ShotGun" Nelson'&gt;Quotes inside quotes!&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
           </div>
         </div>
       </div>
@@ -200,13 +337,23 @@ HTML in Abuja.&lt;/p&gt;</code></pre>
             </p>
           </div>
 
-          <button
-            type="button"
-            (click)="quizService.setPage('register')"
-            class="px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition-all cursor-pointer whitespace-nowrap"
-          >
-            Start Quiz Now &rarr;
-          </button>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              (click)="quizService.openTypingStudio('quiz1')"
+              class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
+            >
+              <mat-icon class="text-base">keyboard</mat-icon>
+              <span>Quiz 1 Typing Mastery</span>
+            </button>
+            <button
+              type="button"
+              (click)="quizService.setPage('register')"
+              class="px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition-all cursor-pointer whitespace-nowrap"
+            >
+              Start Quiz Now &rarr;
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -8,6 +8,7 @@ import { QuizPlayerComponent } from './components/quiz-player/quiz-player';
 import { ResultsComponent } from './components/results/results';
 import { LeaderboardComponent } from './components/leaderboard/leaderboard';
 import { CurriculumComponent } from './components/curriculum/curriculum';
+import { TypingPracticeComponent } from './components/typing-practice/typing-practice';
 
 @Component({
   selector: 'app-root',
@@ -21,6 +22,7 @@ import { CurriculumComponent } from './components/curriculum/curriculum';
     ResultsComponent,
     LeaderboardComponent,
     CurriculumComponent,
+    TypingPracticeComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',

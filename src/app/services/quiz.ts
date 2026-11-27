@@ -6,12 +6,15 @@ import {
   Question,
   DifficultyLevel,
   QuizId,
+  QuizCategoryMode,
+  TypingMasteryLevel,
   QuizResult,
   AchievementLevel,
   LeaderboardEntry,
   PageView,
   QuizAnswer
 } from '../models/quiz.model';
+import { TYPING_DRILLS_BY_QUIZ } from '../data/typing-drills.data';
 import {
   LEVEL_1_QUESTIONS,
   LEVEL_2_QUESTIONS,
@@ -25,6 +28,12 @@ import {
   QUIZ4_LEVEL_1_QUESTIONS,
   QUIZ4_LEVEL_2_QUESTIONS,
   QUIZ4_LEVEL_3_QUESTIONS,
+  QUIZ5_LEVEL_1_QUESTIONS,
+  QUIZ5_LEVEL_2_QUESTIONS,
+  QUIZ5_LEVEL_3_QUESTIONS,
+  QUIZ6_LEVEL_1_QUESTIONS,
+  QUIZ6_LEVEL_2_QUESTIONS,
+  QUIZ6_LEVEL_3_QUESTIONS,
   LEVEL_INFO,
   QUIZ_CATALOG
 } from '../data/questions.data';
@@ -39,8 +48,9 @@ export class QuizService {
   // App navigation state
   readonly currentPage = signal<PageView>('landing');
 
-  // Selected Quiz Module ('quiz1' or 'quiz2')
+  // Selected Quiz Module ('quiz1' - 'quiz5') & Category Mode ('quiz' | 'typing')
   readonly selectedQuizId = signal<QuizId>('quiz1');
+  readonly selectedCategoryMode = signal<QuizCategoryMode>('quiz');
 
   // Student details
   readonly student = signal<StudentInfo | null>(null);
@@ -83,6 +93,12 @@ export class QuizService {
   readonly leaderboardLoading = signal<boolean>(false);
   readonly selectedLeaderboardFilter = signal<string>('all');
   readonly selectedLeaderboardQuizFilter = signal<string>('all');
+
+  // Coding Typing Mastery progress (per drill ID)
+  readonly typingMasteredDrills = signal<Record<string, boolean>>({});
+  readonly typingBestStats = signal<Record<string, { wpm: number; accuracy: number }>>({});
+
+  private readonly typingStorageKey = 'yab_typing_mastery_v1';
 
   // Computed values
   readonly quizDetails = computed(() => {
@@ -150,6 +166,41 @@ export class QuizService {
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
       this.fetchLeaderboard();
+      this.loadTypingMasteryFromStorage();
+    }
+  }
+
+  private loadTypingMasteryFromStorage(): void {
+    try {
+      const raw = window.localStorage.getItem(this.typingStorageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        mastered?: Record<string, boolean>;
+        stats?: Record<string, { wpm: number; accuracy: number }>;
+      };
+      if (parsed.mastered && typeof parsed.mastered === 'object') {
+        this.typingMasteredDrills.set(parsed.mastered);
+      }
+      if (parsed.stats && typeof parsed.stats === 'object') {
+        this.typingBestStats.set(parsed.stats);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  private saveTypingMasteryToStorage(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    try {
+      window.localStorage.setItem(
+        this.typingStorageKey,
+        JSON.stringify({
+          mastered: this.typingMasteredDrills(),
+          stats: this.typingBestStats()
+        })
+      );
+    } catch {
+      // ignore storage quota errors
     }
   }
 
@@ -165,9 +216,72 @@ export class QuizService {
     this.selectedQuizId.set(quizId);
   }
 
-  startQuizRegistration(quizId: QuizId): void {
+  selectCategoryMode(mode: QuizCategoryMode): void {
+    this.selectedCategoryMode.set(mode);
+  }
+
+  startQuizRegistration(quizId: QuizId, mode: QuizCategoryMode = 'quiz'): void {
     this.selectedQuizId.set(quizId);
+    this.selectedCategoryMode.set(mode);
     this.setPage('register');
+  }
+
+  openTypingStudio(quizId: QuizId): void {
+    this.selectedQuizId.set(quizId);
+    this.selectedCategoryMode.set('typing');
+    const existing = this.student();
+    if (existing) {
+      this.student.set({
+        ...existing,
+        quizId,
+        quizTitle: QUIZ_CATALOG[quizId].title
+      });
+    }
+    this.setPage('typing');
+  }
+
+  recordTypingAttempt(drillId: string, wpm: number, accuracy: number, mastered: boolean): void {
+    const prevStats = this.typingBestStats();
+    const existing = prevStats[drillId];
+    const nextStats = {
+      ...prevStats,
+      [drillId]: {
+        wpm: existing ? Math.max(existing.wpm, wpm) : wpm,
+        accuracy: existing ? Math.max(existing.accuracy, accuracy) : accuracy
+      }
+    };
+    this.typingBestStats.set(nextStats);
+
+    if (mastered) {
+      const prevMastered = this.typingMasteredDrills();
+      if (!prevMastered[drillId]) {
+        this.typingMasteredDrills.set({
+          ...prevMastered,
+          [drillId]: true
+        });
+      }
+    }
+    this.saveTypingMasteryToStorage();
+  }
+
+  isTypingTierMastered(quizId: QuizId, level: TypingMasteryLevel): boolean {
+    const drills = TYPING_DRILLS_BY_QUIZ[quizId].filter((d) => d.level === level);
+    if (drills.length === 0) return false;
+    const masteredMap = this.typingMasteredDrills();
+    return drills.every((d) => !!masteredMap[d.id]);
+  }
+
+  getTopicTypingProgress(quizId: QuizId): { mastered: number; total: number; highestTier: number } {
+    const drills = TYPING_DRILLS_BY_QUIZ[quizId];
+    const masteredMap = this.typingMasteredDrills();
+    const mastered = drills.filter((d) => !!masteredMap[d.id]).length;
+    let highestTier = 0;
+    for (const lvl of [1, 2, 3, 4] as TypingMasteryLevel[]) {
+      if (this.isTypingTierMastered(quizId, lvl)) {
+        highestTier = lvl;
+      }
+    }
+    return { mastered, total: drills.length, highestTier };
   }
 
   // Determine difficulty level by age
@@ -192,6 +306,16 @@ export class QuizService {
       if (level === 'level1') return [...QUIZ4_LEVEL_1_QUESTIONS];
       if (level === 'level2') return [...QUIZ4_LEVEL_2_QUESTIONS];
       return [...QUIZ4_LEVEL_3_QUESTIONS];
+    }
+    if (quizId === 'quiz5') {
+      if (level === 'level1') return [...QUIZ5_LEVEL_1_QUESTIONS];
+      if (level === 'level2') return [...QUIZ5_LEVEL_2_QUESTIONS];
+      return [...QUIZ5_LEVEL_3_QUESTIONS];
+    }
+    if (quizId === 'quiz6') {
+      if (level === 'level1') return [...QUIZ6_LEVEL_1_QUESTIONS];
+      if (level === 'level2') return [...QUIZ6_LEVEL_2_QUESTIONS];
+      return [...QUIZ6_LEVEL_3_QUESTIONS];
     }
     if (level === 'level1') return [...LEVEL_1_QUESTIONS];
     if (level === 'level2') return [...LEVEL_2_QUESTIONS];
@@ -221,10 +345,18 @@ export class QuizService {
     this.setPage('quiz');
   }
 
-  // Register student and initialize quiz
-  registerStudent(fullName: string, age: number, studentClass: string, quizId?: QuizId): void {
+  // Register student and initialize quiz or typing practice
+  registerStudent(
+    fullName: string,
+    age: number,
+    studentClass: string,
+    quizId?: QuizId,
+    categoryMode?: QuizCategoryMode
+  ): void {
     const chosenQuiz = quizId || this.selectedQuizId();
+    const chosenMode = categoryMode || this.selectedCategoryMode();
     this.selectedQuizId.set(chosenQuiz);
+    this.selectedCategoryMode.set(chosenMode);
 
     const level = this.getDifficultyForAge(age);
     const info: StudentInfo = {
@@ -239,6 +371,11 @@ export class QuizService {
 
     this.student.set(info);
     this.activeLevel.set(level);
+
+    if (chosenMode === 'typing') {
+      this.setPage('typing');
+      return;
+    }
 
     const bank = this.getQuestionBank(chosenQuiz, level);
     this.initializeSession(bank, false);
@@ -299,6 +436,7 @@ export class QuizService {
     const withoutComments = rawCode.replace(/<!--[\s\S]*?-->/g, ' ');
     const cleaned = withoutComments.replace(/\s+/g, ' ').trim();
     const normalized = cleaned.replace(/'/g, '"').toLowerCase();
+    const normalizedCss = normalized.replace(/\s*:\s*/g, ':').replace(/\s*;\s*/g, ';');
 
     if (!cleaned) {
       return {
@@ -307,44 +445,87 @@ export class QuizService {
       };
     }
 
-    // Check forbidden tokens (common beginner mistakes like </img>, <image, source=)
+    // Check forbidden tokens (common beginner mistakes)
     if (rule.forbiddenTokens && rule.forbiddenTokens.length > 0) {
       for (const bad of rule.forbiddenTokens) {
-        if (normalized.includes(bad.toLowerCase())) {
-          if (bad.toLowerCase() === '</img>' || bad.toLowerCase() === '</image>') {
+        const badLower = bad.toLowerCase();
+        if (normalized.includes(badLower) || normalizedCss.includes(badLower)) {
+          if (badLower === '</img>' || badLower === '</image>') {
             return {
               passed: false,
               message: `Remember: <img> is an empty tag! Please remove ${bad} from your code.`
             };
           }
-          if (bad.toLowerCase() === '<image') {
+          if (badLower === '<image') {
             return {
               passed: false,
               message: 'Use <img (short for image) instead of <image!'
             };
           }
-          if (bad.toLowerCase() === 'source=') {
+          if (badLower === 'source=') {
             return {
               passed: false,
               message: 'Use src= (not source=) to specify the image file name!'
             };
           }
-          if (bad.toLowerCase() === '<link' || bad.toLowerCase() === '</link>' || bad.toLowerCase() === '<anchor' || bad.toLowerCase() === '</anchor>') {
+          if (badLower === '<link' || badLower === '</link>' || badLower === '<anchor' || badLower === '</anchor>') {
             return {
               passed: false,
               message: `Use <a> and </a> (not ${bad}) to create clickable HTML hyperlinks!`
             };
           }
-          if (bad.toLowerCase() === 'url=') {
+          if (badLower === 'url=') {
             return {
               passed: false,
               message: 'Use href="..." (not url=...) for the destination web address!'
             };
           }
-          if (bad.toLowerCase() === 'src=' && rule.requiredTokens.includes('<a')) {
+          if (badLower === 'src=' && rule.requiredTokens.includes('<a')) {
             return {
               passed: false,
               message: 'HTML links use href="..." (not src=...) for the link address!'
+            };
+          }
+          if (badLower === 'text-color' || badLower === 'text-color:') {
+            return {
+              passed: false,
+              message: 'CSS uses color: (not text-color:) to set the text colour!'
+            };
+          }
+          if (badLower === '=blue') {
+            return {
+              passed: false,
+              message: 'Use a colon (:) inside CSS styles—write style="color:blue;" instead of equals (=)!'
+            };
+          }
+          if (badLower === 'font:') {
+            return {
+              passed: false,
+              message: 'Use font-family: (not font:) to pick the font name like verdana or courier!'
+            };
+          }
+          if (badLower === 'align:') {
+            return {
+              passed: false,
+              message: 'Use text-align: (not align:) to center or align text!'
+            };
+          }
+          if (badLower === 'href=https') {
+            return {
+              passed: false,
+              message: 'Always wrap your attribute value in quotes: write href="https://..."!'
+            };
+          }
+          if (badLower === 'title=description') {
+            return {
+              passed: false,
+              message: 'Put quotes around multi-word attribute values: title="Description of W3Schools"!'
+            };
+          }
+          if (badLower === 'https://') {
+            return {
+              passed: false,
+              message: 'Use a relative URL (no https:// domain) such as src="/images/img_girl.jpg"!'
             };
           }
           return {
@@ -355,10 +536,59 @@ export class QuizService {
       }
     }
 
-    // Check required tokens
+    // Check required tokens (forgiving of extra spaces around : or ; in CSS declarations)
     for (const token of rule.requiredTokens) {
       const target = token.toLowerCase();
-      if (!normalized.includes(target)) {
+      const targetCss = target.replace(/\s*:\s*/g, ':').replace(/\s*;\s*/g, ';');
+      if (!normalized.includes(target) && !normalizedCss.includes(targetCss)) {
+        if (target === 'style="') {
+          return {
+            passed: false,
+            message: 'Add the style="..." attribute inside your opening HTML tag!'
+          };
+        }
+        if (target === 'title="') {
+          return {
+            passed: false,
+            message: 'Add the title="..." attribute inside your opening tag to create a hover tooltip!'
+          };
+        }
+        if (target.startsWith('lang=')) {
+          return {
+            passed: false,
+            message: `Include ${token} inside your <html> start tag to declare the page language!`
+          };
+        }
+        if (target.startsWith('background-color:')) {
+          return {
+            passed: false,
+            message: `Include ${token}; inside your style="..." attribute to set the background colour!`
+          };
+        }
+        if (target.startsWith('color:')) {
+          return {
+            passed: false,
+            message: `Include ${token}; inside your style="..." attribute to set the text colour!`
+          };
+        }
+        if (target.startsWith('font-family:')) {
+          return {
+            passed: false,
+            message: `Include ${token}; inside your style="..." attribute to choose the font!`
+          };
+        }
+        if (target.startsWith('font-size:')) {
+          return {
+            passed: false,
+            message: `Include ${token}; inside your style="..." attribute to change the text size!`
+          };
+        }
+        if (target.startsWith('text-align:')) {
+          return {
+            passed: false,
+            message: `Include ${token}; inside your style="..." attribute to align the text!`
+          };
+        }
         if (target === '<a') {
           return {
             passed: false,
@@ -447,8 +677,8 @@ export class QuizService {
     if (rule.orderedTokens && rule.orderedTokens.length > 0) {
       let lastPos = -1;
       for (const token of rule.orderedTokens) {
-        const target = token.toLowerCase();
-        const foundPos = normalized.indexOf(target, lastPos + 1);
+        const target = token.toLowerCase().replace(/\s*:\s*/g, ':').replace(/\s*;\s*/g, ';');
+        const foundPos = normalizedCss.indexOf(target, lastPos + 1);
         if (foundPos === -1) {
           if (target === '</html>' || target === '</body>') {
             return {
@@ -456,7 +686,7 @@ export class QuizService {
               message: 'Check the order at the bottom: </body> must close BEFORE </html>!'
             };
           }
-          if (target === '>' && normalized.includes('<img')) {
+          if (target === '>' && normalizedCss.includes('<img')) {
             return {
               passed: false,
               message: 'Make sure your <img> tag ends with a closing > angle bracket after all attributes!'
@@ -471,32 +701,24 @@ export class QuizService {
       }
     }
 
-    // Ensure <h1> and <p> actually contain text between their opening and closing tags
-    if (rule.requiredTokens.includes('<h1>') && rule.requiredTokens.includes('</h1>')) {
-      const h1Start = normalized.indexOf('<h1>');
-      const h1End = normalized.indexOf('</h1>', h1Start);
-      if (h1Start !== -1 && h1End !== -1) {
-        const inner = cleaned.slice(h1Start + 4, h1End).trim();
-        if (!inner) {
-          return {
-            passed: false,
-            message: 'Put some heading text inside <h1>...</h1> (for example: <h1>My First Heading</h1>)!'
-          };
-        }
+    // Ensure <h1>, <p>, and <a> actually contain text between their opening and closing tags
+    if (rule.requiredTokens.includes('</h1>')) {
+      const h1Match = /<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(cleaned);
+      if (!h1Match || !h1Match[1].trim()) {
+        return {
+          passed: false,
+          message: 'Put some heading text inside <h1>...</h1> (for example: <h1>This is a heading</h1>)!'
+        };
       }
     }
 
-    if (rule.requiredTokens.includes('<p>') && rule.requiredTokens.includes('</p>')) {
-      const pStart = normalized.indexOf('<p>');
-      const pEnd = normalized.indexOf('</p>', pStart);
-      if (pStart !== -1 && pEnd !== -1) {
-        const inner = cleaned.slice(pStart + 3, pEnd).trim();
-        if (!inner) {
-          return {
-            passed: false,
-            message: 'Write a sentence inside <p>...</p> (for example: <p>My first paragraph.</p>)!'
-          };
-        }
+    if (rule.requiredTokens.includes('</p>')) {
+      const pMatch = /<p\b[^>]*>([\s\S]*?)<\/p>/i.exec(cleaned);
+      if (!pMatch || !pMatch[1].trim()) {
+        return {
+          passed: false,
+          message: 'Write a sentence inside <p>...</p> (for example: <p>This is a paragraph.</p>)!'
+        };
       }
     }
 
@@ -512,7 +734,7 @@ export class QuizService {
 
     return {
       passed: true,
-      message: 'Awesome HTML coding! Your tags and attributes are spot-on!'
+      message: 'Awesome HTML coding! Your tags and styles are spot-on!'
     };
   }
 
@@ -624,13 +846,17 @@ export class QuizService {
     }
 
     const prefix =
-      student.quizId === 'quiz4'
-        ? 'YAB-LINK'
-        : student.quizId === 'quiz3'
-          ? 'YAB-IMG'
-          : student.quizId === 'quiz2'
-            ? 'YAB-HTML2'
-            : 'YAB-HTML';
+      student.quizId === 'quiz6'
+        ? 'YAB-ATTR'
+        : student.quizId === 'quiz5'
+          ? 'YAB-STYLE'
+          : student.quizId === 'quiz4'
+            ? 'YAB-LINK'
+            : student.quizId === 'quiz3'
+              ? 'YAB-IMG'
+              : student.quizId === 'quiz2'
+                ? 'YAB-HTML2'
+                : 'YAB-HTML';
     const uniqueId = `${prefix}-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const dateOptions: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' };
@@ -765,6 +991,24 @@ export class QuizService {
       this.registerStudent(student.fullName, student.age, student.studentClass, 'quiz4');
     } else {
       this.startQuizRegistration('quiz4');
+    }
+  }
+
+  switchToQuiz5(): void {
+    const student = this.student();
+    if (student) {
+      this.registerStudent(student.fullName, student.age, student.studentClass, 'quiz5');
+    } else {
+      this.startQuizRegistration('quiz5');
+    }
+  }
+
+  switchToQuiz6(): void {
+    const student = this.student();
+    if (student) {
+      this.registerStudent(student.fullName, student.age, student.studentClass, 'quiz6');
+    } else {
+      this.startQuizRegistration('quiz6');
     }
   }
 }

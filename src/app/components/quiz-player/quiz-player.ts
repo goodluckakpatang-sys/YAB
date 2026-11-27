@@ -1,29 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { QuizService } from '../../services/quiz';
-
-interface PreviewImage {
-  src: string;
-  alt: string;
-  width: number | null;
-  height: number | null;
-  displayWidth: number;
-  displayHeight: number;
-  resolvedLocalSrc: string | null;
-}
-
-interface PreviewLink {
-  href: string;
-  text: string;
-}
-
-interface BrowserPreview {
-  h1Texts: string[];
-  pTexts: string[];
-  images: PreviewImage[];
-  links: PreviewLink[];
-  hasOutput: boolean;
-}
+import { BrowserPreview, parseHtmlPreview } from '../../utils/html-preview';
 
 @Component({
   selector: 'app-quiz-player',
@@ -61,7 +39,7 @@ interface BrowserPreview {
 
           <!-- Question counter & mastery count -->
           <div class="flex items-center gap-3">
-            @if (quizService.selectedQuizId() === 'quiz2' || quizService.selectedQuizId() === 'quiz3' || quizService.selectedQuizId() === 'quiz4') {
+            @if (quizService.selectedQuizId() === 'quiz2' || quizService.selectedQuizId() === 'quiz3' || quizService.selectedQuizId() === 'quiz4' || quizService.selectedQuizId() === 'quiz5' || quizService.selectedQuizId() === 'quiz6') {
               <div class="hidden sm:flex items-center gap-1.5 text-xs font-bold text-emerald-700">
                 <mat-icon class="text-base">workspace_premium</mat-icon>
                 <span class="tabular-nums">Mastered: {{ quizService.masteredCount() }}/{{ quizService.totalQuestionsCount() }}</span>
@@ -253,26 +231,63 @@ interface BrowserPreview {
                     <div class="flex-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-mono text-slate-500 truncate">
                       {{ editorFileName() }} · Live Preview
                     </div>
+                    @if (codeWritePreview().htmlLang) {
+                      <span class="px-2 py-0.5 rounded-md bg-violet-100 border border-violet-200 text-[10px] font-mono font-bold text-violet-800 shrink-0">
+                        lang="{{ codeWritePreview().htmlLang }}"
+                      </span>
+                    }
                   </div>
 
                   <!-- Rendered Output -->
-                  <div class="p-5 flex-1 bg-white space-y-3">
+                  <div
+                    class="p-5 flex-1 space-y-3 transition-colors"
+                    [style.background-color]="codeWritePreview().bodyStyle.backgroundColor || '#ffffff'"
+                    [style.color]="codeWritePreview().bodyStyle.color || null"
+                    [style.font-family]="codeWritePreview().bodyStyle.fontFamily || null"
+                    [style.font-size]="codeWritePreview().bodyStyle.fontSize || null"
+                    [style.text-align]="codeWritePreview().bodyStyle.textAlign || null"
+                  >
                     @if (codeWritePreview().hasOutput) {
-                      @for (h of codeWritePreview().h1Texts; track $index) {
-                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading leading-tight">
-                          {{ h }}
+                      @for (h of codeWritePreview().h1Items; track $index) {
+                        <h1
+                          class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading leading-tight break-words transition-all"
+                          [attr.title]="h.title || null"
+                          [style.background-color]="h.style.backgroundColor || null"
+                          [style.color]="h.style.color || null"
+                          [style.font-family]="h.style.fontFamily || null"
+                          [style.font-size]="h.style.fontSize || null"
+                          [style.text-align]="h.style.textAlign || null"
+                        >
+                          {{ h.text }}
                         </h1>
                       }
-                      @for (p of codeWritePreview().pTexts; track $index) {
-                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
-                          {{ p }}
-                        </p>
+                      @for (p of codeWritePreview().pItems; track $index) {
+                        <div class="space-y-1">
+                          <p
+                            class="text-sm sm:text-base text-slate-700 leading-relaxed break-words transition-all"
+                            [attr.title]="p.title || null"
+                            [style.background-color]="p.style.backgroundColor || null"
+                            [style.color]="p.style.color || null"
+                            [style.font-family]="p.style.fontFamily || null"
+                            [style.font-size]="p.style.fontSize || null"
+                            [style.text-align]="p.style.textAlign || null"
+                          >
+                            {{ p.text }}
+                          </p>
+                          @if (p.title) {
+                            <div class="inline-flex items-center gap-1 text-[11px] font-mono text-violet-700 bg-violet-50 border border-violet-200 px-2 py-0.5 rounded-md">
+                              <mat-icon class="text-xs">tooltip</mat-icon>
+                              <span>Hover tooltip: "{{ p.title }}"</span>
+                            </div>
+                          }
+                        </div>
                       }
                       @for (lnk of codeWritePreview().links; track $index) {
                         <div class="space-y-1">
                           <button
                             type="button"
                             (click)="previewClickedUrl.set(lnk.href || '(missing href)')"
+                            [attr.title]="lnk.title || null"
                             class="inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-blue-600 hover:text-blue-800 underline underline-offset-2 cursor-pointer text-left"
                           >
                             <span>{{ lnk.text || '(empty link text)' }}</span>
@@ -298,7 +313,14 @@ interface BrowserPreview {
                       @for (img of codeWritePreview().images; track $index) {
                         <div class="space-y-1.5">
                           <div
-                            class="rounded-xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 via-sky-50 to-amber-50 overflow-hidden flex flex-col items-center justify-center p-2 text-center shadow-xs transition-all"
+                            class="rounded-xl border-2 overflow-hidden flex flex-col items-center justify-center p-2 text-center shadow-xs transition-all"
+                            [class.border-rose-300]="img.isBrokenDemo"
+                            [class.bg-rose-50]="img.isBrokenDemo"
+                            [class.border-indigo-200]="!img.isBrokenDemo"
+                            [class.bg-gradient-to-br]="!img.isBrokenDemo"
+                            [class.from-indigo-50]="!img.isBrokenDemo"
+                            [class.via-sky-50]="!img.isBrokenDemo"
+                            [class.to-amber-50]="!img.isBrokenDemo"
                             [style.width.px]="img.displayWidth"
                             [style.height.px]="img.displayHeight"
                           >
@@ -309,6 +331,16 @@ interface BrowserPreview {
                                 class="w-full h-full object-cover rounded-lg"
                                 referrerpolicy="no-referrer"
                               />
+                            } @else if (img.isBrokenDemo) {
+                              <mat-icon class="text-3xl text-rose-500">broken_image</mat-icon>
+                              <div class="text-[11px] font-mono font-bold text-rose-800 break-all px-1 mt-1">
+                                {{ img.src }} (not found)
+                              </div>
+                              @if (img.alt) {
+                                <div class="text-xs font-semibold text-slate-800 bg-white/80 px-2 py-0.5 rounded mt-1">
+                                  {{ img.alt }}
+                                </div>
+                              }
                             } @else {
                               <mat-icon class="text-3xl text-indigo-500">image</mat-icon>
                               <div class="text-[11px] font-mono font-bold text-indigo-950 break-all px-1 mt-1">
@@ -336,8 +368,8 @@ interface BrowserPreview {
                     } @else {
                       <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 space-y-2 py-8">
                         <mat-icon class="text-3xl text-slate-300">web</mat-icon>
-                        <p class="text-xs max-w-[230px] leading-relaxed">
-                          Your webpage preview will appear here as you write &lt;h1&gt;, &lt;p&gt;, &lt;img&gt;, or &lt;a&gt; tags!
+                        <p class="text-xs max-w-[240px] leading-relaxed">
+                          Your webpage preview will appear here as you write &lt;h1&gt;, &lt;p&gt;, &lt;img&gt;, &lt;a&gt;, or style attributes!
                         </p>
                       </div>
                     }
@@ -386,7 +418,7 @@ interface BrowserPreview {
                   <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
                   <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
                   <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
-                  <span class="ml-2">myfirstpage.html</span>
+                  <span class="ml-2">{{ editorFileName() }}</span>
                 </span>
                 <span>Fill the Missing Tag</span>
               </div>
@@ -642,6 +674,8 @@ export class QuizPlayerComponent {
 
   readonly editorFileName = computed(() => {
     const id = this.quizService.selectedQuizId();
+    if (id === 'quiz6') return 'html_attributes.html';
+    if (id === 'quiz5') return 'html_styles.html';
     if (id === 'quiz4') return 'html_links.html';
     if (id === 'quiz3') return 'html_images.html';
     return 'myfirstpage.html';
@@ -668,7 +702,7 @@ export class QuizPlayerComponent {
   });
 
   readonly codeWritePreview = computed<BrowserPreview>(() => {
-    return this.parsePreviewHtml(this.currentCodeValue());
+    return parseHtmlPreview(this.currentCodeValue());
   });
 
   readonly isCurrentVerified = computed(() => {
@@ -681,87 +715,6 @@ export class QuizPlayerComponent {
     if (!q) return false;
     return this.currentSelectedIndex() === q.correctIndex;
   });
-
-  parsePreviewHtml(rawHtml: string): BrowserPreview {
-    const h1Texts: string[] = [];
-    const pTexts: string[] = [];
-    const images: PreviewImage[] = [];
-    const links: PreviewLink[] = [];
-
-    const h1Regex = /<h1[^>]*>([\s\S]*?)<\/h1>/gi;
-    let match = h1Regex.exec(rawHtml);
-    while (match !== null) {
-      const text = match[1].replace(/<[^>]+>/g, '').trim();
-      if (text) h1Texts.push(text);
-      match = h1Regex.exec(rawHtml);
-    }
-
-    const pRegex = /<p[^>]*>([\s\S]*?)<\/p>/gi;
-    let pMatch = pRegex.exec(rawHtml);
-    while (pMatch !== null) {
-      const text = pMatch[1].replace(/<[^>]+>/g, '').trim();
-      if (text) pTexts.push(text);
-      pMatch = pRegex.exec(rawHtml);
-    }
-
-    const aRegex = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
-    let aMatch = aRegex.exec(rawHtml);
-    while (aMatch !== null) {
-      const attrs = aMatch[1] || '';
-      const hrefMatch = /\bhref\s*=\s*["']([^"']*)["']/i.exec(attrs);
-      const href = hrefMatch ? hrefMatch[1].trim() : '';
-      const text = (aMatch[2] || '').replace(/<[^>]+>/g, '').trim();
-      if (text || href) {
-        links.push({ href, text });
-      }
-      aMatch = aRegex.exec(rawHtml);
-    }
-
-    const imgRegex = /<img\b([^>]*)>/gi;
-    let imgMatch = imgRegex.exec(rawHtml);
-    while (imgMatch !== null) {
-      const attrs = imgMatch[1] || '';
-      const srcMatch = /\bsrc\s*=\s*["']([^"']*)["']/i.exec(attrs);
-      const altMatch = /\balt\s*=\s*["']([^"']*)["']/i.exec(attrs);
-      const widthMatch = /\bwidth\s*=\s*["']?(\d+)["']?/i.exec(attrs);
-      const heightMatch = /\bheight\s*=\s*["']?(\d+)["']?/i.exec(attrs);
-
-      const src = srcMatch ? srcMatch[1].trim() : '';
-      const alt = altMatch ? altMatch[1].trim() : '';
-      const parsedW = widthMatch ? Number(widthMatch[1]) : null;
-      const parsedH = heightMatch ? Number(heightMatch[1]) : null;
-
-      const displayWidth = parsedW ? Math.min(Math.max(parsedW, 72), 250) : 140;
-      const displayHeight = parsedH ? Math.min(Math.max(parsedH, 72), 185) : 130;
-
-      let resolvedLocalSrc: string | null = null;
-      const lowerSrc = src.toLowerCase();
-      if (lowerSrc.includes('trophy')) {
-        resolvedLocalSrc = '/images/champion_trophy_gold.jpg';
-      } else if (lowerSrc.includes('hero_kids')) {
-        resolvedLocalSrc = '/images/hero_kids_coding.jpg';
-      }
-
-      images.push({
-        src,
-        alt,
-        width: parsedW,
-        height: parsedH,
-        displayWidth,
-        displayHeight,
-        resolvedLocalSrc
-      });
-      imgMatch = imgRegex.exec(rawHtml);
-    }
-
-    return {
-      h1Texts,
-      pTexts,
-      images,
-      links,
-      hasOutput: h1Texts.length > 0 || pTexts.length > 0 || images.length > 0 || links.length > 0
-    };
-  }
 
   isQuestionAnswered(questionIndex: number): boolean {
     const q = this.quizService.questions()[questionIndex];
@@ -799,10 +752,10 @@ export class QuizPlayerComponent {
     const current = this.currentCodeValue();
     const isNewLineTag =
       tag.startsWith('<!') ||
-      tag === '<html>' ||
-      tag === '<body>' ||
-      tag === '<h1>' ||
-      tag === '<p>' ||
+      tag.startsWith('<html') ||
+      tag.startsWith('<body') ||
+      tag.startsWith('<h1') ||
+      tag.startsWith('<p') ||
       tag === '<img' ||
       tag === '<a' ||
       tag === '</body>' ||
@@ -812,7 +765,10 @@ export class QuizPlayerComponent {
       tag.startsWith('alt=') ||
       tag.startsWith('width=') ||
       tag.startsWith('height=') ||
-      tag.startsWith('href=');
+      tag.startsWith('href=') ||
+      tag.startsWith('style=') ||
+      tag.startsWith('lang=') ||
+      tag.startsWith('title=');
 
     if (textarea) {
       const start = textarea.selectionStart ?? current.length;

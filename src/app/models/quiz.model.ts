@@ -1,6 +1,27 @@
 export type DifficultyLevel = 'level1' | 'level2' | 'level3';
 
-export type QuizId = 'quiz1' | 'quiz2' | 'quiz3' | 'quiz4';
+export type QuizId = 'quiz1' | 'quiz2' | 'quiz3' | 'quiz4' | 'quiz5' | 'quiz6';
+
+export type QuizCategoryMode = 'quiz' | 'typing';
+
+export type TypingMasteryLevel = 1 | 2 | 3 | 4;
+
+export interface TypingMasteryTierMeta {
+  level: TypingMasteryLevel;
+  title: string;
+  badgeTitle: string;
+  minAccuracy: number;
+  description: string;
+}
+
+export interface TypingDrill {
+  id: string;
+  quizId: QuizId;
+  level: TypingMasteryLevel;
+  title: string;
+  instruction: string;
+  code: string;
+}
 
 export type QuestionType = 'multiple-choice' | 'code-fill' | 'code-write';
 
@@ -100,4 +121,4 @@ export interface LeaderboardEntry {
   city?: string;
 }
 
-export type PageView = 'landing' | 'register' | 'quiz' | 'results' | 'leaderboard' | 'curriculum';
+export type PageView = 'landing' | 'register' | 'quiz' | 'typing' | 'results' | 'leaderboard' | 'curriculum';

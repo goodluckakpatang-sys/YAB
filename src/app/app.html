@@ -15,6 +15,9 @@
       @case ('quiz') {
         <app-quiz-player />
       }
+      @case ('typing') {
+        <app-typing-practice />
+      }
       @case ('results') {
         <app-results />
       }
@@ -68,6 +71,13 @@
             class="hover:text-indigo-600 transition-colors cursor-pointer"
           >
             Start Quiz
+          </button>
+          <button 
+            type="button" 
+            (click)="quizService.openTypingStudio(quizService.selectedQuizId())" 
+            class="hover:text-indigo-600 transition-colors cursor-pointer"
+          >
+            Typing Lab
           </button>
           <button 
             type="button" 

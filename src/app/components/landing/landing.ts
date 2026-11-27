@@ -87,6 +87,30 @@ import { QuizService } from '../../services/quiz';
               </button>
 
               <button
+                (click)="quizService.startQuizRegistration('quiz5')"
+                class="inline-flex items-center justify-center gap-2 px-6 py-4 text-sm sm:text-base font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-2xl shadow-lg shadow-rose-200 transition-all transform active:scale-98 cursor-pointer"
+              >
+                <mat-icon class="text-xl">palette</mat-icon>
+                <span>QUIZ 5: HTML STYLES</span>
+              </button>
+
+              <button
+                (click)="quizService.startQuizRegistration('quiz6')"
+                class="inline-flex items-center justify-center gap-2 px-6 py-4 text-sm sm:text-base font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-2xl shadow-lg shadow-violet-200 transition-all transform active:scale-98 cursor-pointer"
+              >
+                <mat-icon class="text-xl">tune</mat-icon>
+                <span>QUIZ 6: HTML ATTRIBUTES</span>
+              </button>
+
+              <button
+                (click)="quizService.openTypingStudio('quiz1')"
+                class="inline-flex items-center justify-center gap-2 px-5 py-4 text-sm sm:text-base font-bold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-2xl transition-all cursor-pointer"
+              >
+                <mat-icon class="text-amber-700">keyboard</mat-icon>
+                <span>Typing Mastery Lab</span>
+              </button>
+
+              <button
                 (click)="quizService.setPage('curriculum')"
                 class="inline-flex items-center justify-center gap-2 px-5 py-4 text-sm sm:text-base font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl transition-all cursor-pointer"
               >
@@ -150,15 +174,15 @@ import { QuizService } from '../../services/quiz';
         </div>
       </section>
 
-      <!-- CHOOSE YOUR QUIZ TRACK: QUIZ 1, QUIZ 2, QUIZ 3, QUIZ 4 -->
+      <!-- CHOOSE YOUR QUIZ TRACK: QUIZ 1 - QUIZ 6 -->
       <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div class="text-center max-w-2xl mx-auto space-y-2">
-          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Four Interactive Challenges</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Six Interactive Challenges</div>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading">
             Choose Your HTML Adventure
           </h2>
           <p class="text-sm text-slate-600">
-            Master website basics in Quiz 1, build your first webpage in Quiz 2, code pictures in Quiz 3, or link the web in Quiz 4!
+            Every topic features both a graded Quiz Challenge and a 4-level Code Typing Mastery category—practice typing until you master every tag!
           </p>
         </div>
 
@@ -184,13 +208,22 @@ import { QuizService } from '../../services/quiz';
                 <div class="flex items-center gap-1.5"><mat-icon class="text-indigo-600 text-base">check_circle</mat-icon> PNG Certificate</div>
               </div>
             </div>
-            <button
-              (click)="quizService.startQuizRegistration('quiz1')"
-              class="w-full py-3.5 px-5 rounded-2xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <mat-icon class="text-lg">quiz</mat-icon>
-              <span>Start Quiz 1</span>
-            </button>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button
+                (click)="quizService.startQuizRegistration('quiz1')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">quiz</mat-icon>
+                <span>Start Quiz 1</span>
+              </button>
+              <button
+                (click)="quizService.openTypingStudio('quiz1')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">keyboard</mat-icon>
+                <span>Typing Mastery</span>
+              </button>
+            </div>
           </div>
 
           <!-- QUIZ 2 CARD -->
@@ -221,13 +254,22 @@ import { QuizService } from '../../services/quiz';
               </div>
             </div>
 
-            <button
-              (click)="quizService.startQuizRegistration('quiz2')"
-              class="w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-lg shadow-amber-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <mat-icon class="text-lg">code</mat-icon>
-              <span>Start Quiz 2</span>
-            </button>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button
+                (click)="quizService.startQuizRegistration('quiz2')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-sm text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-lg shadow-amber-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">code</mat-icon>
+                <span>Start Quiz 2</span>
+              </button>
+              <button
+                (click)="quizService.openTypingStudio('quiz2')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-amber-200 bg-white/10 hover:bg-white/20 border border-amber-300/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">keyboard</mat-icon>
+                <span>Typing Mastery</span>
+              </button>
+            </div>
           </div>
 
           <!-- QUIZ 3 CARD -->
@@ -254,13 +296,22 @@ import { QuizService } from '../../services/quiz';
               </div>
             </div>
 
-            <button
-              (click)="quizService.startQuizRegistration('quiz3')"
-              class="w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-lg shadow-emerald-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <mat-icon class="text-lg">image</mat-icon>
-              <span>Start Quiz 3: Images</span>
-            </button>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button
+                (click)="quizService.startQuizRegistration('quiz3')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-sm text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-lg shadow-emerald-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">image</mat-icon>
+                <span>Start Quiz 3: Images</span>
+              </button>
+              <button
+                (click)="quizService.openTypingStudio('quiz3')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-emerald-200 bg-white/10 hover:bg-white/20 border border-emerald-300/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">keyboard</mat-icon>
+                <span>Typing Mastery</span>
+              </button>
+            </div>
           </div>
 
           <!-- QUIZ 4 CARD -->
@@ -285,13 +336,103 @@ import { QuizService } from '../../services/quiz';
               </div>
             </div>
 
-            <button
-              (click)="quizService.startQuizRegistration('quiz4')"
-              class="w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm text-slate-950 bg-sky-400 hover:bg-sky-300 shadow-lg shadow-sky-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <mat-icon class="text-lg">link</mat-icon>
-              <span>Start Quiz 4: Links</span>
-            </button>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button
+                (click)="quizService.startQuizRegistration('quiz4')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-sm text-slate-950 bg-sky-400 hover:bg-sky-300 shadow-lg shadow-sky-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">link</mat-icon>
+                <span>Start Quiz 4: Links</span>
+              </button>
+              <button
+                (click)="quizService.openTypingStudio('quiz4')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-sky-200 bg-white/10 hover:bg-white/20 border border-sky-300/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">keyboard</mat-icon>
+                <span>Typing Mastery</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- QUIZ 5 CARD -->
+          <div class="bg-gradient-to-br from-rose-950 via-purple-950 to-slate-900 text-white rounded-3xl p-6 sm:p-7 border-2 border-rose-400/50 shadow-xl flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between text-xs font-semibold text-rose-300">
+                <span class="font-bold uppercase tracking-wider">Quiz 5 · HTML Styles</span>
+                <span>CSS Style Studio</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-white font-heading">
+                HTML Styles &amp; CSS Properties
+              </h3>
+              <p class="text-sm text-rose-100 leading-relaxed">
+                Bring webpages to life with <span class="font-mono text-rose-300">style="property:value;"</span>—colors, fonts, sizes, and alignment!
+              </p>
+
+              <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 font-mono text-xs text-rose-300 leading-relaxed overflow-x-auto">
+                <pre><code>&lt;body style="background-color:powderblue;"&gt;
+  &lt;h1 style="color:blue;text-align:center;"&gt;
+    Styled Heading
+  &lt;/h1&gt;
+&lt;/body&gt;</code></pre>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button
+                (click)="quizService.startQuizRegistration('quiz5')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-sm text-slate-950 bg-rose-400 hover:bg-rose-300 shadow-lg shadow-rose-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">palette</mat-icon>
+                <span>Start Quiz 5: Styles</span>
+              </button>
+              <button
+                (click)="quizService.openTypingStudio('quiz5')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-rose-200 bg-white/10 hover:bg-white/20 border border-rose-300/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">keyboard</mat-icon>
+                <span>Typing Mastery</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- QUIZ 6 CARD -->
+          <div class="bg-gradient-to-br from-violet-950 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-7 border-2 border-violet-400/50 shadow-xl flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between text-xs font-semibold text-violet-300">
+                <span class="font-bold uppercase tracking-wider">Quiz 6 · HTML Attributes</span>
+                <span>name="value"</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-white font-heading">
+                HTML Attributes &amp; Element Info
+              </h3>
+              <p class="text-sm text-violet-100 leading-relaxed">
+                Master <span class="font-mono text-violet-300">href</span>, <span class="font-mono text-violet-300">src</span> (absolute &amp; relative URLs), <span class="font-mono text-violet-300">width</span>, <span class="font-mono text-violet-300">height</span>, <span class="font-mono text-violet-300">alt</span>, <span class="font-mono text-violet-300">lang</span>, <span class="font-mono text-violet-300">title</span> tooltips, and quotes!
+              </p>
+
+              <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 font-mono text-xs text-violet-300 leading-relaxed overflow-x-auto">
+                <pre><code>&lt;html lang="en-US"&gt;
+  &lt;p title="I'm a tooltip"&gt;Hover me!&lt;/p&gt;
+  &lt;img src="img_girl.jpg" alt="Girl with a jacket"&gt;
+&lt;/html&gt;</code></pre>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button
+                (click)="quizService.startQuizRegistration('quiz6')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-sm text-slate-950 bg-violet-400 hover:bg-violet-300 shadow-lg shadow-violet-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">tune</mat-icon>
+                <span>Start Quiz 6: Attributes</span>
+              </button>
+              <button
+                (click)="quizService.openTypingStudio('quiz6')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-violet-200 bg-white/10 hover:bg-white/20 border border-violet-300/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">keyboard</mat-icon>
+                <span>Typing Mastery</span>
+              </button>
+            </div>
           </div>
 
         </div>

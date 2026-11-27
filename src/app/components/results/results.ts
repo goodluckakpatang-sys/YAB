@@ -350,7 +350,7 @@ import { QuizResult } from '../../models/quiz.model';
               </button>
             }
 
-            @if (result.quizId !== 'quiz3' && result.quizId !== 'quiz4') {
+            @if (result.quizId === 'quiz2') {
               <button
                 type="button"
                 (click)="quizService.switchToQuiz3()"
@@ -361,7 +361,7 @@ import { QuizResult } from '../../models/quiz.model';
               </button>
             }
 
-            @if (result.quizId !== 'quiz4') {
+            @if (result.quizId === 'quiz3') {
               <button
                 type="button"
                 (click)="quizService.switchToQuiz4()"
@@ -371,6 +371,37 @@ import { QuizResult } from '../../models/quiz.model';
                 <span>Next: Try Quiz 4 (HTML Links)</span>
               </button>
             }
+
+            @if (result.quizId === 'quiz4') {
+              <button
+                type="button"
+                (click)="quizService.switchToQuiz5()"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition-all cursor-pointer"
+              >
+                <mat-icon class="text-base">palette</mat-icon>
+                <span>Next: Try Quiz 5 (HTML Styles)</span>
+              </button>
+            }
+
+            @if (result.quizId !== 'quiz6') {
+              <button
+                type="button"
+                (click)="quizService.switchToQuiz6()"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-violet-600 hover:bg-violet-700 shadow-sm transition-all cursor-pointer"
+              >
+                <mat-icon class="text-base">tune</mat-icon>
+                <span>Next: Try Quiz 6 (HTML Attributes)</span>
+              </button>
+            }
+
+            <button
+              type="button"
+              (click)="quizService.openTypingStudio(result.quizId)"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-indigo-900 bg-indigo-100 hover:bg-indigo-200 border border-indigo-200 shadow-sm transition-all cursor-pointer"
+            >
+              <mat-icon class="text-base">keyboard</mat-icon>
+              <span>Practice Coding Typing Mastery</span>
+            </button>
           </div>
 
           <button

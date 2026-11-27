@@ -32,6 +32,22 @@ export const QUIZ_CATALOG: Record<QuizId, QuizMeta> = {
     subtitle: '<a> Tag, href Attribute & Link Text',
     description: 'Practice connecting webpages together with clickable hyperlinks using the <a> tag and href attribute!',
     badgeText: 'Interactive Link Studio'
+  },
+  quiz5: {
+    id: 'quiz5',
+    title: 'HTML Styles & CSS Properties',
+    shortTitle: 'Quiz 5: HTML Styles',
+    subtitle: 'style="", Colors, Fonts, Size & Alignment',
+    description: 'Bring webpages to life with background-color, color, font-family, font-size, and text-align!',
+    badgeText: 'Interactive Style Studio'
+  },
+  quiz6: {
+    id: 'quiz6',
+    title: 'HTML Attributes & Element Info',
+    shortTitle: 'Quiz 6: HTML Attributes',
+    subtitle: 'href, src, alt, width, height, style, lang & title',
+    description: 'Master HTML attributes in start tags—including links, relative vs absolute URLs, image sizing, tooltips, language codes, and quoting best practices!',
+    badgeText: 'Attributes Mastery Studio'
   }
 };
 
@@ -1907,5 +1923,929 @@ export const QUIZ4_LEVEL_3_QUESTIONS: Question[] = [
     explanation: 'Ultimate Mastery Achieved! You combined document structure, headings, paragraphs, and hyperlinks from memory!'
   }
 ];
+
+/* ============================================================================
+   QUIZ 5: HTML STYLES (style="", background-color, color, font-family, font-size, text-align)
+   ============================================================================ */
+
+export const QUIZ5_LEVEL_1_QUESTIONS: Question[] = [
+  {
+    id: 5101,
+    curriculumTopic: 'The HTML style Attribute',
+    questionType: 'multiple-choice',
+    text: 'Which HTML attribute lets you add colours, fonts, and text sizes to an element?',
+    codeSnippet: '<h1 style="color:blue;">This is a heading</h1>',
+    options: [
+      'style',
+      'paint',
+      'music'
+    ],
+    correctIndex: 0,
+    explanation: 'The HTML style attribute is used to add styles like color, font, size, and alignment to any HTML element!'
+  },
+  {
+    id: 5102,
+    curriculumTopic: 'Text Color (color)',
+    questionType: 'multiple-choice',
+    text: 'What will <h1 style="color:blue;">This is a heading</h1> look like in the web browser?',
+    codeSnippet: '<h1 style="color:blue;">This is a heading</h1>',
+    options: [
+      'The heading words will appear in blue text',
+      'The whole screen will turn blue and hide the words',
+      'The heading will disappear'
+    ],
+    correctIndex: 0,
+    explanation: 'The CSS color property defines the text colour for an HTML element—so the heading letters turn blue!'
+  },
+  {
+    id: 5103,
+    curriculumTopic: 'Background Color (background-color)',
+    questionType: 'code-fill',
+    text: 'Pick the missing CSS property that paints the page background powderblue:',
+    codeFillBefore: '<body style="',
+    codeFillAfter: ':powderblue;">\n\n<h1>This is a heading</h1>\n<p>This is a paragraph.</p>\n\n</body>',
+    options: [
+      'background-color',
+      'font-size',
+      'text-align'
+    ],
+    correctIndex: 0,
+    explanation: 'The CSS background-color property defines the background colour behind an HTML element or the whole <body>!'
+  },
+  {
+    id: 5104,
+    curriculumTopic: 'Fonts (font-family)',
+    questionType: 'code-fill',
+    text: 'Which CSS property chooses the font style (like verdana) for a heading?',
+    codeFillBefore: '<h1 style="',
+    codeFillAfter: ':verdana;">This is a heading</h1>',
+    options: [
+      'font-family',
+      'background-color',
+      'font-size'
+    ],
+    correctIndex: 0,
+    explanation: 'The CSS font-family property defines which font (like verdana or courier) to use for the text!'
+  },
+  {
+    id: 5105,
+    curriculumTopic: 'Text Alignment (text-align)',
+    questionType: 'multiple-choice',
+    text: 'What does <h1 style="text-align:center;">Centered Heading</h1> do on the webpage?',
+    codeSnippet: '<h1 style="text-align:center;">Centered Heading</h1>',
+    options: [
+      'Moves the heading neatly into the center of the page',
+      'Makes the heading 300% bigger',
+      'Turns the background tomato red'
+    ],
+    correctIndex: 0,
+    explanation: 'The CSS text-align property controls horizontal alignment—text-align:center; places your heading right in the middle!'
+  },
+  {
+    id: 5106,
+    curriculumTopic: 'Text Size (font-size)',
+    questionType: 'code-fill',
+    text: 'Which CSS property makes paragraph text larger, like 160%?',
+    codeFillBefore: '<p style="',
+    codeFillAfter: ':160%;">This is a paragraph.</p>',
+    options: [
+      'font-size',
+      'color',
+      'text-align'
+    ],
+    correctIndex: 0,
+    explanation: 'The CSS font-size property defines how big or small the text appears!'
+  },
+  {
+    id: 5107,
+    curriculumTopic: 'Writing a Coloured Heading',
+    questionType: 'code-write',
+    text: 'Make this heading blue! Write: <h1 style="color:blue;">This is a heading</h1>',
+    scenario: 'Use style="color:blue;" inside the opening <h1 ...> tag.',
+    codeWrite: {
+      requiredTokens: ['<h1', 'style="', 'color:blue', '>', 'this is a heading', '</h1>'],
+      orderedTokens: ['<h1', 'style="', 'color:blue', '>', 'this is a heading', '</h1>'],
+      hint: 'Type or tap:\n<h1 style="color:blue;">This is a heading</h1>',
+      starterCode: '',
+      expectedCode: '<h1 style="color:blue;">This is a heading</h1>',
+      helperTags: ['<h1', 'style="color:blue;"', '>', 'This is a heading', '</h1>']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Brilliant! Watch how your heading turned bright blue in the Live Preview!'
+  },
+  {
+    id: 5108,
+    curriculumTopic: 'Mastery Challenge: Centering Text',
+    questionType: 'code-write',
+    text: 'Mastery Finale! Add style="text-align:center;" to center the paragraph below!',
+    scenario: 'Goal: <p style="text-align:center;">Centered paragraph.</p>',
+    codeWrite: {
+      requiredTokens: ['<p', 'style="', 'text-align:center', '>', 'centered paragraph', '</p>'],
+      orderedTokens: ['<p', 'style="', 'text-align:center', '>', 'centered paragraph', '</p>'],
+      hint: 'Put style="text-align:center;" inside the opening <p> tag.',
+      starterCode: '<p>Centered paragraph.</p>',
+      expectedCode: '<p style="text-align:center;">Centered paragraph.</p>',
+      helperTags: ['style="text-align:center;"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Style Champion! You centered your paragraph using text-align:center;!'
+  }
+];
+
+export const QUIZ5_LEVEL_2_QUESTIONS: Question[] = [
+  {
+    id: 5201,
+    curriculumTopic: 'HTML Style Attribute Syntax',
+    questionType: 'multiple-choice',
+    text: 'Which syntax pattern correctly shows how the HTML style attribute is written?',
+    codeSnippet: '<h1 style="color:blue;">This is a heading</h1>',
+    options: [
+      '<tagname style="property:value;">',
+      '<tagname style="property=value">',
+      '<style tagname="property:value">',
+      '<tagname css="property->value">'
+    ],
+    correctIndex: 0,
+    explanation: 'HTML style attributes always follow <tagname style="property:value;"> using a colon : between property and value!'
+  },
+  {
+    id: 5202,
+    curriculumTopic: 'CSS Property vs CSS Value',
+    questionType: 'multiple-choice',
+    text: 'In <body style="background-color:powderblue;">, what are background-color and powderblue called?',
+    codeSnippet: '<body style="background-color:powderblue;">',
+    options: [
+      'background-color is a CSS property, and powderblue is a CSS value',
+      'background-color is an HTML tag, and powderblue is a closing tag',
+      'Both are HTML filenames',
+      'powderblue is the CSS property, and background-color is the value'
+    ],
+    correctIndex: 0,
+    explanation: 'In style="property:value;", the left side (background-color) is the CSS property and the right side (powderblue) is its CSS value!'
+  },
+  {
+    id: 5203,
+    curriculumTopic: 'Styling Element Background Color',
+    questionType: 'code-fill',
+    text: 'Complete this paragraph tag to give it a tomato background colour:',
+    codeFillBefore: '<p ',
+    codeFillAfter: '>This is a paragraph.</p>',
+    options: [
+      'style="background-color:tomato;"',
+      'style="color:tomato;"',
+      'style="font-family:tomato;"',
+      'background="tomato"'
+    ],
+    correctIndex: 0,
+    explanation: 'style="background-color:tomato;" fills the paragraph background with tomato colour while keeping the text readable!'
+  },
+  {
+    id: 5204,
+    curriculumTopic: 'Choosing Fonts with font-family',
+    questionType: 'code-fill',
+    text: 'Fill in the style declaration to set the paragraph font to courier:',
+    codeFillBefore: '<p style="',
+    codeFillAfter: '">This is a paragraph.</p>',
+    options: [
+      'font-family:courier;',
+      'font-size:courier;',
+      'text-align:courier;',
+      'color:courier;'
+    ],
+    correctIndex: 0,
+    explanation: 'Use font-family:courier; to apply the Courier typeface to your paragraph!'
+  },
+  {
+    id: 5205,
+    curriculumTopic: 'color vs background-color',
+    questionType: 'multiple-choice',
+    text: 'What is the difference between color and background-color in HTML styles?',
+    codeSnippet: '<h1 style="background-color:powderblue;">Heading</h1>\n<p style="color:red;">Paragraph</p>',
+    options: [
+      'color changes the text colour, whereas background-color fills the area behind the element',
+      'color paints the whole webpage, whereas background-color paints only the border',
+      'There is no difference—they do the exact same thing',
+      'background-color only works on <h1> tags'
+    ],
+    correctIndex: 0,
+    explanation: 'Always remember: color = text colour, and background-color = background colour behind the element!'
+  },
+  {
+    id: 5206,
+    curriculumTopic: 'Scaling Text Size (font-size)',
+    questionType: 'code-fill',
+    text: 'Complete the style below so the heading text size is 300%:',
+    codeFillBefore: '<h1 style="',
+    codeFillAfter: '">This is a heading</h1>',
+    options: [
+      'font-size:300%;',
+      'text-size:300%;',
+      'font-family:300%;',
+      'width:300%;'
+    ],
+    correctIndex: 0,
+    explanation: 'The CSS font-size property defines the text size (like 300% or 160%)!'
+  },
+  {
+    id: 5207,
+    curriculumTopic: 'Styling Red Paragraph Text',
+    questionType: 'code-write',
+    text: 'Write a red paragraph: <p style="color:red;">This is a paragraph.</p>',
+    codeWrite: {
+      requiredTokens: ['<p', 'style="', 'color:red', '>', 'this is a paragraph', '</p>'],
+      orderedTokens: ['<p', 'style="', 'color:red', '>', 'this is a paragraph', '</p>'],
+      forbiddenTokens: ['text-color'],
+      hint: 'Write: <p style="color:red;">This is a paragraph.</p>',
+      starterCode: '',
+      expectedCode: '<p style="color:red;">This is a paragraph.</p>',
+      helperTags: ['<p', 'style="color:red;"', '>', 'This is a paragraph.', '</p>']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Nice! You used style="color:red;" to style the paragraph text red!'
+  },
+  {
+    id: 5208,
+    curriculumTopic: 'Page-Wide Background Styling',
+    questionType: 'code-write',
+    text: 'Style the <body> tag below so the entire webpage background is powderblue!',
+    scenario: 'Add style="background-color:powderblue;" to the opening <body> tag.',
+    codeWrite: {
+      requiredTokens: ['<body', 'style="', 'background-color:powderblue', '<h1>', '</h1>', '<p>', '</p>', '</body>'],
+      orderedTokens: ['<body', 'background-color:powderblue', '<h1>', '<p>', '</body>'],
+      hint: 'Change <body> to <body style="background-color:powderblue;">.',
+      starterCode: '<body>\n\n<h1>This is a heading</h1>\n<p>This is a paragraph.</p>\n\n</body>',
+      expectedCode: '<body style="background-color:powderblue;">\n\n<h1>This is a heading</h1>\n<p>This is a paragraph.</p>\n\n</body>',
+      helperTags: ['style="background-color:powderblue;"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Look at that powderblue Live Preview! Styling <body> colours the entire webpage canvas!'
+  },
+  {
+    id: 5209,
+    curriculumTopic: 'Debugging CSS Style Syntax',
+    questionType: 'code-write',
+    text: 'Debug and fix the two syntax mistakes in this broken style tag!',
+    scenario: 'Change text-color to color and replace = with a colon : (style="color:blue;").',
+    codeWrite: {
+      requiredTokens: ['<h1', 'style="', 'color:blue', '>', 'this is a heading', '</h1>'],
+      orderedTokens: ['<h1', 'color:blue', '</h1>'],
+      forbiddenTokens: ['text-color', '=blue'],
+      hint: 'Correct syntax:\n<h1 style="color:blue;">This is a heading</h1>',
+      starterCode: '<h1 style="text-color=blue;">This is a heading</h1>',
+      expectedCode: '<h1 style="color:blue;">This is a heading</h1>',
+      helperTags: ['style="color:blue;"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Debugged! CSS uses color (not text-color) and a colon : (not =) between property and value.'
+  },
+  {
+    id: 5210,
+    curriculumTopic: 'Mastery Finale: Styling Two Different Elements',
+    questionType: 'code-write',
+    text: 'Mastery Finale! Give <h1> background-color:powderblue; AND give <p> background-color:tomato;!',
+    scenario: 'Style both elements inside <body>...</body> and watch the Live Preview update!',
+    codeWrite: {
+      requiredTokens: ['<body>', '<h1', 'background-color:powderblue', '</h1>', '<p', 'background-color:tomato', '</p>', '</body>'],
+      orderedTokens: ['<body>', '<h1', 'background-color:powderblue', '</h1>', '<p', 'background-color:tomato', '</p>', '</body>'],
+      hint: '<h1 style="background-color:powderblue;">This is a heading</h1>\n<p style="background-color:tomato;">This is a paragraph.</p>',
+      starterCode: '<body>\n\n<h1>This is a heading</h1>\n<p>This is a paragraph.</p>\n\n</body>',
+      expectedCode: '<body>\n\n<h1 style="background-color:powderblue;">This is a heading</h1>\n<p style="background-color:tomato;">This is a paragraph.</p>\n\n</body>',
+      helperTags: ['style="background-color:powderblue;"', 'style="background-color:tomato;"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: '100% Style Mastery! Different elements on the same page can each have their own background-color!'
+  }
+];
+
+export const QUIZ5_LEVEL_3_QUESTIONS: Question[] = [
+  {
+    id: 5301,
+    curriculumTopic: 'CSS Declaration Punctuation (: and ;)',
+    questionType: 'multiple-choice',
+    text: 'In <tagname style="property:value;">, what punctuation separates the property from the value, and what separates multiple declarations?',
+    codeSnippet: '<h1 style="color:blue; text-align:center;">Centered Heading</h1>',
+    options: [
+      'A colon (:) separates property and value; a semicolon (;) ends each declaration',
+      'An equals sign (=) separates property and value; a comma (,) ends each declaration',
+      'A slash (/) separates property and value; a period (.) ends each declaration',
+      'Quotes separate every single word inside style'
+    ],
+    correctIndex: 0,
+    explanation: 'CSS uses property:value; — the colon links property to value, and the semicolon separates multiple styles like color:blue; text-align:center;!'
+  },
+  {
+    id: 5302,
+    curriculumTopic: 'Body vs Element Background Layering',
+    questionType: 'multiple-choice',
+    text: 'If a developer sets <body style="background-color:powderblue;"> and <p style="background-color:tomato;"> inside it, what displays?',
+    codeSnippet: '<body style="background-color:powderblue;">\n  <h1>This is a heading</h1>\n  <p style="background-color:tomato;">This is a paragraph.</p>\n</body>',
+    options: [
+      'The entire page background is powderblue, while the paragraph box shows a tomato background behind its text',
+      'The tomato background overrides the entire <body> and erases powderblue',
+      'The browser ignores both styles because two background-colors are forbidden',
+      'The heading turns tomato while the paragraph turns powderblue'
+    ],
+    correctIndex: 0,
+    explanation: 'Each HTML element renders its own box—<body> sets the outer page canvas while <p> paints its own element box on top!'
+  },
+  {
+    id: 5303,
+    curriculumTopic: 'Combining Font Family & Size',
+    questionType: 'code-fill',
+    text: 'Select the valid style attribute that sets the paragraph font to courier and size to 160%:',
+    codeFillBefore: '<p ',
+    codeFillAfter: '>This is a paragraph.</p>',
+    options: [
+      'style="font-family:courier; font-size:160%;"',
+      'style="font:courier, size:160%;"',
+      'style="font-family=courier; font-size=160%;"',
+      'font-family="courier" font-size="160%"'
+    ],
+    correctIndex: 0,
+    explanation: 'Multiple CSS declarations inside one style="..." attribute are separated cleanly by a semicolon (;).'
+  },
+  {
+    id: 5304,
+    curriculumTopic: 'Spotting Invalid Alignment Property',
+    questionType: 'multiple-choice',
+    text: 'Spot the CSS property mistake in <h1 style="align:center;">Centered Heading</h1>:',
+    codeSnippet: '<h1 style="align:center;">Centered Heading</h1>',
+    options: [
+      'align is not the CSS property—horizontal alignment requires text-align:center;',
+      'center must be spelled centre in HTML5',
+      'Headings cannot be centered with the style attribute',
+      'It needs px after center'
+    ],
+    correctIndex: 0,
+    explanation: 'In CSS, horizontal text alignment uses text-align (e.g. text-align:center;), not align!'
+  },
+  {
+    id: 5305,
+    curriculumTopic: 'Quoting Multi-Declaration Styles',
+    questionType: 'multiple-choice',
+    text: 'Look closely at this code. Why does font-size:160%; fail to apply to the paragraph?',
+    codeSnippet: '<p style=color:red; font-size:160%;>This is a paragraph.</p>',
+    options: [
+      'Missing quotes around style="..." caused the space before font-size to break the attribute',
+      'color:red; cannot be placed before font-size',
+      'Percentages like 160% only work on <h1> tags',
+      'Paragraph tags only allow one CSS property'
+    ],
+    correctIndex: 0,
+    explanation: 'Because there are no double quotes around the style value, the HTML parser stops reading style= at the first space, ignoring font-size:160%;!'
+  },
+  {
+    id: 5306,
+    curriculumTopic: 'Styling Typography (font-family)',
+    questionType: 'code-write',
+    text: 'Style the <h1> with font-family:verdana; and the <p> with font-family:courier;!',
+    codeWrite: {
+      requiredTokens: ['<h1', 'font-family:verdana', '</h1>', '<p', 'font-family:courier', '</p>'],
+      orderedTokens: ['<h1', 'font-family:verdana', '</h1>', '<p', 'font-family:courier', '</p>'],
+      forbiddenTokens: ['font:'],
+      hint: '<h1 style="font-family:verdana;">This is a heading</h1>\n<p style="font-family:courier;">This is a paragraph.</p>',
+      starterCode: '<h1>This is a heading</h1>\n<p>This is a paragraph.</p>',
+      expectedCode: '<h1 style="font-family:verdana;">This is a heading</h1>\n<p style="font-family:courier;">This is a paragraph.</p>',
+      helperTags: ['style="font-family:verdana;"', 'style="font-family:courier;"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Sharp typography! Compare Verdana (sans-serif) and Courier (monospace) right in the Live Preview.'
+  },
+  {
+    id: 5307,
+    curriculumTopic: 'Debugging Three CSS Property Bugs',
+    questionType: 'code-write',
+    text: 'Fix ALL 3 invalid CSS property names in the starter heading!',
+    scenario: 'Replace text-color -> color, font -> font-family, and align -> text-align.',
+    codeWrite: {
+      requiredTokens: ['<h1', 'style="', 'color:blue', 'font-family:verdana', 'text-align:center', 'centered heading', '</h1>'],
+      orderedTokens: ['<h1', '</h1>'],
+      forbiddenTokens: ['text-color:', 'font:', 'align:'],
+      hint: '<h1 style="color:blue; font-family:verdana; text-align:center;">Centered Heading</h1>',
+      starterCode: '<h1 style="text-color:blue; font:verdana; align:center;">Centered Heading</h1>',
+      expectedCode: '<h1 style="color:blue; font-family:verdana; text-align:center;">Centered Heading</h1>',
+      helperTags: ['color:blue;', 'font-family:verdana;', 'text-align:center;']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Notice that when fixing align: -> text-align:, both color, font-family, and text-align must be spelled accurately!'
+  },
+  {
+    id: 5308,
+    curriculumTopic: 'Controlling Text Size (font-size)',
+    questionType: 'code-write',
+    text: 'Set font-size:300%; on <h1> and font-size:160%; on <p> in the starter code below!',
+    codeWrite: {
+      requiredTokens: ['<h1', 'font-size:300%', '</h1>', '<p', 'font-size:160%', '</p>'],
+      orderedTokens: ['<h1', 'font-size:300%', '</h1>', '<p', 'font-size:160%', '</p>'],
+      hint: '<h1 style="font-size:300%;">This is a heading</h1>\n<p style="font-size:160%;">This is a paragraph.</p>',
+      starterCode: '<h1>This is a heading</h1>\n<p>This is a paragraph.</p>',
+      expectedCode: '<h1 style="font-size:300%;">This is a heading</h1>\n<p style="font-size:160%;">This is a paragraph.</p>',
+      helperTags: ['style="font-size:300%;"', 'style="font-size:160%;"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Great sizing! Percentage values like 300% and 160% scale text relative to the browser default.'
+  },
+  {
+    id: 5309,
+    curriculumTopic: 'Multi-Property Styling & Alignment',
+    questionType: 'code-write',
+    text: 'Give <h1> centered blue text (color:blue; text-align:center;), and give <p> centered text on a tomato background (background-color:tomato; text-align:center;)!',
+    codeWrite: {
+      requiredTokens: ['<h1', 'color:blue', 'text-align:center', '</h1>', '<p', 'background-color:tomato', '</p>'],
+      orderedTokens: ['<h1', '</h1>', '<p', '</p>'],
+      hint: '<h1 style="color:blue; text-align:center;">Centered Heading</h1>\n<p style="background-color:tomato; text-align:center;">Centered paragraph.</p>',
+      starterCode: '<h1>Centered Heading</h1>\n<p>Centered paragraph.</p>',
+      expectedCode: '<h1 style="color:blue; text-align:center;">Centered Heading</h1>\n<p style="background-color:tomato; text-align:center;">Centered paragraph.</p>',
+      helperTags: ['style="color:blue; text-align:center;"', 'style="background-color:tomato; text-align:center;"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Fantastic styling! Separating CSS declarations with semicolons lets you combine multiple visual effects on one element.'
+  },
+  {
+    id: 5310,
+    curriculumTopic: 'Ultimate Mastery: Styled HTML5 Page From Scratch',
+    questionType: 'code-write',
+    text: 'Ultimate Mastery Finale! From a blank editor, build a complete HTML5 page with a powderblue <body>, a centered blue <h1>, and a courier <p>!',
+    scenario: 'Use <!DOCTYPE html>, <html>, <body style="background-color:powderblue;">, <h1> with color:blue; & text-align:center;, <p> with font-family:courier;, </body>, and </html>.',
+    codeWrite: {
+      requiredTokens: ['<!doctype html>', '<html>', '<body', 'background-color:powderblue', '<h1', 'color:blue', 'text-align:center', '</h1>', '<p', 'font-family:courier', '</p>', '</body>', '</html>'],
+      orderedTokens: ['<!doctype html>', '<html>', '<body', '<h1', '</h1>', '<p', '</p>', '</body>', '</html>'],
+      hint: '<!DOCTYPE html>\n<html>\n<body style="background-color:powderblue;">\n<h1 style="color:blue; text-align:center;">This is a heading</h1>\n<p style="font-family:courier;">This is a paragraph.</p>\n</body>\n</html>',
+      starterCode: '',
+      expectedCode: '<!DOCTYPE html>\n<html>\n<body style="background-color:powderblue;">\n\n<h1 style="color:blue; text-align:center;">This is a heading</h1>\n<p style="font-family:courier;">This is a paragraph.</p>\n\n</body>\n</html>',
+      helperTags: ['<!DOCTYPE html>', '<html>', '<body style="background-color:powderblue;">', '<h1 style="color:blue; text-align:center;">', 'This is a heading', '</h1>', '<p style="font-family:courier;">', 'This is a paragraph.', '</p>', '</body>', '</html>']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Ultimate HTML Style Mastery! You combined HTML5 document structure with background-color, color, text-align, and font-family from scratch!'
+  }
+];
+
+export const QUIZ6_LEVEL_1_QUESTIONS: Question[] = [
+  {
+    id: 6101,
+    curriculumTopic: 'Where Attributes Are Placed',
+    questionType: 'multiple-choice',
+    text: 'Where do we ALWAYS write HTML attributes?',
+    codeSnippet: '<a href="https://www.w3schools.com">Visit W3Schools</a>',
+    options: [
+      'Inside the start tag (like <a href="...">)',
+      'Inside the closing tag (like </a href="...">)',
+      'On a separate empty line after the page ends'
+    ],
+    correctIndex: 0,
+    explanation: 'HTML attributes are ALWAYS specified inside the start (opening) tag to give the element extra information!'
+  },
+  {
+    id: 6102,
+    curriculumTopic: 'Attribute Name/Value Pairs',
+    questionType: 'multiple-choice',
+    text: 'How do HTML attributes usually appear inside a tag?',
+    options: [
+      'In name/value pairs like name="value"',
+      'Inside curly brackets like {name}',
+      'As plain numbers without words'
+    ],
+    correctIndex: 0,
+    explanation: 'Attributes come in name/value pairs like name="value" — for example, src="img_girl.jpg" or lang="en".'
+  },
+  {
+    id: 6103,
+    curriculumTopic: 'The href Attribute (<a>)',
+    questionType: 'code-fill',
+    text: 'Pick the missing attribute that tells the <a> link where to go:',
+    codeFillBefore: '<a ',
+    codeFillAfter: '="https://www.w3schools.com">Visit W3Schools</a>',
+    options: ['href', 'src', 'title'],
+    correctIndex: 0,
+    explanation: 'The href attribute on the <a> tag specifies the URL of the page the link goes to!'
+  },
+  {
+    id: 6104,
+    curriculumTopic: 'The src & alt Attributes (<img>)',
+    questionType: 'multiple-choice',
+    text: 'What does the alt attribute do inside <img src="img_girl.jpg" alt="Girl with a jacket">?',
+    codeSnippet: '<img src="img_girl.jpg" alt="Girl with a jacket">',
+    options: [
+      'Shows helpful alternate text if the image cannot be displayed',
+      'Makes the picture spin around',
+      'Turns the webpage background blue'
+    ],
+    correctIndex: 0,
+    explanation: 'The required alt attribute provides alternate text if the picture fails to load or when a screen reader reads the page!'
+  },
+  {
+    id: 6105,
+    curriculumTopic: 'The width and height Attributes',
+    questionType: 'code-fill',
+    text: 'Which pair of attributes sets an image size in pixels?',
+    codeFillBefore: '<img src="img_girl.jpg" ',
+    codeFillAfter: '>',
+    options: [
+      'width="500" height="600"',
+      'big="500" tall="600"',
+      'lang="500" title="600"'
+    ],
+    correctIndex: 0,
+    explanation: 'The width and height attributes tell the browser how wide and tall the <img> should be in pixels!'
+  },
+  {
+    id: 6106,
+    curriculumTopic: 'The title Attribute Tooltip',
+    questionType: 'code-write',
+    text: 'Add title="I\'m a tooltip" inside the <p> start tag so hovering shows a tooltip!',
+    scenario: 'Keep the paragraph text "This is a paragraph." and watch the Live Preview—hover over it to test your tooltip!',
+    codeWrite: {
+      requiredTokens: ['<p', 'title="', 'tooltip', '</p>'],
+      orderedTokens: ['<p', 'title="', '</p>'],
+      hint: '<p title="I\'m a tooltip">This is a paragraph.</p>',
+      starterCode: '<p>This is a paragraph.</p>',
+      expectedCode: '<p title="I\'m a tooltip">This is a paragraph.</p>',
+      helperTags: ['title="I\'m a tooltip"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Well done! The title attribute adds extra info that pops up as a browser tooltip when you mouse over the element.'
+  },
+  {
+    id: 6107,
+    curriculumTopic: 'The style Attribute',
+    questionType: 'code-write',
+    text: 'Use the style attribute to make this paragraph red: style="color:red;"!',
+    codeWrite: {
+      requiredTokens: ['<p', 'style="', 'color:red', '</p>'],
+      orderedTokens: ['<p', 'style="', 'color:red', '</p>'],
+      hint: '<p style="color:red;">This is a red paragraph.</p>',
+      starterCode: '<p>This is a red paragraph.</p>',
+      expectedCode: '<p style="color:red;">This is a red paragraph.</p>',
+      helperTags: ['style="color:red;"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Great attribute coding! The style attribute lets you add colors, fonts, sizes, and more right inside the start tag.'
+  },
+  {
+    id: 6108,
+    curriculumTopic: 'The lang Attribute (<html>)',
+    questionType: 'code-write',
+    text: 'Declare English as the webpage language by adding lang="en" to the <html> tag!',
+    codeWrite: {
+      requiredTokens: ['<!doctype html>', '<html', 'lang="en"', '<body>', '</body>', '</html>'],
+      orderedTokens: ['<!doctype html>', '<html', 'lang="en"', '<body>', '</body>', '</html>'],
+      hint: '<!DOCTYPE html>\n<html lang="en">\n<body>\n<h1>Hello!</h1>\n</body>\n</html>',
+      starterCode: '<!DOCTYPE html>\n<html>\n<body>\n<h1>Hello!</h1>\n</body>\n</html>',
+      expectedCode: '<!DOCTYPE html>\n<html lang="en">\n<body>\n<h1>Hello!</h1>\n</body>\n</html>',
+      helperTags: ['lang="en"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Awesome! Adding lang="en" inside <html> helps browsers and search engines know the language of your webpage.'
+  }
+];
+
+export const QUIZ6_LEVEL_2_QUESTIONS: Question[] = [
+  {
+    id: 6201,
+    curriculumTopic: 'All HTML Elements Can Have Attributes',
+    questionType: 'multiple-choice',
+    text: 'Which statement about HTML attributes is TRUE?',
+    options: [
+      'All HTML elements can have attributes, and they are always placed in the start tag',
+      'Only <img> and <a> tags are allowed to have attributes',
+      'Attributes must be written inside the closing tag after the slash',
+      'Attributes never use an equals (=) sign'
+    ],
+    correctIndex: 0,
+    explanation: 'Every HTML element can have attributes, they always belong in the start tag, and they usually come in name="value" pairs!'
+  },
+  {
+    id: 6202,
+    curriculumTopic: 'Relative vs Absolute URLs in src',
+    questionType: 'multiple-choice',
+    text: 'Which src attribute is a RELATIVE URL (hosted within your own website)?',
+    options: [
+      '<img src="img_girl.jpg">',
+      '<img src="https://www.w3schools.com/images/img_girl.jpg">',
+      '<img src="https://example.org/photo.png">',
+      '<img src="http://another-site.com/pic.jpg">'
+    ],
+    correctIndex: 0,
+    explanation: 'Relative URLs (like src="img_girl.jpg" or src="/images/img_girl.jpg") omit the domain name and stay safe even if you change domains!'
+  },
+  {
+    id: 6203,
+    curriculumTopic: 'Why Relative URLs Are Recommended',
+    questionType: 'multiple-choice',
+    text: 'Why is it almost always best to use relative URLs instead of linking to external images on another website?',
+    options: [
+      'External images may be under copyright, removed, or changed without warning, while relative URLs stay under your control',
+      'Relative URLs automatically make images twice as bright',
+      'External URLs cannot load in modern browsers',
+      'Relative URLs do not need quotes'
+    ],
+    correctIndex: 0,
+    explanation: 'Linking to another website\'s image risks copyright issues and broken pictures if the owner moves or deletes it!'
+  },
+  {
+    id: 6204,
+    curriculumTopic: 'Broken Image & alt Fallback',
+    questionType: 'multiple-choice',
+    text: 'If you write <img src="img_typo.jpg" alt="Girl with a jacket"> and img_typo.jpg does not exist, what happens?',
+    codeSnippet: '<img src="img_typo.jpg" alt="Girl with a jacket">',
+    options: [
+      'The browser shows the broken image icon along with the alt text "Girl with a jacket"',
+      'The entire webpage crashes and goes blank',
+      'The browser hides the page title',
+      'The browser automatically downloads a random photo'
+    ],
+    correctIndex: 0,
+    explanation: 'When an image cannot load due to a typo in src or a slow connection, the browser displays the alt text instead!'
+  },
+  {
+    id: 6205,
+    curriculumTopic: 'The lang Attribute with Country Code',
+    questionType: 'code-fill',
+    text: 'Choose the correct lang attribute for English (language) and United States (country):',
+    codeFillBefore: '<html ',
+    codeFillAfter: '>',
+    options: [
+      'lang="en-US"',
+      'lang="US-en"',
+      'language="English"',
+      'country="en-US"'
+    ],
+    correctIndex: 0,
+    explanation: 'In lang="en-US", the first two characters (en) define the language and the last two (US) define the country!'
+  },
+  {
+    id: 6206,
+    curriculumTopic: 'Lowercase Attributes Best Practice',
+    questionType: 'multiple-choice',
+    text: 'Although HTML allows <p TITLE="Tip">, why do W3C and W3Schools always recommend lowercase attribute names like title=?',
+    options: [
+      'Lowercase is cleaner, recommended by W3C, and required by stricter document types like XHTML',
+      'Uppercase attribute names cause a syntax crash in Chrome',
+      'Lowercase attributes load faster because they use fewer pixels',
+      'Uppercase letters cannot be used inside quotes'
+    ],
+    correctIndex: 0,
+    explanation: 'W3C recommends lowercase attribute names (like href, src, alt, title) and demands them in stricter formats like XHTML.'
+  },
+  {
+    id: 6207,
+    curriculumTopic: 'Writing href Link Attributes',
+    questionType: 'code-write',
+    text: 'Turn "Visit W3Schools" into a working link to https://www.w3schools.com using the href attribute!',
+    codeWrite: {
+      requiredTokens: ['<a', 'href="https://www.w3schools.com"', 'visit w3schools', '</a>'],
+      orderedTokens: ['<a', 'href="https://www.w3schools.com"', '</a>'],
+      forbiddenTokens: ['url=', '<link', 'src='],
+      hint: '<a href="https://www.w3schools.com">Visit W3Schools</a>',
+      starterCode: '<a>Visit W3Schools</a>',
+      expectedCode: '<a href="https://www.w3schools.com">Visit W3Schools</a>',
+      helperTags: ['href="https://www.w3schools.com"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Spot-on! The href attribute goes inside the opening <a> tag.'
+  },
+  {
+    id: 6208,
+    curriculumTopic: 'Image Attributes (src, alt, width, height)',
+    questionType: 'code-write',
+    text: 'Complete the <img> tag for "img_girl.jpg" with alt="Girl with a jacket", width="500", and height="600"!',
+    codeWrite: {
+      requiredTokens: ['<img', 'src="img_girl.jpg"', 'alt="girl with a jacket"', 'width="500"', 'height="600"', '>'],
+      orderedTokens: ['<img', '>'],
+      forbiddenTokens: ['</img>', 'source='],
+      hint: '<img src="img_girl.jpg" alt="Girl with a jacket" width="500" height="600">',
+      starterCode: '<img src="img_girl.jpg">',
+      expectedCode: '<img src="img_girl.jpg" alt="Girl with a jacket" width="500" height="600">',
+      helperTags: ['alt="Girl with a jacket"', 'width="500"', 'height="600"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Awesome! Notice how all four attributes sit cleanly inside the single start tag of <img>.'
+  },
+  {
+    id: 6209,
+    curriculumTopic: 'Tooltip & Style Attributes Together',
+    questionType: 'code-write',
+    text: 'Give this <p> BOTH title="I\'m a tooltip" AND style="color:red;" in its start tag!',
+    codeWrite: {
+      requiredTokens: ['<p', 'title="', 'style="', 'color:red', '</p>'],
+      orderedTokens: ['<p', '</p>'],
+      hint: '<p title="I\'m a tooltip" style="color:red;">This is a red paragraph.</p>',
+      starterCode: '<p>This is a red paragraph.</p>',
+      expectedCode: '<p title="I\'m a tooltip" style="color:red;">This is a red paragraph.</p>',
+      helperTags: ['title="I\'m a tooltip"', 'style="color:red;"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Fantastic! One HTML element can carry multiple attributes in its start tag separated by spaces!'
+  },
+  {
+    id: 6210,
+    curriculumTopic: 'Mastery Finale: Broken Image Fallback Test',
+    questionType: 'code-write',
+    text: 'Write an <img> tag pointing to "img_typo.jpg" with alt="Girl with a jacket" and watch the Live Preview demonstrate the alt fallback!',
+    codeWrite: {
+      requiredTokens: ['<img', 'src="img_typo.jpg"', 'alt="girl with a jacket"', '>'],
+      orderedTokens: ['<img', '>'],
+      forbiddenTokens: ['</img>'],
+      hint: '<img src="img_typo.jpg" alt="Girl with a jacket">',
+      starterCode: '',
+      expectedCode: '<img src="img_typo.jpg" alt="Girl with a jacket">',
+      helperTags: ['<img', 'src="img_typo.jpg"', 'alt="Girl with a jacket"', '>']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: '100% Attribute Mastery! Even when img_typo.jpg fails to load, the alt text keeps the meaning clear!'
+  }
+];
+
+export const QUIZ6_LEVEL_3_QUESTIONS: Question[] = [
+  {
+    id: 6301,
+    curriculumTopic: 'Relative URL: Leading Slash vs No Slash',
+    questionType: 'multiple-choice',
+    text: 'What is the difference between src="img_girl.jpg" and src="/images/img_girl.jpg"?',
+    codeSnippet: '<img src="img_girl.jpg">\n<img src="/images/img_girl.jpg">',
+    options: [
+      'Without a slash is relative to the current page; starting with / is relative to the website domain root',
+      'Starting with / means it is an external absolute URL on another website',
+      'Without a slash loads PNG files, while / loads JPG files',
+      'There is no difference; the / is just decorative'
+    ],
+    correctIndex: 0,
+    explanation: 'Both are relative URLs without a domain name: no leading slash resolves relative to the current page, while leading / resolves from the domain root!'
+  },
+  {
+    id: 6302,
+    curriculumTopic: 'Why Missing Quotes Break Multi-Word Values',
+    questionType: 'multiple-choice',
+    text: 'Why will <p title=Description of W3Schools> NOT display the full tooltip correctly?',
+    codeSnippet: '<p title=Description of W3Schools>Hover me</p>',
+    options: [
+      'Because there are no quotes, the browser stops reading title at the first space and treats "of" and "W3Schools" as separate unknown attributes',
+      'Because title attributes cannot contain uppercase letters like W3Schools',
+      'Because <p> tags do not support the title attribute',
+      'Because title must be placed inside </body>'
+    ],
+    correctIndex: 0,
+    explanation: 'Spaces separate attributes inside a tag! Whenever an attribute value has spaces, quotes are mandatory so the whole phrase stays one value.'
+  },
+  {
+    id: 6303,
+    curriculumTopic: 'Single vs Double Quotes Inside Attributes',
+    questionType: 'code-fill',
+    text: 'If the attribute value itself contains double quotes (John "ShotGun" Nelson), how must you wrap the title attribute?',
+    codeFillBefore: '<p ',
+    codeFillAfter: '>Author Bio</p>',
+    options: [
+      'title=\'John "ShotGun" Nelson\'',
+      'title="John "ShotGun" Nelson"',
+      'title=John "ShotGun" Nelson',
+      'title=(John "ShotGun" Nelson)'
+    ],
+    correctIndex: 0,
+    explanation: 'When the value itself contains double quotes, wrap the attribute in single quotes (\'...\')—or vice versa!'
+  },
+  {
+    id: 6304,
+    curriculumTopic: 'Language & Country Code Structure',
+    questionType: 'multiple-choice',
+    text: 'In <html lang="en-US">, what do the first two characters and last two characters represent?',
+    codeSnippet: '<!DOCTYPE html>\n<html lang="en-US">\n<body>...</body>\n</html>',
+    options: [
+      'First two characters ("en") declare the language; last two ("US") declare the country code',
+      'First two declare the browser name; last two declare the CSS version',
+      'First two declare the font size; last two declare the file type',
+      'They are random tracking numbers for search engines'
+    ],
+    correctIndex: 0,
+    explanation: 'In ISO language tags like en-US, the first two letters specify the language (English) and the last two specify the country (United States)!'
+  },
+  {
+    id: 6305,
+    curriculumTopic: 'Debugging Unquoted & Uppercase Attributes',
+    questionType: 'code-write',
+    text: 'Fix BOTH bad practices in this link: lowercase HREF and wrap the URL in double quotes!',
+    scenario: 'Follow W3C best practices: lowercase attribute name and quoted value.',
+    codeWrite: {
+      requiredTokens: ['<a', 'href="https://www.w3schools.com/html/"', 'visit our html tutorial', '</a>'],
+      orderedTokens: ['<a', 'href="https://www.w3schools.com/html/"', '</a>'],
+      forbiddenTokens: ['href=https'],
+      hint: '<a href="https://www.w3schools.com/html/">Visit our HTML tutorial</a>',
+      starterCode: '<a HREF=https://www.w3schools.com/html/>Visit our HTML tutorial</a>',
+      expectedCode: '<a href="https://www.w3schools.com/html/">Visit our HTML tutorial</a>',
+      helperTags: ['href="https://www.w3schools.com/html/"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Clean HTML! Always use lowercase attribute names and always quote attribute values.'
+  },
+  {
+    id: 6306,
+    curriculumTopic: 'Fixing Unquoted Multi-Word title Attribute',
+    questionType: 'code-write',
+    text: 'Fix the broken tooltip by quoting "Description of W3Schools" inside title="..."!',
+    codeWrite: {
+      requiredTokens: ['<p', 'title="description of w3schools"', '</p>'],
+      orderedTokens: ['<p', 'title="description of w3schools"', '</p>'],
+      forbiddenTokens: ['title=description'],
+      hint: '<p title="Description of W3Schools">Hover to read the full tooltip!</p>',
+      starterCode: '<p title=Description of W3Schools>Hover to read the full tooltip!</p>',
+      expectedCode: '<p title="Description of W3Schools">Hover to read the full tooltip!</p>',
+      helperTags: ['title="Description of W3Schools"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Fixed! With double quotes around "Description of W3Schools", all three words remain inside the title tooltip.'
+  },
+  {
+    id: 6307,
+    curriculumTopic: 'Converting External URL to Safe Domain-Relative Path',
+    questionType: 'code-write',
+    text: 'Replace the external absolute URL with the domain-relative path "/images/img_girl.jpg" and keep alt="Girl with a jacket"!',
+    codeWrite: {
+      requiredTokens: ['<img', 'src="/images/img_girl.jpg"', 'alt="girl with a jacket"', '>'],
+      orderedTokens: ['<img', '>'],
+      forbiddenTokens: ['https://', '</img>'],
+      hint: '<img src="/images/img_girl.jpg" alt="Girl with a jacket">',
+      starterCode: '<img src="https://www.w3schools.com/images/img_girl.jpg" alt="Girl with a jacket">',
+      expectedCode: '<img src="/images/img_girl.jpg" alt="Girl with a jacket">',
+      helperTags: ['src="/images/img_girl.jpg"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Smart move! Domain-relative paths beginning with / never break if your domain name changes.'
+  },
+  {
+    id: 6308,
+    curriculumTopic: 'Combining Image Dimension & Accessibility Attributes',
+    questionType: 'code-write',
+    text: 'Write a complete <img> tag for "img_girl.jpg" with alt="Girl with a jacket", width="500", and height="600"!',
+    codeWrite: {
+      requiredTokens: ['<img', 'src="img_girl.jpg"', 'alt="girl with a jacket"', 'width="500"', 'height="600"', '>'],
+      orderedTokens: ['<img', '>'],
+      forbiddenTokens: ['</img>', 'source='],
+      hint: '<img src="img_girl.jpg" alt="Girl with a jacket" width="500" height="600">',
+      starterCode: '',
+      expectedCode: '<img src="img_girl.jpg" alt="Girl with a jacket" width="500" height="600">',
+      helperTags: ['<img', 'src="img_girl.jpg"', 'alt="Girl with a jacket"', 'width="500"', 'height="600"', '>']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Excellent! Every <img> tag should declare src, alt, width, and height in its start tag.'
+  },
+  {
+    id: 6309,
+    curriculumTopic: 'Multi-Attribute HTML5 Document Setup',
+    questionType: 'code-write',
+    text: 'Add lang="en-US" to <html>, style="color:red;" to <p>, and title="I\'m a tooltip" to <p>!',
+    codeWrite: {
+      requiredTokens: ['<!doctype html>', '<html', 'lang="en-us"', '<body>', '<p', 'style="', 'color:red', 'title="', '</p>', '</body>', '</html>'],
+      orderedTokens: ['<!doctype html>', '<html', 'lang="en-us"', '<body>', '<p', '</p>', '</body>', '</html>'],
+      hint: '<!DOCTYPE html>\n<html lang="en-US">\n<body>\n<p style="color:red;" title="I\'m a tooltip">This is a red paragraph.</p>\n</body>\n</html>',
+      starterCode: '<!DOCTYPE html>\n<html>\n<body>\n<p>This is a red paragraph.</p>\n</body>\n</html>',
+      expectedCode: '<!DOCTYPE html>\n<html lang="en-US">\n<body>\n<p style="color:red;" title="I\'m a tooltip">This is a red paragraph.</p>\n</body>\n</html>',
+      helperTags: ['lang="en-US"', 'style="color:red;"', 'title="I\'m a tooltip"']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Brilliant! Notice how lang lives on <html> while style and title live on <p>.'
+  },
+  {
+    id: 6310,
+    curriculumTopic: 'Ultimate Mastery: All 8 Chapter Attributes From Scratch',
+    questionType: 'code-write',
+    text: 'Ultimate Attributes Finale! From scratch, build an HTML5 page with <html lang="en">, a styled <p> with title tooltip, a link with href, and an <img> with src, alt, width, and height!',
+    scenario: 'Include lang="en", <p style="color:red;" title="Tip">...</p>, <a href="https://www.w3schools.com">Visit W3Schools</a>, and <img src="img_girl.jpg" alt="Girl with a jacket" width="500" height="600">.',
+    codeWrite: {
+      requiredTokens: ['<!doctype html>', '<html', 'lang="en"', '<body>', '<p', 'style="', 'color:red', 'title="', '</p>', '<a', 'href="https://www.w3schools.com"', '</a>', '<img', 'src="img_girl.jpg"', 'alt="', 'width="500"', 'height="600"', '</body>', '</html>'],
+      orderedTokens: ['<!doctype html>', '<html', 'lang="en"', '<body>', '</body>', '</html>'],
+      forbiddenTokens: ['</img>', 'url='],
+      hint: '<!DOCTYPE html>\n<html lang="en">\n<body>\n<p style="color:red;" title="Tip">Styled tooltip text</p>\n<a href="https://www.w3schools.com">Visit W3Schools</a>\n<img src="img_girl.jpg" alt="Girl with a jacket" width="500" height="600">\n</body>\n</html>',
+      starterCode: '',
+      expectedCode: '<!DOCTYPE html>\n<html lang="en">\n<body>\n<p style="color:red;" title="Tip">Styled tooltip text</p>\n<a href="https://www.w3schools.com">Visit W3Schools</a>\n<img src="img_girl.jpg" alt="Girl with a jacket" width="500" height="600">\n</body>\n</html>',
+      helperTags: ['<!DOCTYPE html>', '<html lang="en">', '<body>', '<p style="color:red;" title="Tip">', '</p>', '<a href="https://www.w3schools.com">', '</a>', '<img src="img_girl.jpg" alt="Girl with a jacket" width="500" height="600">', '</body>', '</html>']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Grandmaster of HTML Attributes! You used lang, style, title, href, src, alt, width, and height cleanly in one complete HTML5 page!'
+  }
+];
+
 
 
