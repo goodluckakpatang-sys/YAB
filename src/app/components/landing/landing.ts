@@ -103,6 +103,14 @@ import { QuizService } from '../../services/quiz';
               </button>
 
               <button
+                (click)="quizService.openProject1()"
+                class="inline-flex items-center justify-center gap-2 px-5 py-4 text-sm sm:text-base font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-2xl shadow-lg shadow-slate-300 transition-all cursor-pointer"
+              >
+                <mat-icon class="text-amber-400">web</mat-icon>
+                <span>PROJECT 1: PORTFOLIO</span>
+              </button>
+
+              <button
                 (click)="quizService.openTypingStudio('quiz1')"
                 class="inline-flex items-center justify-center gap-2 px-5 py-4 text-sm sm:text-base font-bold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-2xl transition-all cursor-pointer"
               >
@@ -435,6 +443,72 @@ import { QuizService } from '../../services/quiz';
             </div>
           </div>
 
+        </div>
+      </section>
+
+      <!-- PROJECT 1 SPOTLIGHT: PERSONAL PORTFOLIO WEBSITE -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-10 border border-indigo-800/70 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 space-y-5">
+            <div class="text-xs font-bold text-amber-300 flex items-center gap-2">
+              <span>Hands-On Capstone</span>
+              <span>·</span>
+              <span>Project 1</span>
+              <span>·</span>
+              <span>5 Guided Typing Steps</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold font-heading text-white leading-tight">
+              Build Project 1: Your Personal Portfolio Website
+            </h2>
+            <p class="text-sm text-indigo-100 leading-relaxed">
+              Put everything from Quizzes 1–6 together! Type a real, well-styled Personal Portfolio Website step by step with our live <strong>Concept Coach</strong> explaining every tag and style attribute as you type, compare 3 Nigerian student portfolio samples, and download your finished <span class="font-mono text-amber-300">my_portfolio.html</span> webpage.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-200">
+              <div class="flex items-center gap-2">
+                <mat-icon class="text-base text-emerald-400">psychology</mat-icon>
+                <span>Live Concept Coach while typing</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <mat-icon class="text-base text-amber-400">palette</mat-icon>
+                <span>Real styled header, cards &amp; footer</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <mat-icon class="text-base text-sky-400">auto_awesome_mosaic</mat-icon>
+                <span>3 Student Portfolio Samples</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <mat-icon class="text-base text-rose-400">download</mat-icon>
+                <span>Personalize &amp; export .html file</span>
+              </div>
+            </div>
+            <div class="pt-1 flex flex-wrap gap-3">
+              <button
+                type="button"
+                (click)="quizService.openProject1()"
+                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl font-extrabold text-sm text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-lg shadow-amber-400/20 transition-all cursor-pointer"
+              >
+                <mat-icon class="text-lg">web</mat-icon>
+                <span>Start Project 1: Portfolio</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 space-y-4">
+            <div class="rounded-2xl overflow-hidden border-2 border-indigo-400/30 shadow-lg bg-slate-950">
+              <img
+                src="/images/portfolio_project_showcase.jpg"
+                alt="Student coding desk showing a Personal Portfolio Website layout"
+                class="w-full h-56 sm:h-64 object-cover"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+            <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 font-mono text-xs text-emerald-300 leading-relaxed overflow-x-auto">
+              <pre><code>&lt;header style="background-color:#1e1b4b;color:white;text-align:center;padding:24px;"&gt;
+  &lt;h1&gt;Amara Okonkwo&lt;/h1&gt;
+  &lt;p style="color:#fde68a;"&gt;Young App Builder in Lagos&lt;/p&gt;
+&lt;/header&gt;</code></pre>
+            </div>
+          </div>
         </div>
       </section>
 

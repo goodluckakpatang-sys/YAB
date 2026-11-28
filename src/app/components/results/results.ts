@@ -402,6 +402,15 @@ import { QuizResult } from '../../models/quiz.model';
               <mat-icon class="text-base">keyboard</mat-icon>
               <span>Practice Coding Typing Mastery</span>
             </button>
+
+            <button
+              type="button"
+              (click)="quizService.openProject1()"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-sm transition-all cursor-pointer"
+            >
+              <mat-icon class="text-base">web</mat-icon>
+              <span>Build Project 1: Portfolio Website</span>
+            </button>
           </div>
 
           <button

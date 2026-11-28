@@ -21,6 +21,10 @@ export interface SafeInlineStyle {
   fontFamily?: string;
   fontSize?: string;
   textAlign?: string;
+  padding?: string;
+  margin?: string;
+  borderRadius?: string;
+  border?: string;
 }
 
 export interface StyledTextItem {
@@ -37,6 +41,38 @@ export interface BrowserPreview {
   pItems: StyledTextItem[];
   images: PreviewImage[];
   links: PreviewLink[];
+  hasOutput: boolean;
+}
+
+export type PortfolioBlockKind =
+  | 'header'
+  | 'section'
+  | 'div'
+  | 'footer'
+  | 'ul'
+  | 'li'
+  | 'h1'
+  | 'h2'
+  | 'h3'
+  | 'p'
+  | 'a'
+  | 'img';
+
+export interface PortfolioNode {
+  kind: PortfolioBlockKind;
+  id?: string;
+  style: SafeInlineStyle;
+  text?: string;
+  title?: string;
+  href?: string;
+  image?: PreviewImage;
+  children: PortfolioNode[];
+}
+
+export interface PortfolioDocumentPreview {
+  htmlLang: string | null;
+  bodyStyle: SafeInlineStyle;
+  nodes: PortfolioNode[];
   hasOutput: boolean;
 }
 
@@ -65,6 +101,14 @@ export function parseInlineStyle(attrs: string): SafeInlineStyle {
       style.fontSize = val;
     } else if (prop === 'text-align') {
       style.textAlign = val;
+    } else if (prop === 'padding') {
+      style.padding = val;
+    } else if (prop === 'margin') {
+      style.margin = val;
+    } else if (prop === 'border-radius') {
+      style.borderRadius = val;
+    } else if (prop === 'border') {
+      style.border = val;
     }
   }
   return style;
@@ -75,6 +119,54 @@ function parseAttrValue(attrs: string, attrName: string): string {
   const match = regex.exec(attrs);
   if (!match) return '';
   return (match[1] ?? match[2] ?? '').trim();
+}
+
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'");
+}
+
+function buildPreviewImage(attrs: string): PreviewImage {
+  const src = parseAttrValue(attrs, 'src');
+  const alt = parseAttrValue(attrs, 'alt');
+  const widthMatch = /\bwidth\s*=\s*["']?(\d+)["']?/i.exec(attrs);
+  const heightMatch = /\bheight\s*=\s*["']?(\d+)["']?/i.exec(attrs);
+
+  const parsedW = widthMatch ? Number(widthMatch[1]) : null;
+  const parsedH = heightMatch ? Number(heightMatch[1]) : null;
+
+  const displayWidth = parsedW ? Math.min(Math.max(parsedW, 72), 250) : 140;
+  const displayHeight = parsedH ? Math.min(Math.max(parsedH, 72), 185) : 130;
+
+  let resolvedLocalSrc: string | null = null;
+  const lowerSrc = src.toLowerCase();
+  const isBrokenDemo = lowerSrc.includes('typo') || lowerSrc.includes('missing') || lowerSrc.includes('broken');
+  if (!isBrokenDemo) {
+    if (lowerSrc.includes('trophy')) {
+      resolvedLocalSrc = '/images/champion_trophy_gold.jpg';
+    } else if (lowerSrc.includes('hero')) {
+      resolvedLocalSrc = '/images/hero_kids_coding.jpg';
+    } else if (lowerSrc.includes('avatar') || lowerSrc.includes('student')) {
+      resolvedLocalSrc = '/images/portfolio_student_avatar.jpg';
+    } else if (lowerSrc.includes('showcase') || lowerSrc.includes('desk')) {
+      resolvedLocalSrc = '/images/portfolio_project_showcase.jpg';
+    }
+  }
+
+  return {
+    src,
+    alt,
+    width: parsedW,
+    height: parsedH,
+    displayWidth,
+    displayHeight,
+    resolvedLocalSrc,
+    isBrokenDemo
+  };
 }
 
 export function parseHtmlPreview(rawHtml: string): BrowserPreview {
@@ -93,7 +185,7 @@ export function parseHtmlPreview(rawHtml: string): BrowserPreview {
   const h1Regex = /<h1\b([^>]*)>([\s\S]*?)<\/h1>/gi;
   let match = h1Regex.exec(rawHtml);
   while (match !== null) {
-    const text = (match[2] || '').replace(/<[^>]+>/g, '').trim();
+    const text = decodeHtmlEntities((match[2] || '').replace(/<[^>]+>/g, '').trim());
     if (text) {
       const attrs = match[1] || '';
       h1Items.push({
@@ -108,7 +200,7 @@ export function parseHtmlPreview(rawHtml: string): BrowserPreview {
   const h2Regex = /<h2\b([^>]*)>([\s\S]*?)<\/h2>/gi;
   let h2Match = h2Regex.exec(rawHtml);
   while (h2Match !== null) {
-    const text = (h2Match[2] || '').replace(/<[^>]+>/g, '').trim();
+    const text = decodeHtmlEntities((h2Match[2] || '').replace(/<[^>]+>/g, '').trim());
     if (text) {
       const attrs = h2Match[1] || '';
       h2Items.push({
@@ -123,7 +215,7 @@ export function parseHtmlPreview(rawHtml: string): BrowserPreview {
   const pRegex = /<p\b([^>]*)>([\s\S]*?)<\/p>/gi;
   let pMatch = pRegex.exec(rawHtml);
   while (pMatch !== null) {
-    const text = (pMatch[2] || '').replace(/<[^>]+>/g, '').trim();
+    const text = decodeHtmlEntities((pMatch[2] || '').replace(/<[^>]+>/g, '').trim());
     if (text) {
       const attrs = pMatch[1] || '';
       pItems.push({
@@ -141,7 +233,7 @@ export function parseHtmlPreview(rawHtml: string): BrowserPreview {
     const attrs = aMatch[1] || '';
     const href = parseAttrValue(attrs, 'href');
     const title = parseAttrValue(attrs, 'title') || undefined;
-    const text = (aMatch[2] || '').replace(/<[^>]+>/g, '').trim();
+    const text = decodeHtmlEntities((aMatch[2] || '').replace(/<[^>]+>/g, '').trim());
     if (text || href) {
       links.push({ href, text, title });
     }
@@ -151,39 +243,7 @@ export function parseHtmlPreview(rawHtml: string): BrowserPreview {
   const imgRegex = /<img\b([^>]*)>/gi;
   let imgMatch = imgRegex.exec(rawHtml);
   while (imgMatch !== null) {
-    const attrs = imgMatch[1] || '';
-    const src = parseAttrValue(attrs, 'src');
-    const alt = parseAttrValue(attrs, 'alt');
-    const widthMatch = /\bwidth\s*=\s*["']?(\d+)["']?/i.exec(attrs);
-    const heightMatch = /\bheight\s*=\s*["']?(\d+)["']?/i.exec(attrs);
-
-    const parsedW = widthMatch ? Number(widthMatch[1]) : null;
-    const parsedH = heightMatch ? Number(heightMatch[1]) : null;
-
-    const displayWidth = parsedW ? Math.min(Math.max(parsedW, 72), 250) : 140;
-    const displayHeight = parsedH ? Math.min(Math.max(parsedH, 72), 185) : 130;
-
-    let resolvedLocalSrc: string | null = null;
-    const lowerSrc = src.toLowerCase();
-    const isBrokenDemo = lowerSrc.includes('typo') || lowerSrc.includes('missing') || lowerSrc.includes('broken');
-    if (!isBrokenDemo) {
-      if (lowerSrc.includes('trophy')) {
-        resolvedLocalSrc = '/images/champion_trophy_gold.jpg';
-      } else if (lowerSrc.includes('hero')) {
-        resolvedLocalSrc = '/images/hero_kids_coding.jpg';
-      }
-    }
-
-    images.push({
-      src,
-      alt,
-      width: parsedW,
-      height: parsedH,
-      displayWidth,
-      displayHeight,
-      resolvedLocalSrc,
-      isBrokenDemo
-    });
+    images.push(buildPreviewImage(imgMatch[1] || ''));
     imgMatch = imgRegex.exec(rawHtml);
   }
 
@@ -204,5 +264,120 @@ export function parseHtmlPreview(rawHtml: string): BrowserPreview {
       pItems.length > 0 ||
       images.length > 0 ||
       links.length > 0
+  };
+}
+
+const ALLOWED_PORTFOLIO_TAGS = new Set<string>([
+  'header',
+  'section',
+  'div',
+  'footer',
+  'ul',
+  'li',
+  'h1',
+  'h2',
+  'h3',
+  'p',
+  'a',
+  'img'
+]);
+
+const CONTAINER_TAGS = new Set<string>(['header', 'section', 'div', 'footer', 'ul']);
+
+export function parsePortfolioDocument(rawHtml: string): PortfolioDocumentPreview {
+  const htmlMatch = /<html\b([^>]*)>/i.exec(rawHtml);
+  const htmlLang = htmlMatch ? (parseAttrValue(htmlMatch[1] || '', 'lang') || null) : null;
+
+  const bodyMatch = /<body\b([^>]*)>/i.exec(rawHtml);
+  const bodyStyle = bodyMatch ? parseInlineStyle(bodyMatch[1] || '') : {};
+
+  // Strip <!DOCTYPE>, <html>, </html>, <body>, </body>, <head>...</head>, <script>...</script>
+  const cleaned = rawHtml
+    .replace(/<!DOCTYPE[^>]*>/gi, '')
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<head[\s\S]*?<\/head>/gi, '')
+    .replace(/<\/?(?:html|body)\b[^>]*>/gi, '');
+
+  const rootNodes: PortfolioNode[] = [];
+  const stack: PortfolioNode[] = [];
+
+  const tokenRegex = /<\/?([a-zA-Z0-9]+)\b([^>]*)>/g;
+  let lastIndex = 0;
+  let m = tokenRegex.exec(cleaned);
+
+  while (m !== null) {
+    const fullMatch = m[0];
+    const tagName = (m[1] || '').toLowerCase();
+    const attrs = m[2] || '';
+    const isClosing = fullMatch.startsWith('</');
+
+    if (m.index > lastIndex && stack.length > 0) {
+      const textChunk = decodeHtmlEntities(cleaned.slice(lastIndex, m.index).replace(/\s+/g, ' ').trim());
+      if (textChunk) {
+        const top = stack[stack.length - 1];
+        top.text = top.text ? `${top.text} ${textChunk}` : textChunk;
+      }
+    }
+    lastIndex = tokenRegex.lastIndex;
+
+    if (ALLOWED_PORTFOLIO_TAGS.has(tagName)) {
+      if (isClosing) {
+        for (let i = stack.length - 1; i >= 0; i--) {
+          if (stack[i].kind === tagName) {
+            stack.splice(i);
+            break;
+          }
+        }
+      } else if (tagName === 'img') {
+        const imgNode: PortfolioNode = {
+          kind: 'img',
+          style: parseInlineStyle(attrs),
+          image: buildPreviewImage(attrs),
+          children: []
+        };
+        if (stack.length > 0) {
+          stack[stack.length - 1].children.push(imgNode);
+        } else {
+          rootNodes.push(imgNode);
+        }
+      } else {
+        const node: PortfolioNode = {
+          kind: tagName as PortfolioBlockKind,
+          id: parseAttrValue(attrs, 'id') || undefined,
+          style: parseInlineStyle(attrs),
+          title: parseAttrValue(attrs, 'title') || undefined,
+          href: tagName === 'a' ? parseAttrValue(attrs, 'href') : undefined,
+          children: []
+        };
+        if (stack.length > 0) {
+          stack[stack.length - 1].children.push(node);
+        } else {
+          rootNodes.push(node);
+        }
+        // Only keep container & text elements on stack until their closing tag
+        if (!fullMatch.endsWith('/>')) {
+          stack.push(node);
+        }
+      }
+    }
+    m = tokenRegex.exec(cleaned);
+  }
+
+  // Handle unclosed text if user is mid-typing a tag
+  if (lastIndex < cleaned.length && stack.length > 0) {
+    const trailing = decodeHtmlEntities(cleaned.slice(lastIndex).replace(/<[^>]*$/g, '').trim());
+    if (trailing && !CONTAINER_TAGS.has(stack[stack.length - 1].kind)) {
+      const top = stack[stack.length - 1];
+      top.text = top.text ? `${top.text} ${trailing}` : trailing;
+    }
+  }
+
+  const hasBodyStyle = Object.keys(bodyStyle).length > 0;
+  return {
+    htmlLang,
+    bodyStyle,
+    nodes: rootNodes,
+    hasOutput: !!htmlLang || hasBodyStyle || rootNodes.length > 0
   };
 }

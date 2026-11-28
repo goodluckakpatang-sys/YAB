@@ -39,11 +39,11 @@ import { PageView } from '../../models/quiz.model';
             Home
           </button>
           <button 
-            (click)="navigate('register')"
-            [class.text-indigo-600]="quizService.currentPage() === 'register' || quizService.currentPage() === 'quiz'"
+            (click)="openProject1()"
+            [class.text-indigo-600]="quizService.currentPage() === 'project1'"
             class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer"
           >
-            Take Quiz
+            Project 1
           </button>
           <button 
             (click)="openTypingLab()"
@@ -106,5 +106,13 @@ export class HeaderComponent {
       if (!confirmLeave) return;
     }
     this.quizService.openTypingStudio(this.quizService.selectedQuizId());
+  }
+
+  openProject1(): void {
+    if (this.quizService.currentPage() === 'quiz') {
+      const confirmLeave = window.confirm('You have an active quiz session. Do you want to pause or exit? Your answers are saved.');
+      if (!confirmLeave) return;
+    }
+    this.quizService.openProject1();
   }
 }

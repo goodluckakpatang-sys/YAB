@@ -15,6 +15,7 @@ import {
   QuizAnswer
 } from '../models/quiz.model';
 import { TYPING_DRILLS_BY_QUIZ } from '../data/typing-drills.data';
+import { PROJECT1_PORTFOLIO_STEPS } from '../data/project1-portfolio.data';
 import {
   LEVEL_1_QUESTIONS,
   LEVEL_2_QUESTIONS,
@@ -98,7 +99,12 @@ export class QuizService {
   readonly typingMasteredDrills = signal<Record<string, boolean>>({});
   readonly typingBestStats = signal<Record<string, { wpm: number; accuracy: number }>>({});
 
+  // Project 1: Personal Portfolio Website progress (per step ID)
+  readonly project1CompletedSteps = signal<Record<string, boolean>>({});
+  readonly project1BestStats = signal<Record<string, { wpm: number; accuracy: number; understood: boolean }>>({});
+
   private readonly typingStorageKey = 'yab_typing_mastery_v1';
+  private readonly project1StorageKey = 'yab_project1_portfolio_v1';
 
   // Computed values
   readonly quizDetails = computed(() => {
@@ -167,6 +173,7 @@ export class QuizService {
     if (isPlatformBrowser(this.platformId)) {
       this.fetchLeaderboard();
       this.loadTypingMasteryFromStorage();
+      this.loadProject1FromStorage();
     }
   }
 
@@ -197,6 +204,40 @@ export class QuizService {
         JSON.stringify({
           mastered: this.typingMasteredDrills(),
           stats: this.typingBestStats()
+        })
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+
+  private loadProject1FromStorage(): void {
+    try {
+      const raw = window.localStorage.getItem(this.project1StorageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        completed?: Record<string, boolean>;
+        stats?: Record<string, { wpm: number; accuracy: number; understood: boolean }>;
+      };
+      if (parsed.completed && typeof parsed.completed === 'object') {
+        this.project1CompletedSteps.set(parsed.completed);
+      }
+      if (parsed.stats && typeof parsed.stats === 'object') {
+        this.project1BestStats.set(parsed.stats);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  private saveProject1ToStorage(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    try {
+      window.localStorage.setItem(
+        this.project1StorageKey,
+        JSON.stringify({
+          completed: this.project1CompletedSteps(),
+          stats: this.project1BestStats()
         })
       );
     } catch {
@@ -282,6 +323,45 @@ export class QuizService {
       }
     }
     return { mastered, total: drills.length, highestTier };
+  }
+
+  openProject1(): void {
+    this.setPage('project1');
+  }
+
+  readonly project1Progress = computed(() => {
+    const completedMap = this.project1CompletedSteps();
+    const total = PROJECT1_PORTFOLIO_STEPS.length;
+    const completed = PROJECT1_PORTFOLIO_STEPS.filter((s) => !!completedMap[s.id]).length;
+    return {
+      completed,
+      total,
+      allDone: completed === total
+    };
+  });
+
+  recordProject1Step(stepId: string, wpm: number, accuracy: number, understood: boolean, mastered: boolean): void {
+    const prevStats = this.project1BestStats();
+    const existing = prevStats[stepId];
+    this.project1BestStats.set({
+      ...prevStats,
+      [stepId]: {
+        wpm: existing ? Math.max(existing.wpm, wpm) : wpm,
+        accuracy: existing ? Math.max(existing.accuracy, accuracy) : accuracy,
+        understood: (existing?.understood ?? false) || understood
+      }
+    });
+
+    if (mastered) {
+      const prevCompleted = this.project1CompletedSteps();
+      if (!prevCompleted[stepId]) {
+        this.project1CompletedSteps.set({
+          ...prevCompleted,
+          [stepId]: true
+        });
+      }
+    }
+    this.saveProject1ToStorage();
   }
 
   // Determine difficulty level by age

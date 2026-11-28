@@ -9,6 +9,7 @@ import { ResultsComponent } from './components/results/results';
 import { LeaderboardComponent } from './components/leaderboard/leaderboard';
 import { CurriculumComponent } from './components/curriculum/curriculum';
 import { TypingPracticeComponent } from './components/typing-practice/typing-practice';
+import { ProjectPortfolioComponent } from './components/project-portfolio/project-portfolio';
 
 @Component({
   selector: 'app-root',
@@ -23,6 +24,7 @@ import { TypingPracticeComponent } from './components/typing-practice/typing-pra
     LeaderboardComponent,
     CurriculumComponent,
     TypingPracticeComponent,
+    ProjectPortfolioComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',

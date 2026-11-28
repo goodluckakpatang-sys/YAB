@@ -62,6 +62,14 @@ interface DrillCompletionState {
           <div class="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
+              (click)="quizService.openProject1()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <mat-icon class="text-base">web</mat-icon>
+              <span>Project 1: Portfolio</span>
+            </button>
+            <button
+              type="button"
               (click)="takeTopicQuiz()"
               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0"
             >

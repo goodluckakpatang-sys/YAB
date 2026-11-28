@@ -18,6 +18,9 @@
       @case ('typing') {
         <app-typing-practice />
       }
+      @case ('project1') {
+        <app-project-portfolio />
+      }
       @case ('results') {
         <app-results />
       }
@@ -78,6 +81,13 @@
             class="hover:text-indigo-600 transition-colors cursor-pointer"
           >
             Typing Lab
+          </button>
+          <button 
+            type="button" 
+            (click)="quizService.openProject1()" 
+            class="hover:text-indigo-600 transition-colors cursor-pointer"
+          >
+            Project 1: Portfolio
           </button>
           <button 
             type="button" 

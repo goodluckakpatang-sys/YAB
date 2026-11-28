@@ -121,4 +121,40 @@ export interface LeaderboardEntry {
   city?: string;
 }
 
-export type PageView = 'landing' | 'register' | 'quiz' | 'typing' | 'results' | 'leaderboard' | 'curriculum';
+export type PageView = 'landing' | 'register' | 'quiz' | 'typing' | 'project1' | 'results' | 'leaderboard' | 'curriculum';
+
+export interface PortfolioConceptCue {
+  tokenMatch: string;
+  label: string;
+  explanation: string;
+}
+
+export interface PortfolioUnderstandingCheck {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface PortfolioStep {
+  id: string;
+  stepNumber: number;
+  title: string;
+  subtitle: string;
+  goalSummary: string;
+  minAccuracy: number;
+  code: string;
+  conceptCues: PortfolioConceptCue[];
+  understandingCheck: PortfolioUnderstandingCheck;
+}
+
+export interface PortfolioSamplePreset {
+  id: string;
+  studentName: string;
+  city: string;
+  roleTitle: string;
+  accentLabel: string;
+  summary: string;
+  htmlCode: string;
+}
+
