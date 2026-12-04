@@ -12,10 +12,12 @@ import {
   AchievementLevel,
   LeaderboardEntry,
   PageView,
-  QuizAnswer
+  QuizAnswer,
+  CustomNeighborhoodProblem
 } from '../models/quiz.model';
 import { TYPING_DRILLS_BY_QUIZ } from '../data/typing-drills.data';
 import { PROJECT1_PORTFOLIO_STEPS } from '../data/project1-portfolio.data';
+import { CODING_CAREERS, LOCAL_WEB_PROBLEMS } from '../data/careers-problems.data';
 import {
   LEVEL_1_QUESTIONS,
   LEVEL_2_QUESTIONS,
@@ -103,8 +105,21 @@ export class QuizService {
   readonly project1CompletedSteps = signal<Record<string, boolean>>({});
   readonly project1BestStats = signal<Record<string, { wpm: number; accuracy: number; understood: boolean }>>({});
 
+  // Careers & Local Port Harcourt Problem-Solver progress
+  readonly careersInitialTab = signal<'careers' | 'problems'>('careers');
+  readonly exploredCareers = signal<Record<string, boolean>>({});
+  readonly solvedProblems = signal<Record<string, { wpm: number; accuracy: number; understood: boolean }>>({});
+  readonly customProblemDraft = signal<CustomNeighborhoodProblem>({
+    neighborhood: 'Choba, Port Harcourt',
+    problemTitle: 'After-School Coding & Homework Alert Board',
+    whoItHelps: 'Primary & JSS pupils and parents in Choba',
+    tipLine: 'Share clean weekly homework dates and safe pickup times on one fast webpage.',
+    themeId: 'indigo'
+  });
+
   private readonly typingStorageKey = 'yab_typing_mastery_v1';
   private readonly project1StorageKey = 'yab_project1_portfolio_v1';
+  private readonly careersStorageKey = 'yab_careers_solutions_v1';
 
   // Computed values
   readonly quizDetails = computed(() => {
@@ -174,6 +189,7 @@ export class QuizService {
       this.fetchLeaderboard();
       this.loadTypingMasteryFromStorage();
       this.loadProject1FromStorage();
+      this.loadCareersFromStorage();
     }
   }
 
@@ -238,6 +254,45 @@ export class QuizService {
         JSON.stringify({
           completed: this.project1CompletedSteps(),
           stats: this.project1BestStats()
+        })
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+
+  private loadCareersFromStorage(): void {
+    try {
+      const raw = window.localStorage.getItem(this.careersStorageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        exploredCareers?: Record<string, boolean>;
+        solvedProblems?: Record<string, { wpm: number; accuracy: number; understood: boolean }>;
+        customDraft?: CustomNeighborhoodProblem;
+      };
+      if (parsed.exploredCareers && typeof parsed.exploredCareers === 'object') {
+        this.exploredCareers.set(parsed.exploredCareers);
+      }
+      if (parsed.solvedProblems && typeof parsed.solvedProblems === 'object') {
+        this.solvedProblems.set(parsed.solvedProblems);
+      }
+      if (parsed.customDraft && typeof parsed.customDraft === 'object') {
+        this.customProblemDraft.set(parsed.customDraft);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  private saveCareersToStorage(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    try {
+      window.localStorage.setItem(
+        this.careersStorageKey,
+        JSON.stringify({
+          exploredCareers: this.exploredCareers(),
+          solvedProblems: this.solvedProblems(),
+          customDraft: this.customProblemDraft()
         })
       );
     } catch {
@@ -362,6 +417,51 @@ export class QuizService {
       }
     }
     this.saveProject1ToStorage();
+  }
+
+  openCareersExplorer(tab: 'careers' | 'problems' = 'careers'): void {
+    this.careersInitialTab.set(tab);
+    this.setPage('careers');
+  }
+
+  readonly careersExplorerProgress = computed(() => {
+    const careerMap = this.exploredCareers();
+    const solvedMap = this.solvedProblems();
+    const careersDone = CODING_CAREERS.filter((c) => !!careerMap[c.id]).length;
+    const problemsDone = LOCAL_WEB_PROBLEMS.filter((p) => !!solvedMap[p.id]).length;
+    return {
+      careersDone,
+      careersTotal: CODING_CAREERS.length,
+      problemsDone,
+      problemsTotal: LOCAL_WEB_PROBLEMS.length
+    };
+  });
+
+  markCareerExplored(careerId: string): void {
+    const prev = this.exploredCareers();
+    if (!prev[careerId]) {
+      this.exploredCareers.set({ ...prev, [careerId]: true });
+      this.saveCareersToStorage();
+    }
+  }
+
+  recordProblemSolved(problemId: string, wpm: number, accuracy: number, understood: boolean): void {
+    const prev = this.solvedProblems();
+    const existing = prev[problemId];
+    this.solvedProblems.set({
+      ...prev,
+      [problemId]: {
+        wpm: existing ? Math.max(existing.wpm, wpm) : wpm,
+        accuracy: existing ? Math.max(existing.accuracy, accuracy) : accuracy,
+        understood: (existing?.understood ?? false) || understood
+      }
+    });
+    this.saveCareersToStorage();
+  }
+
+  saveCustomProblemDraft(draft: CustomNeighborhoodProblem): void {
+    this.customProblemDraft.set(draft);
+    this.saveCareersToStorage();
   }
 
   // Determine difficulty level by age

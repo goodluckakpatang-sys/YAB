@@ -14,7 +14,12 @@ import { MatIconModule } from '@angular/material/icon';
 import confetti from 'canvas-confetti';
 import { QuizService } from '../../services/quiz';
 import { PROJECT1_PORTFOLIO_STEPS, PROJECT1_SAMPLES } from '../../data/project1-portfolio.data';
-import { PortfolioConceptCue, PortfolioSamplePreset, PortfolioStep } from '../../models/quiz.model';
+import {
+  PortfolioConceptCue,
+  PortfolioExperimentType,
+  PortfolioSamplePreset,
+  PortfolioStep
+} from '../../models/quiz.model';
 import { PortfolioDocumentPreview, parsePortfolioDocument } from '../../utils/html-preview';
 import { PortfolioNodeViewComponent } from './portfolio-node-view';
 
@@ -32,6 +37,7 @@ interface StepCompletionState {
 }
 
 type StudioTab = 'build' | 'samples' | 'remix';
+type AgeTrackMode = 'junior' | 'full';
 
 @Component({
   selector: 'app-project-portfolio',
@@ -55,11 +61,19 @@ type StudioTab = 'build' | 'samples' | 'remix';
               Build Your Own Styled Portfolio Website
             </h1>
             <p class="text-xs sm:text-sm text-slate-600 max-w-2xl">
-              Type real HTML &amp; inline styles step by step, understand what every tag does as your fingers type it, explore student samples, and download your finished webpage!
+              Learn what every HTML tag means with kid-friendly analogies, watch the Live X-Ray highlight your boxes as you type, test Break &amp; Fix experiments, and download your finished webpage!
             </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              (click)="quizService.openCareersExplorer('problems')"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 border border-emerald-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <mat-icon class="text-base text-emerald-700">explore</mat-icon>
+              <span>Careers &amp; PH Problems</span>
+            </button>
             <button
               type="button"
               (click)="quizService.openTypingStudio('quiz6')"
@@ -79,44 +93,73 @@ type StudioTab = 'build' | 'samples' | 'remix';
           </div>
         </div>
 
-        <!-- Mode Switcher Segmented Bar -->
-        <div class="inline-flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 rounded-2xl border border-slate-200/80">
-          <button
-            type="button"
-            (click)="activeTab.set('build')"
-            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-            [class.bg-white]="activeTab() === 'build'"
-            [class.text-indigo-950]="activeTab() === 'build'"
-            [class.shadow-sm]="activeTab() === 'build'"
-            [class.text-slate-600]="activeTab() !== 'build'"
-          >
-            <mat-icon class="text-base">code</mat-icon>
-            <span>1. Guided Code Typing (5 Steps)</span>
-          </button>
-          <button
-            type="button"
-            (click)="activeTab.set('samples')"
-            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-            [class.bg-white]="activeTab() === 'samples'"
-            [class.text-indigo-950]="activeTab() === 'samples'"
-            [class.shadow-sm]="activeTab() === 'samples'"
-            [class.text-slate-600]="activeTab() !== 'samples'"
-          >
-            <mat-icon class="text-base">auto_awesome_mosaic</mat-icon>
-            <span>2. Sample Portfolios (3 Themes)</span>
-          </button>
-          <button
-            type="button"
-            (click)="activeTab.set('remix')"
-            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-            [class.bg-white]="activeTab() === 'remix'"
-            [class.text-indigo-950]="activeTab() === 'remix'"
-            [class.shadow-sm]="activeTab() === 'remix'"
-            [class.text-slate-600]="activeTab() !== 'remix'"
-          >
-            <mat-icon class="text-base">download</mat-icon>
-            <span>3. Personalize &amp; Download</span>
-          </button>
+        <!-- Mode Switcher & Age Pacing Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 rounded-2xl border border-slate-200/80">
+            <button
+              type="button"
+              (click)="activeTab.set('build')"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              [class.bg-white]="activeTab() === 'build'"
+              [class.text-indigo-950]="activeTab() === 'build'"
+              [class.shadow-sm]="activeTab() === 'build'"
+              [class.text-slate-600]="activeTab() !== 'build'"
+            >
+              <mat-icon class="text-base">code</mat-icon>
+              <span>1. Guided Code Typing (5 Steps)</span>
+            </button>
+            <button
+              type="button"
+              (click)="activeTab.set('samples')"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              [class.bg-white]="activeTab() === 'samples'"
+              [class.text-indigo-950]="activeTab() === 'samples'"
+              [class.shadow-sm]="activeTab() === 'samples'"
+              [class.text-slate-600]="activeTab() !== 'samples'"
+            >
+              <mat-icon class="text-base">auto_awesome_mosaic</mat-icon>
+              <span>2. Sample Portfolios (3 Themes)</span>
+            </button>
+            <button
+              type="button"
+              (click)="activeTab.set('remix')"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              [class.bg-white]="activeTab() === 'remix'"
+              [class.text-indigo-950]="activeTab() === 'remix'"
+              [class.shadow-sm]="activeTab() === 'remix'"
+              [class.text-slate-600]="activeTab() !== 'remix'"
+            >
+              <mat-icon class="text-base">download</mat-icon>
+              <span>3. Personalize &amp; Download</span>
+            </button>
+          </div>
+
+          @if (activeTab() === 'build') {
+            <div class="inline-flex items-center gap-1 p-1 bg-amber-50 rounded-xl border border-amber-200">
+              <button
+                type="button"
+                (click)="setAgeMode('junior')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
+                [class.bg-amber-400]="ageMode() === 'junior'"
+                [class.text-slate-950]="ageMode() === 'junior'"
+                [class.shadow-xs]="ageMode() === 'junior'"
+                [class.text-amber-900]="ageMode() !== 'junior'"
+              >
+                Ages 7–9 · Tag Focus
+              </button>
+              <button
+                type="button"
+                (click)="setAgeMode('full')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
+                [class.bg-slate-900]="ageMode() === 'full'"
+                [class.text-white]="ageMode() === 'full'"
+                [class.shadow-xs]="ageMode() === 'full'"
+                [class.text-amber-900]="ageMode() !== 'full'"
+              >
+                Ages 10–14 · Full HTML + Styles
+              </button>
+            </div>
+          }
         </div>
       </div>
 
@@ -159,17 +202,60 @@ type StudioTab = 'build' | 'samples' | 'remix';
           }
         </div>
 
-        <!-- TWO-ZONE SANDBOX STAGE -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        @if (currentStep(); as step) {
+          <!-- MEET TODAY'S TAGS: REAL-WORLD ANALOGY WARMUP -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900 font-heading">
+                <mat-icon class="text-amber-500">lightbulb</mat-icon>
+                <span>Meet Today's Tags Before You Type (Step {{ step.stepNumber }})</span>
+              </div>
+              <span class="text-xs text-slate-500">
+                Click any tag card to highlight where it goes in the Live Preview!
+              </span>
+            </div>
 
-          <!-- LEFT ZONE: TYPING & UNDERSTANDING COACH -->
-          <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-md space-y-5">
-            @if (currentStep(); as step) {
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              @for (tagCard of step.newTags; track tagCard.tagName) {
+                @let selectedCard = manualHighlightTag() === tagCard.targetKind || activeHighlightKind() === tagCard.targetKind;
+                <button
+                  type="button"
+                  (click)="toggleManualHighlight(tagCard.targetKind)"
+                  class="p-4 rounded-2xl border-2 text-left transition-all cursor-pointer space-y-1.5"
+                  [class.border-amber-400]="selectedCard"
+                  [class.bg-amber-50/70]="selectedCard"
+                  [class.border-slate-200]="!selectedCard"
+                  [class.bg-slate-50/70]="!selectedCard"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <code class="font-mono text-xs sm:text-sm font-extrabold text-indigo-800">
+                      {{ tagCard.tagName }}
+                    </code>
+                    <span class="text-[11px] font-semibold" [class.text-emerald-700]="tagCard.pairingType === 'pair'" [class.text-amber-800]="tagCard.pairingType === 'empty'">
+                      {{ tagCard.pairingType === 'pair' ? 'Pair (&lt;tag&gt;...&lt;/tag&gt;)' : 'Empty Tag (No closing)' }}
+                    </span>
+                  </div>
+                  <div class="text-xs font-bold text-slate-900">
+                    {{ tagCard.analogyTitle }}
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    {{ tagCard.analogyText }}
+                  </p>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- TWO-ZONE SANDBOX STAGE -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT ZONE: TYPING & UNDERSTANDING COACH -->
+            <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-md space-y-5">
               <!-- Step Title & Reset -->
               <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
                 <div class="space-y-1">
                   <div class="text-xs font-bold text-indigo-700">
-                    Step {{ step.stepNumber }} of {{ steps.length }} · {{ step.subtitle }}
+                    Step {{ step.stepNumber }} of {{ steps.length }} · {{ ageMode() === 'junior' ? 'Little Coders Tag Focus' : 'Full HTML + Styles' }}
                   </div>
                   <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 font-heading">
                     {{ step.title }}
@@ -192,7 +278,7 @@ type StudioTab = 'build' | 'samples' | 'remix';
               <!-- LIVE CONCEPT COACH: UPDATES AS YOU TYPE -->
               @if (activeConceptCue(); as cue) {
                 <div class="p-4 rounded-2xl bg-indigo-50/80 border border-indigo-200 space-y-2">
-                  <div class="flex items-center justify-between gap-2 text-xs font-bold text-indigo-900">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-indigo-900">
                     <span class="inline-flex items-center gap-1.5">
                       <mat-icon class="text-base text-indigo-600">psychology</mat-icon>
                       <span>What You Are Typing Now:</span>
@@ -206,16 +292,16 @@ type StudioTab = 'build' | 'samples' | 'remix';
                 </div>
               }
 
-              <!-- Interactive Concept Breakdown Tabs (Tap any tag to understand it) -->
+              <!-- Interactive Concept Breakdown Tabs (Tap any tag to inspect + X-Ray highlight it) -->
               <div class="space-y-1.5">
                 <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  Tap Any Code Part to Inspect Its Meaning:
+                  Tap Any Code Part to Inspect &amp; X-Ray Highlight:
                 </div>
                 <div class="flex flex-wrap gap-1.5">
                   @for (cue of step.conceptCues; track cue.label) {
                     <button
                       type="button"
-                      (click)="pinnedCueLabel.set(pinnedCueLabel() === cue.label ? null : cue.label)"
+                      (click)="selectConceptCue(cue)"
                       class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold border transition-colors cursor-pointer"
                       [class.bg-indigo-600]="activeConceptCue()?.label === cue.label"
                       [class.text-white]="activeConceptCue()?.label === cue.label"
@@ -262,7 +348,7 @@ type StudioTab = 'build' | 'samples' | 'remix';
               <div class="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden shadow-inner">
                 <div class="flex items-center justify-between px-4 py-2 bg-slate-900 border-b border-slate-800 text-[11px] font-mono text-slate-400">
                   <span>Portfolio Code Guide (Green = Correct · Red = Check)</span>
-                  <span class="tabular-nums">{{ matchedPrefixCount() }} / {{ step.code.length }} chars</span>
+                  <span class="tabular-nums">{{ matchedPrefixCount() }} / {{ activeTargetCode().length }} chars</span>
                 </div>
                 <label
                   for="portfolioTypingBox"
@@ -431,127 +517,149 @@ type StudioTab = 'build' | 'samples' | 'remix';
                   </div>
                 </div>
               }
-            }
-          </div>
+            </div>
 
-          <!-- RIGHT ZONE: LIVE STYLED PORTFOLIO PREVIEW -->
-          <div class="lg:col-span-5 space-y-5">
-            <div class="rounded-3xl border-2 border-slate-200 bg-white overflow-hidden shadow-md flex flex-col min-h-[420px]">
-              <!-- Mini Browser Top Bar -->
-              <div class="px-4 py-2.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <mat-icon class="text-sm text-slate-500 shrink-0">public</mat-icon>
-                  <div class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-mono text-slate-600 truncate">
-                    my_portfolio.html
+            <!-- RIGHT ZONE: LIVE STYLED PORTFOLIO PREVIEW + BREAK & FIX EXPERIMENT -->
+            <div class="lg:col-span-5 space-y-5">
+              <div class="rounded-3xl border-2 border-slate-200 bg-white overflow-hidden shadow-md flex flex-col min-h-[420px]">
+                <!-- Mini Browser Top Bar -->
+                <div class="px-4 py-2.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <mat-icon class="text-sm text-slate-500 shrink-0">public</mat-icon>
+                    <div class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-mono text-slate-600 truncate">
+                      my_portfolio.html
+                    </div>
+                    @if (activePortfolioPreview().htmlLang) {
+                      <span class="px-2 py-0.5 rounded-md bg-violet-100 text-[10px] font-mono font-bold text-violet-800 shrink-0">
+                        lang="{{ activePortfolioPreview().htmlLang }}"
+                      </span>
+                    }
                   </div>
-                  @if (activePortfolioPreview().htmlLang) {
-                    <span class="px-2 py-0.5 rounded-md bg-violet-100 text-[10px] font-mono font-bold text-violet-800 shrink-0">
-                      lang="{{ activePortfolioPreview().htmlLang }}"
+
+                  <!-- Toggle Preview Scope -->
+                  <div class="flex items-center gap-1 bg-slate-200/80 p-0.5 rounded-lg shrink-0">
+                    <button
+                      type="button"
+                      (click)="previewScope.set('full')"
+                      class="px-2 py-1 rounded-md text-[10px] font-bold transition-colors cursor-pointer"
+                      [class.bg-white]="previewScope() === 'full'"
+                      [class.text-slate-900]="previewScope() === 'full'"
+                      [class.text-slate-600]="previewScope() !== 'full'"
+                    >
+                      Full Page
+                    </button>
+                    <button
+                      type="button"
+                      (click)="previewScope.set('step')"
+                      class="px-2 py-1 rounded-md text-[10px] font-bold transition-colors cursor-pointer"
+                      [class.bg-white]="previewScope() === 'step'"
+                      [class.text-slate-900]="previewScope() === 'step'"
+                      [class.text-slate-600]="previewScope() !== 'step'"
+                    >
+                      This Step
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Code-to-Preview X-Ray Status Strip -->
+                @if (activeHighlightKind(); as hKind) {
+                  <div class="px-4 py-1.5 bg-amber-50 border-b border-amber-200 text-[11px] font-bold text-amber-900 flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5">
+                      <mat-icon class="text-sm text-amber-600">center_focus_strong</mat-icon>
+                      <span>X-Ray Highlighting: <code class="font-mono">&lt;{{ hKind }}&gt;</code></span>
                     </span>
+                    @if (manualHighlightTag()) {
+                      <button
+                        type="button"
+                        (click)="manualHighlightTag.set(null)"
+                        class="text-amber-800 hover:underline cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    }
+                  </div>
+                }
+
+                <!-- Rendered Portfolio Canvas -->
+                <div
+                  class="p-4 sm:p-5 flex-1 transition-colors overflow-y-auto max-h-[540px]"
+                  [style.background-color]="activePortfolioPreview().bodyStyle.backgroundColor || '#f8fafc'"
+                  [style.color]="activePortfolioPreview().bodyStyle.color || null"
+                  [style.font-family]="activePortfolioPreview().bodyStyle.fontFamily || null"
+                >
+                  @if (activePortfolioPreview().hasOutput) {
+                    <app-portfolio-node-view
+                      [nodes]="activePortfolioPreview().nodes"
+                      [highlightTag]="activeHighlightKind()"
+                      (linkClicked)="previewLinkNotice.set($event)"
+                    />
+                  } @else {
+                    <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 space-y-2 py-14">
+                      <mat-icon class="text-4xl text-slate-300">web</mat-icon>
+                      <p class="text-xs max-w-[240px] leading-relaxed">
+                        Start typing Step {{ step.stepNumber }} on the left to watch your styled Personal Portfolio Website appear live here!
+                      </p>
+                    </div>
                   }
                 </div>
 
-                <!-- Toggle Preview Scope -->
-                <div class="flex items-center gap-1 bg-slate-200/80 p-0.5 rounded-lg shrink-0">
-                  <button
-                    type="button"
-                    (click)="previewScope.set('full')"
-                    class="px-2 py-1 rounded-md text-[10px] font-bold transition-colors cursor-pointer"
-                    [class.bg-white]="previewScope() === 'full'"
-                    [class.text-slate-900]="previewScope() === 'full'"
-                    [class.text-slate-600]="previewScope() !== 'full'"
-                  >
-                    Full Page
-                  </button>
-                  <button
-                    type="button"
-                    (click)="previewScope.set('step')"
-                    class="px-2 py-1 rounded-md text-[10px] font-bold transition-colors cursor-pointer"
-                    [class.bg-white]="previewScope() === 'step'"
-                    [class.text-slate-900]="previewScope() === 'step'"
-                    [class.text-slate-600]="previewScope() !== 'step'"
-                  >
-                    This Step
-                  </button>
-                </div>
-              </div>
-
-              <!-- Rendered Portfolio Canvas -->
-              <div
-                class="p-4 sm:p-5 flex-1 transition-colors overflow-y-auto max-h-[600px]"
-                [style.background-color]="activePortfolioPreview().bodyStyle.backgroundColor || '#f8fafc'"
-                [style.color]="activePortfolioPreview().bodyStyle.color || null"
-                [style.font-family]="activePortfolioPreview().bodyStyle.fontFamily || null"
-              >
-                @if (activePortfolioPreview().hasOutput) {
-                  <app-portfolio-node-view
-                    [nodes]="activePortfolioPreview().nodes"
-                    (linkClicked)="previewLinkNotice.set($event)"
-                  />
-                } @else {
-                  <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 space-y-2 py-14">
-                    <mat-icon class="text-4xl text-slate-300">web</mat-icon>
-                    <p class="text-xs max-w-[240px] leading-relaxed">
-                      Start typing Step {{ currentStep()?.stepNumber }} on the left to watch your styled Personal Portfolio Website appear live here!
-                    </p>
+                @if (previewLinkNotice()) {
+                  <div class="px-4 py-2.5 bg-sky-50 border-t border-sky-200 text-xs text-sky-900 flex items-center justify-between gap-2">
+                    <span class="font-mono truncate">Link destination: {{ previewLinkNotice() }}</span>
+                    <button
+                      type="button"
+                      (click)="previewLinkNotice.set(null)"
+                      class="font-bold text-sky-700 hover:text-sky-950 cursor-pointer shrink-0"
+                    >
+                      OK
+                    </button>
                   </div>
                 }
               </div>
 
-              @if (previewLinkNotice()) {
-                <div class="px-4 py-2.5 bg-sky-50 border-t border-sky-200 text-xs text-sky-900 flex items-center justify-between gap-2">
-                  <span class="font-mono truncate">Link destination: {{ previewLinkNotice() }}</span>
-                  <button
-                    type="button"
-                    (click)="previewLinkNotice.set(null)"
-                    class="font-bold text-sky-700 hover:text-sky-950 cursor-pointer shrink-0"
-                  >
-                    OK
-                  </button>
+              <!-- WHAT HAPPENS IF...? BREAK & FIX MINI EXPERIMENT -->
+              <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-700">
+                    <mat-icon class="text-base">science</mat-icon>
+                    <span>What Happens If...? Experiment</span>
+                  </div>
+                  <span class="text-[11px] font-semibold" [class.text-rose-700]="experimentActive()" [class.text-emerald-700]="!experimentActive()">
+                    {{ experimentActive() ? 'Bug Active' : 'Healthy Code' }}
+                  </span>
                 </div>
-              }
-            </div>
 
-            <!-- Sample Preview Reference Card -->
-            <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">
-                  Portfolio Blueprint
-                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Test why Step {{ step.stepNumber }}'s HTML tags matter! Click below to temporarily break one rule in the preview above and see what changes.
+                </p>
+
                 <button
                   type="button"
-                  (click)="activeTab.set('samples')"
-                  class="text-xs font-bold text-indigo-700 hover:underline cursor-pointer"
+                  (click)="experimentActive.set(!experimentActive())"
+                  class="w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer border"
+                  [class.bg-rose-600]="!experimentActive()"
+                  [class.hover:bg-rose-700]="!experimentActive()"
+                  [class.text-white]="!experimentActive()"
+                  [class.border-rose-600]="!experimentActive()"
+                  [class.bg-emerald-50]="experimentActive()"
+                  [class.hover:bg-emerald-100]="experimentActive()"
+                  [class.text-emerald-900]="experimentActive()"
+                  [class.border-emerald-300]="experimentActive()"
                 >
-                  Compare 3 Samples &rarr;
+                  <mat-icon class="text-base">{{ experimentActive() ? 'build' : 'bug_report' }}</mat-icon>
+                  <span>{{ experimentActive() ? step.experiment.restoreLabel : step.experiment.buttonLabel }}</span>
                 </button>
-              </div>
-              <div class="space-y-2 text-xs text-slate-600">
-                <div class="flex items-center justify-between py-1 border-b border-slate-100">
-                  <span>1. Header Banner</span>
-                  <span class="font-mono text-indigo-700">&lt;header style="..."&gt;</span>
-                </div>
-                <div class="flex items-center justify-between py-1 border-b border-slate-100">
-                  <span>2. Portrait &amp; Bio</span>
-                  <span class="font-mono text-indigo-700">&lt;img src alt width height&gt;</span>
-                </div>
-                <div class="flex items-center justify-between py-1 border-b border-slate-100">
-                  <span>3. Skills Checklist</span>
-                  <span class="font-mono text-indigo-700">&lt;ul&gt; + &lt;li&gt;</span>
-                </div>
-                <div class="flex items-center justify-between py-1 border-b border-slate-100">
-                  <span>4. Project Card &amp; Link</span>
-                  <span class="font-mono text-indigo-700">&lt;div&gt; + &lt;a href title&gt;</span>
-                </div>
-                <div class="flex items-center justify-between py-1">
-                  <span>5. Contact Footer</span>
-                  <span class="font-mono text-indigo-700">&lt;footer id="contact"&gt;</span>
-                </div>
+
+                @if (experimentActive()) {
+                  <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-950 leading-relaxed">
+                    <strong>Look at the preview above!</strong> {{ step.experiment.explanation }}
+                  </div>
+                }
               </div>
             </div>
-          </div>
 
-        </div>
+          </div>
+        }
       }
 
       <!-- TAB 2: EXPLORE 3 STYLED SAMPLE PORTFOLIOS -->
@@ -785,10 +893,15 @@ export class ProjectPortfolioComponent implements OnDestroy {
   ];
 
   readonly activeTab = signal<StudioTab>('build');
+  readonly ageMode = signal<AgeTrackMode>(
+    (this.quizService.student()?.age ?? 11) <= 9 ? 'junior' : 'full'
+  );
   readonly selectedStepIndex = signal<number>(0);
   readonly previewScope = signal<'full' | 'step'>('full');
   readonly previewLinkNotice = signal<string | null>(null);
   readonly pinnedCueLabel = signal<string | null>(null);
+  readonly manualHighlightTag = signal<string | null>(null);
+  readonly experimentActive = signal<boolean>(false);
 
   readonly typedCode = signal<string>('');
   readonly totalKeystrokes = signal<number>(0);
@@ -813,8 +926,13 @@ export class ProjectPortfolioComponent implements OnDestroy {
     return this.steps[this.selectedStepIndex()] ?? this.steps[0];
   });
 
+  readonly activeTargetCode = computed<string>(() => {
+    const step = this.currentStep();
+    return this.ageMode() === 'junior' ? step.juniorCode : step.code;
+  });
+
   readonly matchedPrefixCount = computed<number>(() => {
-    const target = this.currentStep().code;
+    const target = this.activeTargetCode();
     const typed = this.typedCode();
     let count = 0;
     const limit = Math.min(target.length, typed.length);
@@ -829,7 +947,7 @@ export class ProjectPortfolioComponent implements OnDestroy {
   });
 
   readonly completionPercent = computed<number>(() => {
-    const target = this.currentStep().code;
+    const target = this.activeTargetCode();
     if (!target.length) return 0;
     return Math.round((this.matchedPrefixCount() / target.length) * 100);
   });
@@ -850,7 +968,7 @@ export class ProjectPortfolioComponent implements OnDestroy {
   });
 
   readonly charGuideTokens = computed<CharGuideToken[]>(() => {
-    const target = this.currentStep().code;
+    const target = this.activeTargetCode();
     const typed = this.typedCode();
     const prefix = this.matchedPrefixCount();
     const tokens: CharGuideToken[] = [];
@@ -882,12 +1000,13 @@ export class ProjectPortfolioComponent implements OnDestroy {
       if (found) return found;
     }
 
+    const target = this.activeTargetCode();
     const prefix = this.matchedPrefixCount();
     let bestCue: PortfolioConceptCue | null = step.conceptCues[0] ?? null;
     let bestIdx = -1;
 
     for (const cue of step.conceptCues) {
-      const pos = step.code.indexOf(cue.tokenMatch);
+      const pos = target.indexOf(cue.tokenMatch);
       if (pos !== -1 && pos <= prefix && pos >= bestIdx) {
         bestIdx = pos;
         bestCue = cue;
@@ -896,17 +1015,36 @@ export class ProjectPortfolioComponent implements OnDestroy {
     return bestCue;
   });
 
+  readonly activeHighlightKind = computed<string | null>(() => {
+    const manual = this.manualHighlightTag();
+    if (manual) return manual === 'html' ? null : manual;
+    return this.activeConceptCue()?.highlightKind ?? null;
+  });
+
   readonly activePortfolioPreview = computed<PortfolioDocumentPreview>(() => {
     const idx = this.selectedStepIndex();
-    if (this.previewScope() === 'step') {
-      return parsePortfolioDocument(this.typedCode());
+    const step = this.currentStep();
+    const mode = this.ageMode();
+
+    // If experiment is active, demonstrate the bug cleanly using either typed code or step code
+    const currentChunk = this.experimentActive()
+      ? (this.typedCode().trim().length > 10 ? this.typedCode() : (mode === 'junior' ? step.juniorCode : step.code))
+      : this.typedCode();
+
+    let rawHtml = currentChunk;
+    if (this.previewScope() === 'full') {
+      const previousStepsCode = this.steps
+        .slice(0, idx)
+        .map((s) => (mode === 'junior' ? s.juniorCode : s.code))
+        .join('\n');
+      rawHtml = previousStepsCode ? `${previousStepsCode}\n${currentChunk}` : currentChunk;
     }
-    const previousStepsCode = this.steps
-      .slice(0, idx)
-      .map((s) => s.code)
-      .join('\n');
-    const combined = previousStepsCode ? `${previousStepsCode}\n${this.typedCode()}` : this.typedCode();
-    return parsePortfolioDocument(combined);
+
+    if (this.experimentActive()) {
+      rawHtml = this.applyExperimentBug(rawHtml, step.experiment.type);
+    }
+
+    return parsePortfolioDocument(rawHtml);
   });
 
   readonly activeSample = computed<PortfolioSamplePreset>(() => {
@@ -969,6 +1107,25 @@ export class ProjectPortfolioComponent implements OnDestroy {
     return !!this.quizService.project1CompletedSteps()[stepId];
   }
 
+  setAgeMode(mode: AgeTrackMode): void {
+    if (this.ageMode() === mode) return;
+    this.ageMode.set(mode);
+    this.resetStep();
+  }
+
+  toggleManualHighlight(targetKind: string): void {
+    this.manualHighlightTag.set(
+      this.manualHighlightTag() === targetKind ? null : targetKind
+    );
+  }
+
+  selectConceptCue(cue: PortfolioConceptCue): void {
+    this.pinnedCueLabel.set(this.pinnedCueLabel() === cue.label ? null : cue.label);
+    if (cue.highlightKind) {
+      this.manualHighlightTag.set(cue.highlightKind);
+    }
+  }
+
   selectStep(index: number): void {
     this.selectedStepIndex.set(index);
     this.resetStep();
@@ -984,6 +1141,8 @@ export class ProjectPortfolioComponent implements OnDestroy {
     this.completionState.set(null);
     this.selectedCheckIndex.set(null);
     this.pinnedCueLabel.set(null);
+    this.manualHighlightTag.set(null);
+    this.experimentActive.set(false);
     this.previewLinkNotice.set(null);
   }
 
@@ -1020,6 +1179,7 @@ export class ProjectPortfolioComponent implements OnDestroy {
 
   private applyTypedValue(nextValue: string): void {
     const step = this.currentStep();
+    const targetCode = this.activeTargetCode();
     if (this.completionState()) return;
 
     const prevValue = this.typedCode();
@@ -1031,7 +1191,7 @@ export class ProjectPortfolioComponent implements OnDestroy {
       const addedCount = nextValue.length - prevValue.length;
       let newErrors = 0;
       for (let i = prevValue.length; i < nextValue.length; i++) {
-        if (i >= step.code.length || nextValue[i] !== step.code[i]) {
+        if (i >= targetCode.length || nextValue[i] !== targetCode[i]) {
           newErrors++;
         }
       }
@@ -1041,18 +1201,18 @@ export class ProjectPortfolioComponent implements OnDestroy {
 
     this.typedCode.set(nextValue);
 
-    if (nextValue === step.code) {
-      this.handleStepCompleted(step);
+    if (nextValue === targetCode) {
+      this.handleStepCompleted(step, targetCode.length);
     }
   }
 
-  private handleStepCompleted(step: PortfolioStep): void {
+  private handleStepCompleted(step: PortfolioStep, charLength: number): void {
     this.stopTimer();
     const start = this.startTimestamp();
     const exactSeconds = start ? Math.max(1, (Date.now() - start) / 1000) : 1;
     this.elapsedSeconds.set(Math.round(exactSeconds));
 
-    const wpm = Math.max(1, Math.round((step.code.length / 5) / (exactSeconds / 60)));
+    const wpm = Math.max(1, Math.round((charLength / 5) / (exactSeconds / 60)));
     const accuracy = this.liveAccuracy();
     const mastered = accuracy >= step.minAccuracy;
 
@@ -1114,6 +1274,28 @@ export class ProjectPortfolioComponent implements OnDestroy {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+  }
+
+  private applyExperimentBug(html: string, type: PortfolioExperimentType): string {
+    if (type === 'no-header-bg') {
+      return html.replace(/background-color:#1e1b4b;?/gi, '');
+    }
+    if (type === 'broken-img') {
+      return html.replace(/portfolio_avatar\.jpg/gi, 'typo_avatar.jpg');
+    }
+    if (type === 'no-ul') {
+      return html.replace(/<ul\b[^>]*>([\s\S]*?)<\/ul>/gi, (_m, inner: string) => {
+        const flat = inner.replace(/<\/?li\b[^>]*>/gi, ' ').replace(/\s+/g, ' ').trim();
+        return `<p style="color:#64748b;">${flat}</p>`;
+      });
+    }
+    if (type === 'no-link-href') {
+      return html.replace(/\bhref="[^"]*"/gi, '');
+    }
+    if (type === 'no-card-box') {
+      return html.replace(/padding:(16|20)px;?/gi, 'padding:0px;');
+    }
+    return html;
   }
 
   private escapeHtmlText(text: string): string {

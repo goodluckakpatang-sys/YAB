@@ -15,6 +15,42 @@ export const PROJECT1_PORTFOLIO_STEPS: PortfolioStep[] = [
   <h1>Amara Okonkwo</h1>
   <p style="color:#fde68a;">Young App Builder in Lagos</p>
 </header>`,
+    juniorCode: `<!DOCTYPE html>
+<html lang="en">
+<body>
+<header style="background-color:#1e1b4b;color:white;padding:18px;text-align:center;">
+  <h1>Amara Okonkwo</h1>
+  <p>Young App Builder in Lagos</p>
+</header>`,
+    newTags: [
+      {
+        tagName: '<html> & <body>',
+        targetKind: 'html',
+        pairingType: 'pair',
+        analogyTitle: 'The House & Its Rooms',
+        analogyText: '<html> is the whole house. <body> holds everything visitors actually see on screen.'
+      },
+      {
+        tagName: '<header>',
+        targetKind: 'header',
+        pairingType: 'pair',
+        analogyTitle: 'The Welcome Signboard',
+        analogyText: 'Sits at the top of your portfolio to show your name and title right away.'
+      },
+      {
+        tagName: '<h1> & <p>',
+        targetKind: 'h1',
+        pairingType: 'pair',
+        analogyTitle: 'Big Title & Story Line',
+        analogyText: '<h1> is your largest heading; <p> writes a clean paragraph sentence.'
+      }
+    ],
+    experiment: {
+      type: 'no-header-bg',
+      buttonLabel: 'Remove header background color',
+      restoreLabel: 'Restore navy header background',
+      explanation: 'Without background-color:#1e1b4b, white text becomes nearly invisible on a light page! Good contrast keeps text readable.'
+    },
     conceptCues: [
       {
         tokenMatch: '<!DOCTYPE html>',
@@ -34,17 +70,20 @@ export const PROJECT1_PORTFOLIO_STEPS: PortfolioStep[] = [
       {
         tokenMatch: '<header',
         label: '<header style="...">',
+        highlightKind: 'header',
         explanation: 'Creates the top banner of your portfolio with deep navy background (#1e1b4b), white text, and rounded corners (16px).'
       },
       {
         tokenMatch: '<h1>',
         label: '<h1>Amara Okonkwo</h1>',
+        highlightKind: 'h1',
         explanation: 'Your main Level 1 heading—the biggest title on your portfolio website!'
       },
       {
-        tokenMatch: '#fde68a',
-        label: 'color:#fde68a',
-        explanation: 'Soft warm gold text color so your tagline stands out clearly against the dark banner.'
+        tokenMatch: '<p',
+        label: '<p>Tagline</p>',
+        highlightKind: 'p',
+        explanation: 'Adds your short coder tagline right beneath your name inside the header.'
       }
     ],
     understandingCheck: {
@@ -70,31 +109,70 @@ export const PROJECT1_PORTFOLIO_STEPS: PortfolioStep[] = [
   <h2 style="color:#1e1b4b;">About Me</h2>
   <p style="color:#334155;">I am 12 years old and I love designing colorful webpages and science stories in HTML.</p>
 </section>`,
+    juniorCode: `<section style="background-color:white;padding:16px;">
+  <img src="portfolio_avatar.jpg" alt="Amara coding on her laptop" width="120" height="120">
+  <h2>About Me</h2>
+  <p>I love designing colorful webpages in HTML.</p>
+</section>`,
+    newTags: [
+      {
+        tagName: '<section>',
+        targetKind: 'section',
+        pairingType: 'pair',
+        analogyTitle: 'A Neat Room in the House',
+        analogyText: 'Groups related content (your photo + bio) inside one clean white card.'
+      },
+      {
+        tagName: '<img>',
+        targetKind: 'img',
+        pairingType: 'empty',
+        analogyTitle: 'Framed Photo (Empty Tag)',
+        analogyText: '<img> has NO closing tag! It uses src to find the picture and alt to describe it.'
+      },
+      {
+        tagName: '<h2>',
+        targetKind: 'h2',
+        pairingType: 'pair',
+        analogyTitle: 'Section Title',
+        analogyText: 'Smaller than <h1> so visitors know "About Me" is a section below your name.'
+      }
+    ],
+    experiment: {
+      type: 'broken-img',
+      buttonLabel: 'Break image filename to test alt text',
+      restoreLabel: 'Restore working portrait image',
+      explanation: 'When src has a typo (typo_avatar.jpg), the browser cannot show the photo—so it displays your alt description instead!'
+    },
     conceptCues: [
       {
         tokenMatch: '<section',
         label: '<section style="...">',
-        explanation: 'Groups related content (your bio + photo) inside a crisp white card with 20px inner padding and a subtle hairline border.'
+        highlightKind: 'section',
+        explanation: 'Groups related content (your bio + photo) inside a crisp white card with inner padding.'
       },
       {
         tokenMatch: 'src="portfolio_avatar.jpg"',
         label: 'src="portfolio_avatar.jpg"',
+        highlightKind: 'img',
         explanation: 'A relative URL telling the browser which image file to display for your profile picture.'
       },
       {
         tokenMatch: 'alt="Amara coding on her laptop"',
         label: 'alt="..."',
+        highlightKind: 'img',
         explanation: 'Describes your picture for screen readers and shows helpful text if the image cannot load.'
       },
       {
         tokenMatch: 'width="120" height="120"',
         label: 'width & height',
+        highlightKind: 'img',
         explanation: 'Reserves an exact 120×120 pixel square so the layout never jumps while loading.'
       },
       {
-        tokenMatch: 'border-radius:16px',
-        label: 'border-radius:16px',
-        explanation: 'Rounds the sharp corners of your photo and card for a polished, modern look.'
+        tokenMatch: '<h2',
+        label: '<h2>About Me</h2>',
+        highlightKind: 'h2',
+        explanation: 'Creates the Level 2 section heading right above your biography paragraph.'
       }
     ],
     understandingCheck: {
@@ -123,25 +201,59 @@ export const PROJECT1_PORTFOLIO_STEPS: PortfolioStep[] = [
     <li>Clean Closing Tags</li>
   </ul>
 </section>`,
+    juniorCode: `<section style="background-color:#eef2ff;padding:16px;">
+  <h2>My Coding Skills</h2>
+  <ul>
+    <li>HTML5 Page Structure</li>
+    <li>Styled Images &amp; Links</li>
+    <li>Clean Closing Tags</li>
+  </ul>
+</section>`,
+    newTags: [
+      {
+        tagName: '<ul>',
+        targetKind: 'ul',
+        pairingType: 'pair',
+        analogyTitle: 'The Shopping Bag (Unordered List)',
+        analogyText: 'Holds a group of bulleted items neatly together from top to bottom.'
+      },
+      {
+        tagName: '<li>',
+        targetKind: 'li',
+        pairingType: 'pair',
+        analogyTitle: 'Each Item Inside the Bag',
+        analogyText: 'Every <li>...</li> creates one clean bullet point inside <ul>.'
+      }
+    ],
+    experiment: {
+      type: 'no-ul',
+      buttonLabel: 'Remove <ul> bullets to see plain text',
+      restoreLabel: 'Restore <ul> & <li> bullet list',
+      explanation: 'Without <ul> and <li>, your skills mush together into one hard-to-read sentence instead of neat bullet points!'
+    },
     conceptCues: [
       {
         tokenMatch: '#eef2ff',
         label: 'background-color:#eef2ff',
+        highlightKind: 'section',
         explanation: 'A gentle pale-indigo tint that visually separates your Skills section from the white About card.'
       },
       {
         tokenMatch: '<ul',
         label: '<ul> (Unordered List)',
+        highlightKind: 'ul',
         explanation: 'Starts a bulleted list container to organize multiple skills neatly.'
       },
       {
         tokenMatch: '<li>',
         label: '<li> (List Item)',
+        highlightKind: 'li',
         explanation: 'Each <li>...</li> tag adds one clean bullet point inside your <ul> list.'
       },
       {
         tokenMatch: '&amp;',
         label: '&amp;',
+        highlightKind: 'li',
         explanation: 'The safe HTML character entity for the ampersand (&) symbol inside webpage text.'
       }
     ],
@@ -172,25 +284,67 @@ export const PROJECT1_PORTFOLIO_STEPS: PortfolioStep[] = [
     <a href="#contact" title="Scroll down to contact Amara" style="color:#4f46e5;">Say Hello</a>
   </div>
 </section>`,
+    juniorCode: `<section style="background-color:white;padding:16px;">
+  <h2>Featured Project</h2>
+  <div style="background-color:#fffbeb;padding:14px;">
+    <img src="trophy.jpg" alt="Gold HTML Champion Trophy" width="84" height="84">
+    <h3>Nigerian Heritage Page</h3>
+    <p>Built with headings and photos.</p>
+    <a href="#contact" title="Scroll down to contact Amara">Say Hello</a>
+  </div>
+</section>`,
+    newTags: [
+      {
+        tagName: '<div>',
+        targetKind: 'div',
+        pairingType: 'pair',
+        analogyTitle: 'A Gift Box Inside a Room',
+        analogyText: 'Groups your trophy photo, title, summary, and link into one yellow highlight card.'
+      },
+      {
+        tagName: '<h3>',
+        targetKind: 'h3',
+        pairingType: 'pair',
+        analogyTitle: 'Sub-Heading Inside a Card',
+        analogyText: 'Smaller than <h2> so the project title fits nicely under "Featured Project".'
+      },
+      {
+        tagName: '<a>',
+        targetKind: 'a',
+        pairingType: 'pair',
+        analogyTitle: 'The Magic Doorway (Link)',
+        analogyText: 'Creates a clickable link using href for where it goes and title for a hover tip.'
+      }
+    ],
+    experiment: {
+      type: 'no-link-href',
+      buttonLabel: 'Remove href from <a> to test links',
+      restoreLabel: 'Restore href="#contact" link',
+      explanation: 'Without the href attribute, <a> stops being a working hyperlink! href tells the browser where to jump.'
+    },
     conceptCues: [
       {
         tokenMatch: '<div',
         label: '<div style="...">',
+        highlightKind: 'div',
         explanation: 'Acts as a styled card box grouping the trophy photo, project title, summary, and link together.'
       },
       {
         tokenMatch: '<h3>',
         label: '<h3>Nigerian Heritage Page</h3>',
+        highlightKind: 'h3',
         explanation: 'A Level 3 heading—smaller than <h2> so visitors see clear visual hierarchy.'
       },
       {
         tokenMatch: 'href="#contact"',
         label: 'href="#contact"',
+        highlightKind: 'a',
         explanation: 'An in-page anchor link that jumps visitors straight to the section with id="contact".'
       },
       {
         tokenMatch: 'title="Scroll down to contact Amara"',
         label: 'title="..."',
+        highlightKind: 'a',
         explanation: 'Displays a helpful hover tooltip when someone rests their mouse pointer over the link!'
       }
     ],
@@ -218,20 +372,51 @@ export const PROJECT1_PORTFOLIO_STEPS: PortfolioStep[] = [
 </footer>
 </body>
 </html>`,
+    juniorCode: `<footer id="contact" style="background-color:#0f172a;color:white;padding:16px;text-align:center;">
+  <p>Let's code together!</p>
+  <a href="mailto:amara@youngappbuilders.ng" style="color:#fbbf24;">Email Amara</a>
+</footer>
+</body>
+</html>`,
+    newTags: [
+      {
+        tagName: '<footer>',
+        targetKind: 'footer',
+        pairingType: 'pair',
+        analogyTitle: 'The Bottom Nameplate',
+        analogyText: 'Sits at the bottom of your webpage for contact links and copyright.'
+      },
+      {
+        tagName: '</body> & </html>',
+        targetKind: 'footer',
+        pairingType: 'pair',
+        analogyTitle: 'Closing Nested Gift Boxes',
+        analogyText: '<body> opened inside <html>, so </body> always closes first and </html> closes last!'
+      }
+    ],
+    experiment: {
+      type: 'no-card-box',
+      buttonLabel: 'Remove footer padding & spacing',
+      restoreLabel: 'Restore styled footer padding',
+      explanation: 'Without padding, text touches the very edge of the box! Padding gives your words comfortable breathing room.'
+    },
     conceptCues: [
       {
         tokenMatch: '<footer id="contact"',
         label: '<footer id="contact">',
+        highlightKind: 'footer',
         explanation: 'Creates the bottom footer of your portfolio and gives it id="contact" so the Step 4 link can jump here!'
       },
       {
         tokenMatch: 'mailto:amara@youngappbuilders.ng',
         label: 'href="mailto:..."',
+        highlightKind: 'a',
         explanation: 'A special href value that opens the visitor’s email app addressed to your email.'
       },
       {
         tokenMatch: 'color:#fbbf24',
         label: 'color:#fbbf24',
+        highlightKind: 'a',
         explanation: 'Bright amber link color so visitors immediately spot your contact link on the dark slate footer.'
       },
       {

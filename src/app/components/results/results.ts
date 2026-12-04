@@ -411,6 +411,15 @@ import { QuizResult } from '../../models/quiz.model';
               <mat-icon class="text-base">web</mat-icon>
               <span>Build Project 1: Portfolio Website</span>
             </button>
+
+            <button
+              type="button"
+              (click)="quizService.openCareersExplorer('careers')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm transition-all cursor-pointer"
+            >
+              <mat-icon class="text-base">explore</mat-icon>
+              <span>Explore Coding Careers &amp; PH Problems</span>
+            </button>
           </div>
 
           <button

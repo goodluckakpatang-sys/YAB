@@ -53,18 +53,18 @@ import { PageView } from '../../models/quiz.model';
             Typing Lab
           </button>
           <button 
-            (click)="navigate('leaderboard')"
-            [class.text-indigo-600]="quizService.currentPage() === 'leaderboard'"
-            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1"
+            (click)="openCareers()"
+            [class.text-indigo-600]="quizService.currentPage() === 'careers'"
+            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer"
           >
-            Leaderboard
+            Careers
           </button>
           <button 
-            (click)="navigate('curriculum')"
-            [class.text-indigo-600]="quizService.currentPage() === 'curriculum'"
-            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1"
+            (click)="navigate('leaderboard')"
+            [class.text-indigo-600]="quizService.currentPage() === 'leaderboard'"
+            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer"
           >
-            Curriculum
+            Leaderboard
           </button>
         </nav>
 
@@ -114,5 +114,13 @@ export class HeaderComponent {
       if (!confirmLeave) return;
     }
     this.quizService.openProject1();
+  }
+
+  openCareers(): void {
+    if (this.quizService.currentPage() === 'quiz') {
+      const confirmLeave = window.confirm('You have an active quiz session. Do you want to pause or exit? Your answers are saved.');
+      if (!confirmLeave) return;
+    }
+    this.quizService.openCareersExplorer('careers');
   }
 }

@@ -111,6 +111,14 @@ import { QuizService } from '../../services/quiz';
               </button>
 
               <button
+                (click)="quizService.openCareersExplorer('careers')"
+                class="inline-flex items-center justify-center gap-2 px-5 py-4 text-sm sm:text-base font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-2xl shadow-lg shadow-emerald-200 transition-all cursor-pointer"
+              >
+                <mat-icon class="text-amber-300">explore</mat-icon>
+                <span>CAREERS &amp; PH SOLUTIONS</span>
+              </button>
+
+              <button
                 (click)="quizService.openTypingStudio('quiz1')"
                 class="inline-flex items-center justify-center gap-2 px-5 py-4 text-sm sm:text-base font-bold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-2xl transition-all cursor-pointer"
               >
@@ -507,6 +515,101 @@ import { QuizService } from '../../services/quiz';
   &lt;h1&gt;Amara Okonkwo&lt;/h1&gt;
   &lt;p style="color:#fde68a;"&gt;Young App Builder in Lagos&lt;/p&gt;
 &lt;/header&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CAREERS IN CODING & PORT HARCOURT PROBLEM-SOLVER SPOTLIGHT -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-gradient-to-br from-emerald-950 via-teal-950 to-slate-900 text-white rounded-3xl p-6 sm:p-10 border border-emerald-800/70 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 space-y-5">
+            <div class="text-xs font-bold text-emerald-300 flex flex-wrap items-center gap-2">
+              <span>Real-World Impact</span>
+              <span>·</span>
+              <span>6 Coding Careers</span>
+              <span>·</span>
+              <span>Port Harcourt &amp; Nigeria Challenges</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold font-heading text-white leading-tight">
+              Code Careers &amp; Solving Real Port Harcourt Problems
+            </h2>
+            <p class="text-sm text-emerald-100 leading-relaxed">
+              See how young web builders turn HTML skills into exciting careers and helpful neighborhood websites—from rainy-season flood alerts in Rumuokoro and Mile 1 Market food boards to NEPA/solar study planners and clean-air school clubs across Rivers State and Nigeria.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-emerald-50">
+              <div class="flex items-center gap-2">
+                <mat-icon class="text-base text-amber-300">work_outline</mat-icon>
+                <span>6 real tech careers explained simply</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <mat-icon class="text-base text-emerald-300">flood</mat-icon>
+                <span>6 Port Harcourt &amp; Nigeria problem boards</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <mat-icon class="text-base text-sky-300">keyboard</mat-icon>
+                <span>Type &amp; preview real community HTML fixes</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <mat-icon class="text-base text-rose-300">edit_location_alt</mat-icon>
+                <span>Customize for your own neighborhood</span>
+              </div>
+            </div>
+            <div class="pt-1 flex flex-wrap gap-3">
+              <button
+                type="button"
+                (click)="quizService.openCareersExplorer('careers')"
+                class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl font-extrabold text-sm text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-lg shadow-emerald-400/20 transition-all cursor-pointer"
+              >
+                <mat-icon class="text-lg">work</mat-icon>
+                <span>Explore 6 Coding Careers</span>
+              </button>
+              <button
+                type="button"
+                (click)="quizService.openCareersExplorer('problems')"
+                class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl font-extrabold text-sm text-white bg-white/10 hover:bg-white/20 border border-emerald-400/40 transition-all cursor-pointer"
+              >
+                <mat-icon class="text-lg text-amber-300">public</mat-icon>
+                <span>Solve Port Harcourt Problems</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="rounded-2xl bg-white/10 border border-emerald-700/60 p-4 space-y-1.5">
+              <div class="flex items-center gap-2 text-amber-300 text-xs font-bold">
+                <mat-icon class="text-base">water_drop</mat-icon>
+                <span>Rumuokoro &amp; Ada George</span>
+              </div>
+              <div class="font-bold text-sm text-white">Rainy-Season Flood &amp; Drain Watch</div>
+              <p class="text-xs text-emerald-100/80">Publish safe school-walk routes and blocked gutter reports with clean HTML links.</p>
+            </div>
+
+            <div class="rounded-2xl bg-white/10 border border-emerald-700/60 p-4 space-y-1.5">
+              <div class="flex items-center gap-2 text-amber-300 text-xs font-bold">
+                <mat-icon class="text-base">bolt</mat-icon>
+                <span>Elekahia, Rumuola &amp; Nigeria</span>
+              </div>
+              <div class="font-bold text-sm text-white">NEPA / Solar Study Timetable</div>
+              <p class="text-xs text-emerald-100/80">Plan homework and device charging blocks around power hours using styled cards.</p>
+            </div>
+
+            <div class="rounded-2xl bg-white/10 border border-emerald-700/60 p-4 space-y-1.5">
+              <div class="flex items-center gap-2 text-amber-300 text-xs font-bold">
+                <mat-icon class="text-base">directions_bus</mat-icon>
+                <span>Choba, Garrison &amp; GRA</span>
+              </div>
+              <div class="font-bold text-sm text-white">WakaSafe PH Bus &amp; Kekeh Guide</div>
+              <p class="text-xs text-emerald-100/80">Help students find trusted daytime fares, park landmarks, and emergency contacts.</p>
+            </div>
+
+            <div class="rounded-2xl bg-white/10 border border-emerald-700/60 p-4 space-y-1.5">
+              <div class="flex items-center gap-2 text-amber-300 text-xs font-bold">
+                <mat-icon class="text-base">eco</mat-icon>
+                <span>Mile 1, D-Line &amp; Rivers Schools</span>
+              </div>
+              <div class="font-bold text-sm text-white">Market Board, Soot Watch &amp; BookSwap</div>
+              <p class="text-xs text-emerald-100/80">Build real community pages for fresh food prices, clean air alerts, and textbook sharing.</p>
             </div>
           </div>
         </div>

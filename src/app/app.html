@@ -21,6 +21,9 @@
       @case ('project1') {
         <app-project-portfolio />
       }
+      @case ('careers') {
+        <app-careers-explorer />
+      }
       @case ('results') {
         <app-results />
       }
@@ -88,6 +91,13 @@
             class="hover:text-indigo-600 transition-colors cursor-pointer"
           >
             Project 1: Portfolio
+          </button>
+          <button 
+            type="button" 
+            (click)="quizService.openCareersExplorer('careers')" 
+            class="hover:text-indigo-600 transition-colors cursor-pointer"
+          >
+            Careers &amp; PH Solutions
           </button>
           <button 
             type="button" 

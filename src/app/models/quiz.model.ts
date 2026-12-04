@@ -121,12 +121,87 @@ export interface LeaderboardEntry {
   city?: string;
 }
 
-export type PageView = 'landing' | 'register' | 'quiz' | 'typing' | 'project1' | 'results' | 'leaderboard' | 'curriculum';
+export type PageView = 'landing' | 'register' | 'quiz' | 'typing' | 'project1' | 'careers' | 'results' | 'leaderboard' | 'curriculum';
+
+export type CareerInterestCategory = 'design' | 'community' | 'engineering';
+
+export interface CodingCareerTrack {
+  id: string;
+  title: string;
+  category: CareerInterestCategory;
+  categoryLabel: string;
+  icon: string;
+  tagline: string;
+  whatYouBuild: string;
+  dayInLife: string;
+  toolsBeyondHtml: string[];
+  skillsAlreadyLearned: string;
+  practiceQuizId: QuizId;
+  practiceLabel: string;
+  miniChallengePrompt: string;
+  miniChallengeHint: string;
+  sampleSnippet: string;
+}
+
+export interface ProblemSolutionModule {
+  id: string;
+  label: string;
+  tagSummary: string;
+  description: string;
+  htmlBlock: string;
+  juniorHtmlBlock: string;
+}
+
+export interface LocalWebProblem {
+  id: string;
+  title: string;
+  locationFocus: string;
+  icon: string;
+  relatableStory: string;
+  whoItHelps: string;
+  webSolutionSummary: string;
+  defaultNeighborhood: string;
+  baseHeaderHtml: string;
+  baseHeaderJuniorHtml: string;
+  modules: ProblemSolutionModule[];
+  understandingCheck: PortfolioUnderstandingCheck;
+}
+
+export interface CustomNeighborhoodProblem {
+  neighborhood: string;
+  problemTitle: string;
+  whoItHelps: string;
+  tipLine: string;
+  themeId: string;
+}
+
+export type PortfolioExperimentType =
+  | 'no-header-bg'
+  | 'broken-img'
+  | 'no-ul'
+  | 'no-card-box'
+  | 'no-link-href';
+
+export interface PortfolioTagCard {
+  tagName: string;
+  targetKind: string;
+  pairingType: 'pair' | 'empty';
+  analogyTitle: string;
+  analogyText: string;
+}
+
+export interface PortfolioBreakExperiment {
+  type: PortfolioExperimentType;
+  buttonLabel: string;
+  restoreLabel: string;
+  explanation: string;
+}
 
 export interface PortfolioConceptCue {
   tokenMatch: string;
   label: string;
   explanation: string;
+  highlightKind?: string;
 }
 
 export interface PortfolioUnderstandingCheck {
@@ -144,6 +219,9 @@ export interface PortfolioStep {
   goalSummary: string;
   minAccuracy: number;
   code: string;
+  juniorCode: string;
+  newTags: PortfolioTagCard[];
+  experiment: PortfolioBreakExperiment;
   conceptCues: PortfolioConceptCue[];
   understandingCheck: PortfolioUnderstandingCheck;
 }
@@ -157,4 +235,6 @@ export interface PortfolioSamplePreset {
   summary: string;
   htmlCode: string;
 }
+
+
 
