@@ -38,6 +38,9 @@ import {
   QUIZ6_LEVEL_1_QUESTIONS,
   QUIZ6_LEVEL_2_QUESTIONS,
   QUIZ6_LEVEL_3_QUESTIONS,
+  QUIZ7_LEVEL_1_QUESTIONS,
+  QUIZ7_LEVEL_2_QUESTIONS,
+  QUIZ7_LEVEL_3_QUESTIONS,
   LEVEL_INFO,
   QUIZ_CATALOG
 } from '../data/questions.data';
@@ -73,6 +76,9 @@ export class QuizService {
 
   // Typed HTML answers for code-write: map of question index to raw HTML string
   readonly userCodeAnswers = signal<Record<number, string>>({});
+
+  // Typed external CSS answers (styles.css) for dual-tab Quiz 7 challenges
+  readonly userCssAnswers = signal<Record<number, string>>({});
 
   // Mastery status for code-write questions
   readonly codeMastered = signal<Record<number, boolean>>({});
@@ -623,6 +629,11 @@ export class QuizService {
       if (level === 'level2') return [...QUIZ6_LEVEL_2_QUESTIONS];
       return [...QUIZ6_LEVEL_3_QUESTIONS];
     }
+    if (quizId === 'quiz7') {
+      if (level === 'level1') return [...QUIZ7_LEVEL_1_QUESTIONS];
+      if (level === 'level2') return [...QUIZ7_LEVEL_2_QUESTIONS];
+      return [...QUIZ7_LEVEL_3_QUESTIONS];
+    }
     if (level === 'level1') return [...LEVEL_1_QUESTIONS];
     if (level === 'level2') return [...LEVEL_2_QUESTIONS];
     return [...LEVEL_3_QUESTIONS];
@@ -637,14 +648,19 @@ export class QuizService {
     this.codeFeedback.set({});
     this.isPracticeMode.set(practiceMode);
 
-    // Pre-populate starter code for any code-write questions
+    // Pre-populate starter code (and starter CSS for dual-tab CSS questions)
     const starterMap: Record<number, string> = {};
+    const starterCssMap: Record<number, string> = {};
     bank.forEach((q, idx) => {
       if (q.questionType === 'code-write' && q.codeWrite) {
         starterMap[idx] = q.codeWrite.starterCode;
+        if (q.codeWrite.supportsExternalCss) {
+          starterCssMap[idx] = q.codeWrite.starterCss ?? '';
+        }
       }
     });
     this.userCodeAnswers.set(starterMap);
+    this.userCssAnswers.set(starterCssMap);
 
     this.quizResult.set(null);
     this.showSubmitModal.set(false);
@@ -709,6 +725,20 @@ export class QuizService {
     }
   }
 
+  // Update typed external styles.css code for dual-tab questions
+  updateCssAnswer(css: string): void {
+    const idx = this.currentIndex();
+    const current = { ...this.userCssAnswers() };
+    current[idx] = css;
+    this.userCssAnswers.set(current);
+
+    if (this.codeMastered()[idx]) {
+      const mastered = { ...this.codeMastered() };
+      mastered[idx] = false;
+      this.codeMastered.set(mastered);
+    }
+  }
+
   // Validate code-write submission and provide friendly mastery coaching
   checkCodeAnswer(): { passed: boolean; message: string } {
     const idx = this.currentIndex();
@@ -718,7 +748,8 @@ export class QuizService {
     }
 
     const rawCode = this.userCodeAnswers()[idx] ?? '';
-    const evaluation = this.validateCodeString(question, rawCode);
+    const rawCss = this.userCssAnswers()[idx] ?? '';
+    const evaluation = this.validateCodeString(question, rawCode, rawCss);
 
     const feedbackMap = { ...this.codeFeedback() };
     feedbackMap[idx] = evaluation;
@@ -735,7 +766,7 @@ export class QuizService {
     return evaluation;
   }
 
-  validateCodeString(question: Question, rawCode: string): { passed: boolean; message: string } {
+  validateCodeString(question: Question, rawCode: string, rawCss = ''): { passed: boolean; message: string } {
     const rule = question.codeWrite;
     if (!rule) return { passed: false, message: 'No validation rule configured.' };
 
@@ -1038,9 +1069,62 @@ export class QuizService {
       }
     }
 
+    // Validate external styles.css tab if configured on this challenge
+    if (rule.supportsExternalCss || (rule.requiredCssTokens && rule.requiredCssTokens.length > 0)) {
+      const cssClean = rawCss.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\s+/g, ' ').trim();
+      const cssNorm = cssClean
+        .replace(/'/g, '"')
+        .toLowerCase()
+        .replace(/\s*\{\s*/g, '{')
+        .replace(/\s*\}\s*/g, '}')
+        .replace(/\s*:\s*/g, ':')
+        .replace(/\s*;\s*/g, ';');
+
+      if (!cssClean) {
+        return {
+          passed: false,
+          message: 'Switch to the styles.css tab and write your CSS rules there!'
+        };
+      }
+
+      if (rule.forbiddenCssTokens && rule.forbiddenCssTokens.length > 0) {
+        for (const badCss of rule.forbiddenCssTokens) {
+          if (cssNorm.includes(badCss.toLowerCase())) {
+            if (badCss.startsWith('<')) {
+              return {
+                passed: false,
+                message: `External .css files must NOT contain any HTML tags! Remove ${badCss} from styles.css.`
+              };
+            }
+            return {
+              passed: false,
+              message: `Please fix or remove "${badCss}" inside your styles.css tab.`
+            };
+          }
+        }
+      }
+
+      if (rule.requiredCssTokens && rule.requiredCssTokens.length > 0) {
+        for (const reqCss of rule.requiredCssTokens) {
+          const target = reqCss
+            .toLowerCase()
+            .replace(/\s*\{\s*/g, '{')
+            .replace(/\s*\}\s*/g, '}')
+            .replace(/\s*:\s*/g, ':')
+            .replace(/\s*;\s*/g, ';');
+          if (!cssNorm.includes(target)) {
+            return {
+              passed: false,
+              message: `Check your styles.css tab—make sure it includes ${reqCss}!`
+            };
+          }
+        }
+      }
+    }
+
     return {
       passed: true,
-      message: 'Awesome HTML coding! Your tags and styles are spot-on!'
+      message: 'Awesome HTML & CSS coding! Your styles and structure are spot-on!'
     };
   }
 
@@ -1101,7 +1185,8 @@ export class QuizService {
       const qType = q.questionType || 'multiple-choice';
       if (qType === 'code-write') {
         const rawCode = codeAnswersMap[idx] ?? '';
-        const evalResult = this.validateCodeString(q, rawCode);
+        const rawCss = this.userCssAnswers()[idx] ?? '';
+        const evalResult = this.validateCodeString(q, rawCode, rawCss);
         const isCorrect = evalResult.passed;
         if (isCorrect) {
           correct++;
@@ -1115,6 +1200,8 @@ export class QuizService {
           correctIndex: 0,
           submittedCode: rawCode,
           expectedCode: q.codeWrite?.expectedCode || '',
+          submittedCss: q.codeWrite?.supportsExternalCss ? rawCss : undefined,
+          expectedCss: q.codeWrite?.expectedCss,
           isCorrect,
           explanation: q.explanation,
           topic: q.curriculumTopic
@@ -1152,17 +1239,19 @@ export class QuizService {
     }
 
     const prefix =
-      student.quizId === 'quiz6'
-        ? 'YAB-ATTR'
-        : student.quizId === 'quiz5'
-          ? 'YAB-STYLE'
-          : student.quizId === 'quiz4'
-            ? 'YAB-LINK'
-            : student.quizId === 'quiz3'
-              ? 'YAB-IMG'
-              : student.quizId === 'quiz2'
-                ? 'YAB-HTML2'
-                : 'YAB-HTML';
+      student.quizId === 'quiz7'
+        ? 'YAB-CSS'
+        : student.quizId === 'quiz6'
+          ? 'YAB-ATTR'
+          : student.quizId === 'quiz5'
+            ? 'YAB-STYLE'
+            : student.quizId === 'quiz4'
+              ? 'YAB-LINK'
+              : student.quizId === 'quiz3'
+                ? 'YAB-IMG'
+                : student.quizId === 'quiz2'
+                  ? 'YAB-HTML2'
+                  : 'YAB-HTML';
     const uniqueId = `${prefix}-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const dateOptions: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' };
@@ -1315,6 +1404,15 @@ export class QuizService {
       this.registerStudent(student.fullName, student.age, student.studentClass, 'quiz6');
     } else {
       this.startQuizRegistration('quiz6');
+    }
+  }
+
+  switchToQuiz7(): void {
+    const student = this.student();
+    if (student) {
+      this.registerStudent(student.fullName, student.age, student.studentClass, 'quiz7');
+    } else {
+      this.startQuizRegistration('quiz7');
     }
   }
 }

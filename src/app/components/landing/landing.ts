@@ -103,6 +103,14 @@ import { QuizService } from '../../services/quiz';
               </button>
 
               <button
+                (click)="quizService.startQuizRegistration('quiz7')"
+                class="inline-flex items-center justify-center gap-2 px-6 py-4 text-sm sm:text-base font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-2xl shadow-lg shadow-cyan-200 transition-all transform active:scale-98 cursor-pointer"
+              >
+                <mat-icon class="text-xl">style</mat-icon>
+                <span>QUIZ 7: HTML STYLES - CSS</span>
+              </button>
+
+              <button
                 (click)="quizService.openProject1()"
                 class="inline-flex items-center justify-center gap-2 px-5 py-4 text-sm sm:text-base font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-2xl shadow-lg shadow-slate-300 transition-all cursor-pointer"
               >
@@ -198,10 +206,10 @@ import { QuizService } from '../../services/quiz';
         </div>
       </section>
 
-      <!-- CHOOSE YOUR QUIZ TRACK: QUIZ 1 - QUIZ 6 -->
+      <!-- CHOOSE YOUR QUIZ TRACK: QUIZ 1 - QUIZ 7 -->
       <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div class="text-center max-w-2xl mx-auto space-y-2">
-          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Six Interactive Challenges</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Seven Interactive Challenges</div>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading">
             Choose Your HTML Adventure
           </h2>
@@ -498,6 +506,71 @@ import { QuizService } from '../../services/quiz';
                 <mat-icon class="text-lg">keyboard</mat-icon>
                 <span>Typing Mastery</span>
               </button>
+            </div>
+          </div>
+
+          <!-- QUIZ 7 CARD -->
+          <div class="md:col-span-2 bg-gradient-to-br from-cyan-950 via-teal-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 border-2 border-cyan-400/50 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-6 space-y-4">
+              <div class="flex items-center justify-between text-xs font-semibold text-cyan-300">
+                <span class="font-bold uppercase tracking-wider">Quiz 7 · HTML Styles - CSS</span>
+                <span>Dual-Tab CSS Studio</span>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-white font-heading">
+                HTML Styles – CSS (Inline, Internal, External &amp; Box Model)
+              </h3>
+              <p class="text-sm text-cyan-100 leading-relaxed">
+                Master Cascading Style Sheets across all 3 methods—Inline <span class="font-mono text-cyan-300">style=""</span>, Internal <span class="font-mono text-cyan-300">&lt;style&gt;</span>, and External <span class="font-mono text-cyan-300">styles.css</span> via <span class="font-mono text-cyan-300">&lt;link&gt;</span>—plus colors, fonts, sizes, <span class="font-mono text-cyan-300">border</span>, <span class="font-mono text-cyan-300">padding</span>, and <span class="font-mono text-cyan-300">margin</span>!
+              </p>
+              <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 pt-1">
+                <button
+                  (click)="quizService.startQuizRegistration('quiz7')"
+                  class="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-sm text-slate-950 bg-cyan-400 hover:bg-cyan-300 shadow-lg shadow-cyan-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <mat-icon class="text-lg">style</mat-icon>
+                  <span>Start Quiz 7: CSS</span>
+                </button>
+                <button
+                  (click)="quizService.openTeachingStudio('quiz7')"
+                  class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-cyan-700/80 hover:bg-cyan-700 border border-cyan-400/40 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <mat-icon class="text-lg">school</mat-icon>
+                  <span>Warm-Up Lesson</span>
+                </button>
+                <button
+                  (click)="quizService.openTypingStudio('quiz7')"
+                  class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-cyan-200 bg-white/10 hover:bg-white/20 border border-cyan-300/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <mat-icon class="text-lg">keyboard</mat-icon>
+                  <span>Typing Mastery</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 font-mono text-xs text-amber-300 leading-relaxed overflow-x-auto">
+                <div class="text-[10px] text-slate-400 mb-2 border-b border-slate-800 pb-1">index.html</div>
+                <pre><code>&lt;head&gt;
+  &lt;link rel="stylesheet"
+    href="styles.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Heading&lt;/h1&gt;
+  &lt;p&gt;Paragraph&lt;/p&gt;
+&lt;/body&gt;</code></pre>
+              </div>
+              <div class="rounded-2xl bg-slate-950/90 border border-cyan-800/60 p-4 font-mono text-xs text-cyan-300 leading-relaxed overflow-x-auto">
+                <div class="text-[10px] text-cyan-400 mb-2 border-b border-slate-800 pb-1">styles.css</div>
+                <pre><code>body &#123;
+  background-color: powderblue;
+&#125;
+p &#123;
+  color: red;
+  border: 2px solid blue;
+  padding: 30px;
+  margin: 50px;
+&#125;</code></pre>
+              </div>
             </div>
           </div>
 

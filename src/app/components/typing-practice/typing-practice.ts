@@ -387,26 +387,32 @@ interface DrillCompletionState {
               @if (livePreview().hasOutput) {
                 @for (h of livePreview().h1Items; track $index) {
                   <h1
-                    class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading leading-tight break-words transition-all"
+                    class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading leading-tight break-words transition-all max-w-full box-border"
                     [attr.title]="h.title || null"
                     [style.background-color]="h.style.backgroundColor || null"
                     [style.color]="h.style.color || null"
                     [style.font-family]="h.style.fontFamily || null"
                     [style.font-size]="h.style.fontSize || null"
                     [style.text-align]="h.style.textAlign || null"
+                    [style.border]="h.style.border || null"
+                    [style.padding]="h.style.padding || null"
+                    [style.margin]="h.style.margin || null"
                   >
                     {{ h.text }}
                   </h1>
                 }
                 @for (h2 of livePreview().h2Items; track $index) {
                   <h2
-                    class="text-lg sm:text-xl font-bold text-slate-800 font-heading leading-snug break-words"
+                    class="text-lg sm:text-xl font-bold text-slate-800 font-heading leading-snug break-words max-w-full box-border"
                     [attr.title]="h2.title || null"
                     [style.background-color]="h2.style.backgroundColor || null"
                     [style.color]="h2.style.color || null"
                     [style.font-family]="h2.style.fontFamily || null"
                     [style.font-size]="h2.style.fontSize || null"
                     [style.text-align]="h2.style.textAlign || null"
+                    [style.border]="h2.style.border || null"
+                    [style.padding]="h2.style.padding || null"
+                    [style.margin]="h2.style.margin || null"
                   >
                     {{ h2.text }}
                   </h2>
@@ -414,13 +420,16 @@ interface DrillCompletionState {
                 @for (p of livePreview().pItems; track $index) {
                   <div class="space-y-1">
                     <p
-                      class="text-sm sm:text-base text-slate-700 leading-relaxed break-words transition-all"
+                      class="text-sm sm:text-base text-slate-700 leading-relaxed break-words transition-all max-w-full box-border"
                       [attr.title]="p.title || null"
                       [style.background-color]="p.style.backgroundColor || null"
                       [style.color]="p.style.color || null"
                       [style.font-family]="p.style.fontFamily || null"
                       [style.font-size]="p.style.fontSize || null"
                       [style.text-align]="p.style.textAlign || null"
+                      [style.border]="p.style.border || null"
+                      [style.padding]="p.style.padding || null"
+                      [style.margin]="p.style.margin || null"
                     >
                       {{ p.text }}
                     </p>

@@ -281,10 +281,22 @@ import { QuizResult } from '../../models/quiz.model';
                         <div class="font-bold text-slate-700 mb-1">Your HTML Code:</div>
                         <pre class="p-3 rounded-xl bg-slate-900 text-amber-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap"><code>{{ ans.submittedCode || '(No code written)' }}</code></pre>
                       </div>
+                      @if (ans.submittedCss !== undefined) {
+                        <div>
+                          <div class="font-bold text-cyan-800 mb-1">Your styles.css Code:</div>
+                          <pre class="p-3 rounded-xl bg-slate-900 text-cyan-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap"><code>{{ ans.submittedCss || '(No CSS written)' }}</code></pre>
+                        </div>
+                      }
                       @if (!ans.isCorrect && ans.expectedCode) {
                         <div>
-                          <div class="font-bold text-emerald-800 mb-1">Example Solution:</div>
+                          <div class="font-bold text-emerald-800 mb-1">Example HTML Solution:</div>
                           <pre class="p-3 rounded-xl bg-emerald-950 text-emerald-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap"><code>{{ ans.expectedCode }}</code></pre>
+                        </div>
+                      }
+                      @if (!ans.isCorrect && ans.expectedCss) {
+                        <div>
+                          <div class="font-bold text-emerald-800 mb-1">Example styles.css Solution:</div>
+                          <pre class="p-3 rounded-xl bg-emerald-950 text-cyan-200 font-mono text-xs overflow-x-auto whitespace-pre-wrap"><code>{{ ans.expectedCss }}</code></pre>
                         </div>
                       }
                     </div>
@@ -383,7 +395,7 @@ import { QuizResult } from '../../models/quiz.model';
               </button>
             }
 
-            @if (result.quizId !== 'quiz6') {
+            @if (result.quizId === 'quiz5') {
               <button
                 type="button"
                 (click)="quizService.switchToQuiz6()"
@@ -391,6 +403,17 @@ import { QuizResult } from '../../models/quiz.model';
               >
                 <mat-icon class="text-base">tune</mat-icon>
                 <span>Next: Try Quiz 6 (HTML Attributes)</span>
+              </button>
+            }
+
+            @if (result.quizId !== 'quiz7') {
+              <button
+                type="button"
+                (click)="quizService.switchToQuiz7()"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-cyan-600 hover:bg-cyan-700 shadow-sm transition-all cursor-pointer"
+              >
+                <mat-icon class="text-base">style</mat-icon>
+                <span>Next: Try Quiz 7 (HTML Styles - CSS)</span>
               </button>
             }
 

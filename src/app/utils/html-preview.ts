@@ -35,6 +35,9 @@ export interface StyledTextItem {
 
 export interface BrowserPreview {
   htmlLang: string | null;
+  stylesheetHref: string | null;
+  isExternalCssApplied: boolean;
+  hasInternalStyleBlock: boolean;
   bodyStyle: SafeInlineStyle;
   h1Items: StyledTextItem[];
   h2Items: StyledTextItem[];
@@ -76,10 +79,8 @@ export interface PortfolioDocumentPreview {
   hasOutput: boolean;
 }
 
-export function parseInlineStyle(attrs: string): SafeInlineStyle {
+export function parseStyleDeclarations(rawStyle: string): SafeInlineStyle {
   const style: SafeInlineStyle = {};
-  const styleAttrMatch = /\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
-  const rawStyle = styleAttrMatch ? (styleAttrMatch[1] ?? styleAttrMatch[2] ?? '') : '';
   if (!rawStyle) return style;
 
   const safeValRegex = /^[a-zA-Z0-9\s,%#.-]+$/;
@@ -112,6 +113,65 @@ export function parseInlineStyle(attrs: string): SafeInlineStyle {
     }
   }
   return style;
+}
+
+export function parseInlineStyle(attrs: string): SafeInlineStyle {
+  const styleAttrMatch = /\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+  const rawStyle = styleAttrMatch ? (styleAttrMatch[1] ?? styleAttrMatch[2] ?? '') : '';
+  return parseStyleDeclarations(rawStyle);
+}
+
+interface ParsedStylesheetRules {
+  body: SafeInlineStyle;
+  h1: SafeInlineStyle;
+  h2: SafeInlineStyle;
+  p: SafeInlineStyle;
+  a: SafeInlineStyle;
+}
+
+function createEmptyRules(): ParsedStylesheetRules {
+  return { body: {}, h1: {}, h2: {}, p: {}, a: {} };
+}
+
+function mergeStyleRules(target: ParsedStylesheetRules, cssText: string): void {
+  const withoutComments = cssText.replace(/\/\*[\s\S]*?\*\//g, ' ');
+  const ruleRegex = /([^{}]+)\{([^}]*)\}/g;
+  let match = ruleRegex.exec(withoutComments);
+  while (match !== null) {
+    const rawSelector = (match[1] || '').trim().toLowerCase();
+    const declarations = parseStyleDeclarations(match[2] || '');
+    const selectors = rawSelector.split(',').map((s) => s.trim());
+    for (const sel of selectors) {
+      if (sel === 'body') {
+        target.body = { ...target.body, ...declarations };
+      } else if (sel === 'h1') {
+        target.h1 = { ...target.h1, ...declarations };
+      } else if (sel === 'h2') {
+        target.h2 = { ...target.h2, ...declarations };
+      } else if (sel === 'p') {
+        target.p = { ...target.p, ...declarations };
+      } else if (sel === 'a') {
+        target.a = { ...target.a, ...declarations };
+      }
+    }
+    match = ruleRegex.exec(withoutComments);
+  }
+}
+
+function applyCascadeWithInheritance(
+  bodyStyle: SafeInlineStyle,
+  elementCssRule: SafeInlineStyle,
+  inlineStyle: SafeInlineStyle
+): SafeInlineStyle {
+  const inherited: SafeInlineStyle = {};
+  if (bodyStyle.color) inherited.color = bodyStyle.color;
+  if (bodyStyle.fontFamily) inherited.fontFamily = bodyStyle.fontFamily;
+  if (bodyStyle.textAlign) inherited.textAlign = bodyStyle.textAlign;
+  return {
+    ...inherited,
+    ...elementCssRule,
+    ...inlineStyle
+  };
 }
 
 function parseAttrValue(attrs: string, attrName: string): string {
@@ -169,7 +229,7 @@ function buildPreviewImage(attrs: string): PreviewImage {
   };
 }
 
-export function parseHtmlPreview(rawHtml: string): BrowserPreview {
+export function parseHtmlPreview(rawHtml: string, externalCss = ''): BrowserPreview {
   const h1Items: StyledTextItem[] = [];
   const h2Items: StyledTextItem[] = [];
   const pItems: StyledTextItem[] = [];
@@ -179,8 +239,51 @@ export function parseHtmlPreview(rawHtml: string): BrowserPreview {
   const htmlMatch = /<html\b([^>]*)>/i.exec(rawHtml);
   const htmlLang = htmlMatch ? (parseAttrValue(htmlMatch[1] || '', 'lang') || null) : null;
 
+  // Detect <link rel="stylesheet" href="...">
+  let stylesheetHref: string | null = null;
+  let isExternalCssApplied = false;
+  const linkRegex = /<link\b([^>]*)>/gi;
+  let linkMatch = linkRegex.exec(rawHtml);
+  while (linkMatch !== null) {
+    const attrs = linkMatch[1] || '';
+    const rel = parseAttrValue(attrs, 'rel').toLowerCase();
+    const href = parseAttrValue(attrs, 'href');
+    if (rel === 'stylesheet' && href) {
+      stylesheetHref = href;
+      const lowerHref = href.toLowerCase();
+      if (lowerHref.endsWith('.css') && externalCss.trim().length > 0) {
+        isExternalCssApplied = true;
+      }
+    }
+    linkMatch = linkRegex.exec(rawHtml);
+  }
+
+  // Parse internal <style>...</style> blocks and external CSS in document order
+  const cssRules = createEmptyRules();
+  let hasInternalStyleBlock = false;
+
+  const headTokenRegex = /<style\b[^>]*>([\s\S]*?)<\/style>|<link\b([^>]*)>/gi;
+  let headToken = headTokenRegex.exec(rawHtml);
+  while (headToken !== null) {
+    if (headToken[1] !== undefined) {
+      hasInternalStyleBlock = true;
+      mergeStyleRules(cssRules, headToken[1]);
+    } else if (headToken[2] !== undefined && isExternalCssApplied) {
+      const attrs = headToken[2] || '';
+      const rel = parseAttrValue(attrs, 'rel').toLowerCase();
+      const href = parseAttrValue(attrs, 'href').toLowerCase();
+      if (rel === 'stylesheet' && href.endsWith('.css')) {
+        // Ignore accidental HTML tags if student typed HTML into styles.css
+        const cleanedCss = externalCss.replace(/<[^>]+>/g, '');
+        mergeStyleRules(cssRules, cleanedCss);
+      }
+    }
+    headToken = headTokenRegex.exec(rawHtml);
+  }
+
   const bodyMatch = /<body\b([^>]*)>/i.exec(rawHtml);
-  const bodyStyle = bodyMatch ? parseInlineStyle(bodyMatch[1] || '') : {};
+  const inlineBodyStyle = bodyMatch ? parseInlineStyle(bodyMatch[1] || '') : {};
+  const bodyStyle: SafeInlineStyle = { ...cssRules.body, ...inlineBodyStyle };
 
   const h1Regex = /<h1\b([^>]*)>([\s\S]*?)<\/h1>/gi;
   let match = h1Regex.exec(rawHtml);
@@ -190,7 +293,7 @@ export function parseHtmlPreview(rawHtml: string): BrowserPreview {
       const attrs = match[1] || '';
       h1Items.push({
         text,
-        style: parseInlineStyle(attrs),
+        style: applyCascadeWithInheritance(bodyStyle, cssRules.h1, parseInlineStyle(attrs)),
         title: parseAttrValue(attrs, 'title') || undefined
       });
     }
@@ -205,7 +308,7 @@ export function parseHtmlPreview(rawHtml: string): BrowserPreview {
       const attrs = h2Match[1] || '';
       h2Items.push({
         text,
-        style: parseInlineStyle(attrs),
+        style: applyCascadeWithInheritance(bodyStyle, cssRules.h2, parseInlineStyle(attrs)),
         title: parseAttrValue(attrs, 'title') || undefined
       });
     }
@@ -220,7 +323,7 @@ export function parseHtmlPreview(rawHtml: string): BrowserPreview {
       const attrs = pMatch[1] || '';
       pItems.push({
         text,
-        style: parseInlineStyle(attrs),
+        style: applyCascadeWithInheritance(bodyStyle, cssRules.p, parseInlineStyle(attrs)),
         title: parseAttrValue(attrs, 'title') || undefined
       });
     }
@@ -250,6 +353,9 @@ export function parseHtmlPreview(rawHtml: string): BrowserPreview {
   const hasBodyStyle = Object.keys(bodyStyle).length > 0;
   return {
     htmlLang,
+    stylesheetHref,
+    isExternalCssApplied,
+    hasInternalStyleBlock,
     bodyStyle,
     h1Items,
     h2Items,

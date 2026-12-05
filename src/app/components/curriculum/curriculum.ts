@@ -364,6 +364,79 @@ HTML in Abuja.&lt;/p&gt;</code></pre>
         </div>
       </div>
 
+      <!-- QUIZ 7 STUDY SPOTLIGHT: HTML STYLES - CSS -->
+      <div class="bg-gradient-to-br from-cyan-950 via-slate-900 to-teal-950 text-white rounded-3xl p-6 sm:p-8 border border-cyan-800 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">
+            Quiz 7 Study Guide · HTML Styles - CSS
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold font-heading text-white">
+            Cascading Style Sheets: Inline, Internal, External &amp; Box Model
+          </h2>
+          <p class="text-xs sm:text-sm text-cyan-100 leading-relaxed">
+            <strong>CSS (Cascading Style Sheets)</strong> formats webpage layout—parent styles on <span class="font-mono text-cyan-300">body</span> cascade to child elements unless overridden! Add CSS in 3 ways:
+          </p>
+          <ul class="text-xs text-slate-300 space-y-1.5">
+            <li><span class="font-mono text-cyan-300">style="..."</span> — Inline CSS on one single HTML element</li>
+            <li><span class="font-mono text-cyan-300">&lt;style&gt;...&lt;/style&gt;</span> inside <span class="font-mono text-cyan-300">&lt;head&gt;</span> — Internal CSS for one HTML page</li>
+            <li><span class="font-mono text-cyan-300">&lt;link rel="stylesheet" href="styles.css"&gt;</span> — External CSS file (pure CSS only, zero HTML tags!)</li>
+            <li><span class="font-mono text-cyan-300">border</span>, <span class="font-mono text-cyan-300">padding</span> (inside border) &amp; <span class="font-mono text-cyan-300">margin</span> (outside border)</li>
+            <li>Paths: full URL (<span class="font-mono text-cyan-300">https://...</span>), root folder (<span class="font-mono text-cyan-300">/html/styles.css</span>), or same folder (<span class="font-mono text-cyan-300">styles.css</span>)</li>
+          </ul>
+          <div class="pt-2 flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              (click)="quizService.startQuizRegistration('quiz7')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-extrabold text-sm text-slate-950 bg-cyan-400 hover:bg-cyan-300 shadow-lg transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">style</mat-icon>
+              <span>Practice This in Quiz 7 &rarr;</span>
+            </button>
+            <button
+              type="button"
+              (click)="quizService.openTeachingStudio('quiz7')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-cyan-700/80 hover:bg-cyan-700 border border-cyan-400/40 transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">school</mat-icon>
+              <span>Interactive Lesson</span>
+            </button>
+            <button
+              type="button"
+              (click)="quizService.openTypingStudio('quiz7')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-cyan-200 bg-white/10 hover:bg-white/20 border border-cyan-300/30 transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">keyboard</mat-icon>
+              <span>Typing Mastery</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-3">
+          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4 font-mono text-xs text-amber-300 leading-relaxed overflow-x-auto">
+            <div class="text-[11px] text-slate-400 pb-2 mb-2 border-b border-slate-800">index.html · Link External CSS inside &lt;head&gt;</div>
+            <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;This is a heading&lt;/h1&gt;
+  &lt;p&gt;This is a paragraph.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+          </div>
+          <div class="rounded-2xl bg-slate-950 border border-cyan-800/70 p-4 font-mono text-xs text-cyan-300 leading-relaxed overflow-x-auto">
+            <div class="text-[11px] text-cyan-400 pb-2 mb-2 border-b border-slate-800">styles.css · Pure CSS (No HTML tags!)</div>
+            <pre><code>body &#123; background-color: powderblue; &#125;
+h1 &#123; color: blue; font-family: verdana; font-size: 300%; &#125;
+p &#123;
+  color: red; font-family: courier; font-size: 160%;
+  border: 2px solid powderblue; padding: 30px; margin: 50px;
+&#125;</code></pre>
+          </div>
+        </div>
+      </div>
+
       <!-- 25 SPECIFIC CURRICULUM TOPICS GRID -->
       <div class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm space-y-6">
         

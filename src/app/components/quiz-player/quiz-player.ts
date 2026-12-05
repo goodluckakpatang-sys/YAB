@@ -39,7 +39,7 @@ import { BrowserPreview, parseHtmlPreview } from '../../utils/html-preview';
 
           <!-- Question counter & mastery count -->
           <div class="flex items-center gap-3">
-            @if (quizService.selectedQuizId() === 'quiz2' || quizService.selectedQuizId() === 'quiz3' || quizService.selectedQuizId() === 'quiz4' || quizService.selectedQuizId() === 'quiz5' || quizService.selectedQuizId() === 'quiz6') {
+            @if (quizService.selectedQuizId() === 'quiz2' || quizService.selectedQuizId() === 'quiz3' || quizService.selectedQuizId() === 'quiz4' || quizService.selectedQuizId() === 'quiz5' || quizService.selectedQuizId() === 'quiz6' || quizService.selectedQuizId() === 'quiz7') {
               <div class="hidden sm:flex items-center gap-1.5 text-xs font-bold text-emerald-700">
                 <mat-icon class="text-base">workspace_premium</mat-icon>
                 <span class="tabular-nums">Mastered: {{ quizService.masteredCount() }}/{{ quizService.totalQuestionsCount() }}</span>
@@ -140,14 +140,46 @@ import { BrowserPreview, parseHtmlPreview } from '../../utils/html-preview';
               <div class="lg:col-span-7 space-y-3">
                 <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shadow-inner">
                   
-                  <!-- Editor Titlebar -->
-                  <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 border-b border-slate-800 text-[11px] font-mono text-slate-400">
-                    <span class="flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
-                      <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
-                      <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
-                      <span class="ml-2 text-slate-200 font-semibold">{{ editorFileName() }}</span>
-                    </span>
+                  <!-- Editor Titlebar (supports dual index.html + styles.css tabs for External CSS) -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-950 border-b border-slate-800 text-[11px] font-mono text-slate-400">
+                    @if (question.codeWrite.supportsExternalCss) {
+                      <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block mr-1"></span>
+                        <button
+                          type="button"
+                          (click)="activeCodeTab.set('html')"
+                          class="px-2.5 py-1 rounded-lg font-mono font-bold text-[11px] transition-colors cursor-pointer flex items-center gap-1"
+                          [class.bg-amber-400]="activeCodeTab() === 'html'"
+                          [class.text-slate-950]="activeCodeTab() === 'html'"
+                          [class.bg-slate-800]="activeCodeTab() !== 'html'"
+                          [class.text-slate-300]="activeCodeTab() !== 'html'"
+                        >
+                          <mat-icon class="text-xs">code</mat-icon>
+                          <span>index.html</span>
+                        </button>
+                        <button
+                          type="button"
+                          (click)="activeCodeTab.set('css')"
+                          class="px-2.5 py-1 rounded-lg font-mono font-bold text-[11px] transition-colors cursor-pointer flex items-center gap-1"
+                          [class.bg-cyan-400]="activeCodeTab() === 'css'"
+                          [class.text-slate-950]="activeCodeTab() === 'css'"
+                          [class.bg-slate-800]="activeCodeTab() !== 'css'"
+                          [class.text-slate-300]="activeCodeTab() !== 'css'"
+                        >
+                          <mat-icon class="text-xs">style</mat-icon>
+                          <span>styles.css</span>
+                        </button>
+                      </div>
+                    } @else {
+                      <span class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+                        <span class="ml-2 text-slate-200 font-semibold">{{ editorFileName() }}</span>
+                      </span>
+                    }
                     <div class="flex items-center gap-2">
                       <button
                         type="button"
@@ -167,34 +199,65 @@ import { BrowserPreview, parseHtmlPreview } from '../../utils/html-preview';
                   </div>
 
                   <!-- Textarea Editor -->
-                  <textarea
-                    #codeEditor
-                    rows="9"
-                    [value]="currentCodeValue()"
-                    (input)="onCodeInput($event)"
-                    placeholder="Write your HTML code here..."
-                    spellcheck="false"
-                    autocapitalize="off"
-                    autocomplete="off"
-                    class="w-full p-4 bg-slate-900 text-amber-300 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y placeholder:text-slate-600"
-                  ></textarea>
+                  @if (question.codeWrite.supportsExternalCss && activeCodeTab() === 'css') {
+                    <textarea
+                      #codeEditor
+                      rows="9"
+                      [value]="currentCssValue()"
+                      (input)="onCssInput($event)"
+                      placeholder="Write pure CSS rules here (e.g., body { background-color: powderblue; }) — no HTML tags!"
+                      spellcheck="false"
+                      autocapitalize="off"
+                      autocomplete="off"
+                      class="w-full p-4 bg-slate-900 text-cyan-300 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y placeholder:text-slate-600"
+                    ></textarea>
+                  } @else {
+                    <textarea
+                      #codeEditor
+                      rows="9"
+                      [value]="currentCodeValue()"
+                      (input)="onCodeInput($event)"
+                      placeholder="Write your HTML code here..."
+                      spellcheck="false"
+                      autocapitalize="off"
+                      autocomplete="off"
+                      class="w-full p-4 bg-slate-900 text-amber-300 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y placeholder:text-slate-600"
+                    ></textarea>
+                  }
 
-                  <!-- Quick-Tap HTML Tag Toolbar (kid & mobile friendly) -->
+                  <!-- Quick-Tap Tag / CSS Toolbar (kid & mobile friendly) -->
                   <div class="px-3 py-2.5 bg-slate-950/80 border-t border-slate-800 space-y-1.5">
-                    <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                      Tap to insert HTML blocks:
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                      @for (tag of question.codeWrite.helperTags; track $index) {
-                        <button
-                          type="button"
-                          (click)="insertTagIntoEditor(tag)"
-                          class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-100 font-mono text-xs font-semibold border border-slate-700 hover:border-indigo-500 transition-colors cursor-pointer"
-                        >
-                          {{ tag }}
-                        </button>
-                      }
-                    </div>
+                    @if (question.codeWrite.supportsExternalCss && activeCodeTab() === 'css') {
+                      <div class="text-[10px] font-semibold text-cyan-300 uppercase tracking-wider">
+                        Tap to insert CSS rules into styles.css (no HTML tags):
+                      </div>
+                      <div class="flex flex-wrap gap-1.5">
+                        @for (cssBlock of (question.codeWrite.helperCssTags || []); track $index) {
+                          <button
+                            type="button"
+                            (click)="insertTagIntoEditor(cssBlock)"
+                            class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600 text-cyan-100 font-mono text-xs font-semibold border border-slate-700 hover:border-cyan-400 transition-colors cursor-pointer"
+                          >
+                            {{ cssBlock }}
+                          </button>
+                        }
+                      </div>
+                    } @else {
+                      <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                        Tap to insert HTML blocks:
+                      </div>
+                      <div class="flex flex-wrap gap-1.5">
+                        @for (tag of question.codeWrite.helperTags; track $index) {
+                          <button
+                            type="button"
+                            (click)="insertTagIntoEditor(tag)"
+                            class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-100 font-mono text-xs font-semibold border border-slate-700 hover:border-indigo-500 transition-colors cursor-pointer"
+                          >
+                            {{ tag }}
+                          </button>
+                        }
+                      </div>
+                    }
                   </div>
 
                 </div>
@@ -238,9 +301,37 @@ import { BrowserPreview, parseHtmlPreview } from '../../utils/html-preview';
                     }
                   </div>
 
+                  @if (question.codeWrite.supportsExternalCss || codeWritePreview().stylesheetHref || codeWritePreview().hasInternalStyleBlock) {
+                    <div
+                      class="px-3 py-1.5 border-b text-[11px] font-mono flex items-center gap-1.5"
+                      [class.bg-cyan-50]="codeWritePreview().isExternalCssApplied"
+                      [class.border-cyan-200]="codeWritePreview().isExternalCssApplied"
+                      [class.text-cyan-900]="codeWritePreview().isExternalCssApplied"
+                      [class.bg-indigo-50]="!codeWritePreview().isExternalCssApplied && codeWritePreview().hasInternalStyleBlock"
+                      [class.border-indigo-200]="!codeWritePreview().isExternalCssApplied && codeWritePreview().hasInternalStyleBlock"
+                      [class.text-indigo-900]="!codeWritePreview().isExternalCssApplied && codeWritePreview().hasInternalStyleBlock"
+                      [class.bg-amber-50]="!codeWritePreview().isExternalCssApplied && !codeWritePreview().hasInternalStyleBlock"
+                      [class.border-amber-200]="!codeWritePreview().isExternalCssApplied && !codeWritePreview().hasInternalStyleBlock"
+                      [class.text-amber-900]="!codeWritePreview().isExternalCssApplied && !codeWritePreview().hasInternalStyleBlock"
+                    >
+                      <mat-icon class="text-sm shrink-0">
+                        {{ codeWritePreview().isExternalCssApplied ? 'link' : (codeWritePreview().hasInternalStyleBlock ? 'style' : 'link_off') }}
+                      </mat-icon>
+                      @if (codeWritePreview().isExternalCssApplied) {
+                        <span class="truncate">Linked: {{ codeWritePreview().stylesheetHref }}</span>
+                      } @else if (codeWritePreview().hasInternalStyleBlock) {
+                        <span class="truncate">Internal &lt;style&gt; active in &lt;head&gt;</span>
+                      } @else if (codeWritePreview().stylesheetHref) {
+                        <span class="truncate">Link found ({{ codeWritePreview().stylesheetHref }}) — write CSS rules in styles.css</span>
+                      } @else {
+                        <span class="truncate">Not linked yet: add &lt;link rel="stylesheet" href="styles.css"&gt;</span>
+                      }
+                    </div>
+                  }
+
                   <!-- Rendered Output -->
                   <div
-                    class="p-5 flex-1 space-y-3 transition-colors"
+                    class="p-5 flex-1 space-y-3 transition-colors overflow-x-auto"
                     [style.background-color]="codeWritePreview().bodyStyle.backgroundColor || '#ffffff'"
                     [style.color]="codeWritePreview().bodyStyle.color || null"
                     [style.font-family]="codeWritePreview().bodyStyle.fontFamily || null"
@@ -250,13 +341,16 @@ import { BrowserPreview, parseHtmlPreview } from '../../utils/html-preview';
                     @if (codeWritePreview().hasOutput) {
                       @for (h of codeWritePreview().h1Items; track $index) {
                         <h1
-                          class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading leading-tight break-words transition-all"
+                          class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading leading-tight break-words transition-all max-w-full box-border"
                           [attr.title]="h.title || null"
                           [style.background-color]="h.style.backgroundColor || null"
                           [style.color]="h.style.color || null"
                           [style.font-family]="h.style.fontFamily || null"
                           [style.font-size]="h.style.fontSize || null"
                           [style.text-align]="h.style.textAlign || null"
+                          [style.border]="h.style.border || null"
+                          [style.padding]="h.style.padding || null"
+                          [style.margin]="h.style.margin || null"
                         >
                           {{ h.text }}
                         </h1>
@@ -264,13 +358,16 @@ import { BrowserPreview, parseHtmlPreview } from '../../utils/html-preview';
                       @for (p of codeWritePreview().pItems; track $index) {
                         <div class="space-y-1">
                           <p
-                            class="text-sm sm:text-base text-slate-700 leading-relaxed break-words transition-all"
+                            class="text-sm sm:text-base text-slate-700 leading-relaxed break-words transition-all max-w-full box-border"
                             [attr.title]="p.title || null"
                             [style.background-color]="p.style.backgroundColor || null"
                             [style.color]="p.style.color || null"
                             [style.font-family]="p.style.fontFamily || null"
                             [style.font-size]="p.style.fontSize || null"
                             [style.text-align]="p.style.textAlign || null"
+                            [style.border]="p.style.border || null"
+                            [style.padding]="p.style.padding || null"
+                            [style.margin]="p.style.margin || null"
                           >
                             {{ p.text }}
                           </p>
@@ -671,9 +768,14 @@ export class QuizPlayerComponent {
   readonly showHint = signal<boolean>(false);
   readonly incompleteWarning = signal<string | null>(null);
   readonly previewClickedUrl = signal<string | null>(null);
+  readonly activeCodeTab = signal<'html' | 'css'>('html');
 
   readonly editorFileName = computed(() => {
+    if (this.quizService.currentQuestion()?.codeWrite?.supportsExternalCss) {
+      return 'index.html';
+    }
     const id = this.quizService.selectedQuizId();
+    if (id === 'quiz7') return 'html_styles_css.html';
     if (id === 'quiz6') return 'html_attributes.html';
     if (id === 'quiz5') return 'html_styles.html';
     if (id === 'quiz4') return 'html_links.html';
@@ -696,13 +798,18 @@ export class QuizPlayerComponent {
     return this.quizService.userCodeAnswers()[idx] ?? '';
   });
 
+  readonly currentCssValue = computed(() => {
+    const idx = this.quizService.currentIndex();
+    return this.quizService.userCssAnswers()[idx] ?? '';
+  });
+
   readonly currentCodeFeedback = computed(() => {
     const idx = this.quizService.currentIndex();
     return this.quizService.codeFeedback()[idx] ?? null;
   });
 
   readonly codeWritePreview = computed<BrowserPreview>(() => {
-    return parseHtmlPreview(this.currentCodeValue());
+    return parseHtmlPreview(this.currentCodeValue(), this.currentCssValue());
   });
 
   readonly isCurrentVerified = computed(() => {
@@ -745,30 +852,55 @@ export class QuizPlayerComponent {
     this.quizService.updateCodeAnswer(target.value);
   }
 
+  onCssInput(event: Event): void {
+    this.incompleteWarning.set(null);
+    this.previewClickedUrl.set(null);
+    const target = event.target as HTMLTextAreaElement;
+    this.quizService.updateCssAnswer(target.value);
+  }
+
   insertTagIntoEditor(tag: string): void {
     this.incompleteWarning.set(null);
     this.previewClickedUrl.set(null);
+    const q = this.quizService.currentQuestion();
+    const editingCss = !!q?.codeWrite?.supportsExternalCss && this.activeCodeTab() === 'css';
     const textarea = this.codeEditorRef?.nativeElement;
-    const current = this.currentCodeValue();
+    const current = editingCss ? this.currentCssValue() : this.currentCodeValue();
     const isNewLineTag =
+      editingCss ||
       tag.startsWith('<!') ||
       tag.startsWith('<html') ||
+      tag.startsWith('<head') ||
+      tag.startsWith('<style') ||
+      tag.startsWith('<link') ||
       tag.startsWith('<body') ||
       tag.startsWith('<h1') ||
       tag.startsWith('<p') ||
       tag === '<img' ||
       tag === '<a' ||
+      tag === '</style>' ||
+      tag === '</head>' ||
       tag === '</body>' ||
       tag === '</html>';
     const isAttribute =
-      tag.startsWith('src=') ||
-      tag.startsWith('alt=') ||
-      tag.startsWith('width=') ||
-      tag.startsWith('height=') ||
-      tag.startsWith('href=') ||
-      tag.startsWith('style=') ||
-      tag.startsWith('lang=') ||
-      tag.startsWith('title=');
+      !editingCss &&
+      (tag.startsWith('src=') ||
+        tag.startsWith('alt=') ||
+        tag.startsWith('width=') ||
+        tag.startsWith('height=') ||
+        tag.startsWith('href=') ||
+        tag.startsWith('rel=') ||
+        tag.startsWith('style=') ||
+        tag.startsWith('lang=') ||
+        tag.startsWith('title='));
+
+    const applyUpdate = (nextVal: string) => {
+      if (editingCss) {
+        this.quizService.updateCssAnswer(nextVal);
+      } else {
+        this.quizService.updateCodeAnswer(nextVal);
+      }
+    };
 
     if (textarea) {
       const start = textarea.selectionStart ?? current.length;
@@ -778,11 +910,11 @@ export class QuizPlayerComponent {
       let prefix = '';
       if (isAttribute && before.length > 0 && !before.endsWith(' ') && !before.endsWith('\n') && !before.endsWith('<')) {
         prefix = ' ';
-      } else if (before.length > 0 && !before.endsWith('\n') && isNewLineTag && before.trim().endsWith('>')) {
+      } else if (before.length > 0 && !before.endsWith('\n') && isNewLineTag && (editingCss || before.trim().endsWith('>'))) {
         prefix = '\n';
       }
       const updated = `${before}${prefix}${tag}${after}`;
-      this.quizService.updateCodeAnswer(updated);
+      applyUpdate(updated);
 
       setTimeout(() => {
         textarea.focus();
@@ -797,13 +929,16 @@ export class QuizPlayerComponent {
         prefix = '\n';
       }
       const updated = `${current}${prefix}${tag}`;
-      this.quizService.updateCodeAnswer(updated);
+      applyUpdate(updated);
     }
   }
 
   resetStarterCode(): void {
     const q = this.quizService.currentQuestion();
-    if (q?.codeWrite) {
+    if (!q?.codeWrite) return;
+    if (q.codeWrite.supportsExternalCss && this.activeCodeTab() === 'css') {
+      this.quizService.updateCssAnswer(q.codeWrite.starterCss ?? '');
+    } else {
       this.quizService.updateCodeAnswer(q.codeWrite.starterCode);
     }
   }
@@ -832,12 +967,14 @@ export class QuizPlayerComponent {
   jumpTo(index: number): void {
     this.showHint.set(false);
     this.incompleteWarning.set(null);
+    this.activeCodeTab.set('html');
     this.quizService.goToQuestion(index);
   }
 
   onPrevClick(): void {
     this.showHint.set(false);
     this.incompleteWarning.set(null);
+    this.activeCodeTab.set('html');
     this.quizService.previousQuestion();
   }
 
@@ -845,12 +982,13 @@ export class QuizPlayerComponent {
     const q = this.quizService.currentQuestion();
     if (q?.questionType === 'code-write' && !this.quizService.questionSubmitted()[this.quizService.currentIndex()]) {
       // Auto-check code if they typed something before moving on
-      if (this.currentCodeValue().trim().length > 0) {
+      if (this.currentCodeValue().trim().length > 0 || this.currentCssValue().trim().length > 0) {
         this.quizService.checkCodeAnswer();
       }
     }
     this.showHint.set(false);
     this.incompleteWarning.set(null);
+    this.activeCodeTab.set('html');
     this.quizService.nextQuestion();
   }
 

@@ -1,6 +1,6 @@
 export type DifficultyLevel = 'level1' | 'level2' | 'level3';
 
-export type QuizId = 'quiz1' | 'quiz2' | 'quiz3' | 'quiz4' | 'quiz5' | 'quiz6';
+export type QuizId = 'quiz1' | 'quiz2' | 'quiz3' | 'quiz4' | 'quiz5' | 'quiz6' | 'quiz7';
 
 export type QuizCategoryMode = 'quiz' | 'typing';
 
@@ -58,6 +58,12 @@ export interface CodeValidationRule {
   starterCode: string;
   expectedCode: string;
   helperTags: string[];
+  supportsExternalCss?: boolean;
+  starterCss?: string;
+  expectedCss?: string;
+  helperCssTags?: string[];
+  requiredCssTokens?: string[];
+  forbiddenCssTokens?: string[];
 }
 
 export interface Question {
@@ -84,6 +90,8 @@ export interface QuizAnswer {
   correctIndex: number;
   submittedCode?: string;
   expectedCode?: string;
+  submittedCss?: string;
+  expectedCss?: string;
   isCorrect: boolean;
   explanation: string;
   topic: string;
@@ -250,6 +258,7 @@ export interface TeachingTinkerPreset {
   label: string;
   insight: string;
   code: string;
+  cssCode?: string;
 }
 
 export interface TeachingBreakItDemo {
@@ -257,12 +266,15 @@ export interface TeachingBreakItDemo {
   restoreLabel: string;
   bugName: string;
   brokenCode: string;
+  brokenCss?: string;
   whatBrokeExplanation: string;
 }
 
 export interface TeachingTinkerLab {
   introText: string;
   starterHtml: string;
+  supportsDualCssTabs?: boolean;
+  starterCss?: string;
   presets: TeachingTinkerPreset[];
   breakIt: TeachingBreakItDemo;
 }
@@ -297,7 +309,7 @@ export interface TeachingSessionSpec {
   quizId: QuizId;
   quizTitle: string;
   shortTitle: string;
-  accentTheme: 'indigo' | 'amber' | 'emerald' | 'sky' | 'rose' | 'violet';
+  accentTheme: 'indigo' | 'amber' | 'emerald' | 'sky' | 'rose' | 'violet' | 'cyan';
   icon: string;
   heroTagline: string;
   agePacks: Record<DifficultyLevel, AgeTeachingPack>;

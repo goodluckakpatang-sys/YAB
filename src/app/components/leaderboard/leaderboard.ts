@@ -119,6 +119,19 @@ import { QuizService } from '../../services/quiz';
             <mat-icon class="text-sm">tune</mat-icon>
             <span>Quiz 6: HTML Attributes</span>
           </button>
+
+          <button
+            type="button"
+            (click)="quizService.fetchLeaderboard(quizService.selectedLeaderboardFilter(), 'quiz7')"
+            class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5"
+            [class.bg-white]="quizService.selectedLeaderboardQuizFilter() === 'quiz7'"
+            [class.text-cyan-950]="quizService.selectedLeaderboardQuizFilter() === 'quiz7'"
+            [class.shadow-sm]="quizService.selectedLeaderboardQuizFilter() === 'quiz7'"
+            [class.text-indigo-700]="quizService.selectedLeaderboardQuizFilter() !== 'quiz7'"
+          >
+            <mat-icon class="text-sm">style</mat-icon>
+            <span>Quiz 7: HTML Styles - CSS</span>
+          </button>
         </div>
 
         <!-- Age Track Filter -->
@@ -350,12 +363,13 @@ import { QuizService } from '../../services/quiz';
                     <td class="py-4 px-4 sm:px-6 text-xs text-slate-600">
                       <div class="font-semibold text-slate-800">{{ entry.levelName }} · {{ entry.studentClass }}</div>
                       <div class="text-[11px] font-medium mt-0.5"
+                        [class.text-cyan-700]="entry.quizId === 'quiz7'"
                         [class.text-violet-700]="entry.quizId === 'quiz6'"
                         [class.text-rose-700]="entry.quizId === 'quiz5'"
                         [class.text-sky-700]="entry.quizId === 'quiz4'"
                         [class.text-emerald-700]="entry.quizId === 'quiz3'"
                         [class.text-purple-700]="entry.quizId === 'quiz2'"
-                        [class.text-indigo-700]="entry.quizId !== 'quiz2' && entry.quizId !== 'quiz3' && entry.quizId !== 'quiz4' && entry.quizId !== 'quiz5' && entry.quizId !== 'quiz6'"
+                        [class.text-indigo-700]="entry.quizId !== 'quiz2' && entry.quizId !== 'quiz3' && entry.quizId !== 'quiz4' && entry.quizId !== 'quiz5' && entry.quizId !== 'quiz6' && entry.quizId !== 'quiz7'"
                       >
                         {{ entry.quizTitle || 'Quiz 1: HTML Foundations' }}
                       </div>

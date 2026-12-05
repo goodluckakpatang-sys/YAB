@@ -77,9 +77,9 @@ type TeachingStage = 1 | 2 | 3 | 4;
           </div>
         </div>
 
-        <!-- Quiz 1-6 Module Tabs -->
+        <!-- Quiz 1-7 Module Tabs -->
         <div class="pt-4 border-t border-slate-100">
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
             @for (qId of quizOrder; track qId) {
               <button
                 type="button"
@@ -333,20 +333,63 @@ type TeachingStage = 1 | 2 | 3 | 4;
                   </div>
                 }
 
-                <!-- Live Editable HTML Code Box -->
+                <!-- Live Editable HTML (+ Dual CSS Tab when supported) Code Box -->
                 <div class="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden shadow-md">
-                  <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                    <span class="font-mono font-bold text-amber-300">tinker_lab.html</span>
-                    <span>Edit code directly below</span>
+                  <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                    @if (currentPack().tinkerLab.supportsDualCssTabs) {
+                      <div class="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          (click)="activeTinkerTab.set('html')"
+                          class="px-2.5 py-1 rounded-lg font-mono font-bold text-xs transition-colors cursor-pointer flex items-center gap-1"
+                          [class.bg-amber-400]="activeTinkerTab() === 'html'"
+                          [class.text-slate-950]="activeTinkerTab() === 'html'"
+                          [class.bg-slate-800]="activeTinkerTab() !== 'html'"
+                          [class.text-slate-300]="activeTinkerTab() !== 'html'"
+                        >
+                          <mat-icon class="text-xs">code</mat-icon>
+                          <span>index.html</span>
+                        </button>
+                        <button
+                          type="button"
+                          (click)="activeTinkerTab.set('css')"
+                          class="px-2.5 py-1 rounded-lg font-mono font-bold text-xs transition-colors cursor-pointer flex items-center gap-1"
+                          [class.bg-cyan-400]="activeTinkerTab() === 'css'"
+                          [class.text-slate-950]="activeTinkerTab() === 'css'"
+                          [class.bg-slate-800]="activeTinkerTab() !== 'css'"
+                          [class.text-slate-300]="activeTinkerTab() !== 'css'"
+                        >
+                          <mat-icon class="text-xs">style</mat-icon>
+                          <span>styles.css</span>
+                        </button>
+                      </div>
+                      <span class="text-[11px] font-medium text-slate-400">
+                        {{ activeTinkerTab() === 'css' ? 'Pure CSS only (no HTML tags)' : 'Link styles.css inside the head section' }}
+                      </span>
+                    } @else {
+                      <span class="font-mono font-bold text-amber-300">tinker_lab.html</span>
+                      <span>Edit code directly below</span>
+                    }
                   </div>
-                  <textarea
-                    rows="10"
-                    [value]="tinkerCode()"
-                    (input)="onTinkerInput($event)"
-                    aria-label="Live HTML Tinker Editor"
-                    spellcheck="false"
-                    class="w-full p-4 bg-slate-950 text-emerald-300 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y"
-                  ></textarea>
+                  @if (currentPack().tinkerLab.supportsDualCssTabs && activeTinkerTab() === 'css') {
+                    <textarea
+                      rows="10"
+                      [value]="tinkerCss()"
+                      (input)="onTinkerCssInput($event)"
+                      aria-label="Live External CSS Tinker Editor"
+                      spellcheck="false"
+                      class="w-full p-4 bg-slate-950 text-cyan-300 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y"
+                    ></textarea>
+                  } @else {
+                    <textarea
+                      rows="10"
+                      [value]="tinkerCode()"
+                      (input)="onTinkerInput($event)"
+                      aria-label="Live HTML Tinker Editor"
+                      spellcheck="false"
+                      class="w-full p-4 bg-slate-950 text-emerald-300 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y"
+                    ></textarea>
+                  }
                 </div>
               </div>
 
@@ -379,9 +422,30 @@ type TeachingStage = 1 | 2 | 3 | 4;
                     }
                   </div>
 
+                  @if (currentPack().tinkerLab.supportsDualCssTabs) {
+                    <div
+                      class="px-3.5 py-1.5 border-b text-[11px] font-mono flex items-center gap-1.5"
+                      [class.bg-cyan-50]="tinkerPreview().isExternalCssApplied"
+                      [class.border-cyan-200]="tinkerPreview().isExternalCssApplied"
+                      [class.text-cyan-900]="tinkerPreview().isExternalCssApplied"
+                      [class.bg-amber-50]="!tinkerPreview().isExternalCssApplied"
+                      [class.border-amber-200]="!tinkerPreview().isExternalCssApplied"
+                      [class.text-amber-900]="!tinkerPreview().isExternalCssApplied"
+                    >
+                      <mat-icon class="text-sm shrink-0">{{ tinkerPreview().isExternalCssApplied ? 'link' : 'link_off' }}</mat-icon>
+                      @if (tinkerPreview().isExternalCssApplied) {
+                        <span class="truncate">External CSS Linked: {{ tinkerPreview().stylesheetHref }}</span>
+                      } @else if (tinkerPreview().stylesheetHref) {
+                        <span class="truncate">Link "{{ tinkerPreview().stylesheetHref }}" found — use .css + rules in styles.css</span>
+                      } @else {
+                        <span class="truncate">Stylesheet unlinked — add &lt;link rel="stylesheet" href="styles.css"&gt; in &lt;head&gt;</span>
+                      }
+                    </div>
+                  }
+
                   <!-- Rendered Browser Canvas -->
                   <div
-                    class="p-6 min-h-[290px] transition-colors space-y-4"
+                    class="p-6 min-h-[290px] transition-colors space-y-4 overflow-x-auto"
                     [style.backgroundColor]="tinkerPreview().bodyStyle.backgroundColor || '#ffffff'"
                     [style.color]="tinkerPreview().bodyStyle.color || '#0f172a'"
                     [style.fontFamily]="tinkerPreview().bodyStyle.fontFamily || null"
@@ -397,13 +461,16 @@ type TeachingStage = 1 | 2 | 3 | 4;
                     } @else {
                       @for (h of tinkerPreview().h1Items; track $index) {
                         <h1
-                          class="text-2xl sm:text-3xl font-extrabold leading-tight"
+                          class="text-2xl sm:text-3xl font-extrabold leading-tight max-w-full box-border"
                           [attr.title]="h.title || null"
                           [style.color]="h.style.color || null"
                           [style.backgroundColor]="h.style.backgroundColor || null"
                           [style.fontFamily]="h.style.fontFamily || null"
                           [style.fontSize]="h.style.fontSize || null"
                           [style.textAlign]="h.style.textAlign || null"
+                          [style.border]="h.style.border || null"
+                          [style.padding]="h.style.padding || null"
+                          [style.margin]="h.style.margin || null"
                         >
                           {{ h.text }}
                         </h1>
@@ -411,13 +478,16 @@ type TeachingStage = 1 | 2 | 3 | 4;
 
                       @for (h2 of tinkerPreview().h2Items; track $index) {
                         <h2
-                          class="text-lg sm:text-xl font-bold leading-snug"
+                          class="text-lg sm:text-xl font-bold leading-snug max-w-full box-border"
                           [attr.title]="h2.title || null"
                           [style.color]="h2.style.color || null"
                           [style.backgroundColor]="h2.style.backgroundColor || null"
                           [style.fontFamily]="h2.style.fontFamily || null"
                           [style.fontSize]="h2.style.fontSize || null"
                           [style.textAlign]="h2.style.textAlign || null"
+                          [style.border]="h2.style.border || null"
+                          [style.padding]="h2.style.padding || null"
+                          [style.margin]="h2.style.margin || null"
                         >
                           {{ h2.text }}
                         </h2>
@@ -425,13 +495,16 @@ type TeachingStage = 1 | 2 | 3 | 4;
 
                       @for (p of tinkerPreview().pItems; track $index) {
                         <p
-                          class="text-sm sm:text-base leading-relaxed"
+                          class="text-sm sm:text-base leading-relaxed max-w-full box-border"
                           [attr.title]="p.title || null"
                           [style.color]="p.style.color || null"
                           [style.backgroundColor]="p.style.backgroundColor || null"
                           [style.fontFamily]="p.style.fontFamily || null"
                           [style.fontSize]="p.style.fontSize || null"
                           [style.textAlign]="p.style.textAlign || null"
+                          [style.border]="p.style.border || null"
+                          [style.padding]="p.style.padding || null"
+                          [style.margin]="p.style.margin || null"
                         >
                           {{ p.text }}
                           @if (p.title) {
@@ -831,6 +904,8 @@ export class TeachingStudioComponent implements OnInit {
 
   readonly activeStage = signal<TeachingStage>(1);
   readonly tinkerCode = signal<string>('');
+  readonly tinkerCss = signal<string>('');
+  readonly activeTinkerTab = signal<'html' | 'css'>('html');
   readonly activePresetId = signal<string | null>(null);
   readonly breakItActive = signal<boolean>(false);
 
@@ -851,7 +926,7 @@ export class TeachingStudioComponent implements OnInit {
   });
 
   readonly tinkerPreview = computed<BrowserPreview>(() => {
-    return parseHtmlPreview(this.tinkerCode());
+    return parseHtmlPreview(this.tinkerCode(), this.tinkerCss());
   });
 
   readonly activePresetInsight = computed<string | null>(() => {
@@ -897,6 +972,8 @@ export class TeachingStudioComponent implements OnInit {
   private syncPackState(): void {
     const pack = this.currentPack();
     this.tinkerCode.set(pack.tinkerLab.starterHtml);
+    this.tinkerCss.set(pack.tinkerLab.starterCss ?? '');
+    this.activeTinkerTab.set('html');
     this.activePresetId.set(null);
     this.breakItActive.set(false);
 
@@ -910,11 +987,13 @@ export class TeachingStudioComponent implements OnInit {
   }
 
   applyTinkerPreset(presetId: string): void {
-    const found = this.currentPack().tinkerLab.presets.find((p) => p.id === presetId);
+    const pack = this.currentPack();
+    const found = pack.tinkerLab.presets.find((p) => p.id === presetId);
     if (!found) return;
     this.breakItActive.set(false);
     this.activePresetId.set(presetId);
     this.tinkerCode.set(found.code);
+    this.tinkerCss.set(found.cssCode ?? pack.tinkerLab.starterCss ?? '');
   }
 
   toggleBreakIt(): void {
@@ -923,22 +1002,36 @@ export class TeachingStudioComponent implements OnInit {
       this.breakItActive.set(false);
       const preset = pack.tinkerLab.presets.find((p) => p.id === this.activePresetId());
       this.tinkerCode.set(preset ? preset.code : pack.tinkerLab.starterHtml);
+      this.tinkerCss.set(preset?.cssCode ?? pack.tinkerLab.starterCss ?? '');
     } else {
       this.breakItActive.set(true);
       this.tinkerCode.set(pack.tinkerLab.breakIt.brokenCode);
+      if (pack.tinkerLab.breakIt.brokenCss !== undefined) {
+        this.tinkerCss.set(pack.tinkerLab.breakIt.brokenCss);
+      }
     }
   }
 
   resetTinkerCode(): void {
+    const pack = this.currentPack();
     this.breakItActive.set(false);
     this.activePresetId.set(null);
-    this.tinkerCode.set(this.currentPack().tinkerLab.starterHtml);
+    this.activeTinkerTab.set('html');
+    this.tinkerCode.set(pack.tinkerLab.starterHtml);
+    this.tinkerCss.set(pack.tinkerLab.starterCss ?? '');
   }
 
   onTinkerInput(event: Event): void {
     const target = event.target as HTMLTextAreaElement | null;
     if (target) {
       this.tinkerCode.set(target.value);
+    }
+  }
+
+  onTinkerCssInput(event: Event): void {
+    const target = event.target as HTMLTextAreaElement | null;
+    if (target) {
+      this.tinkerCss.set(target.value);
     }
   }
 

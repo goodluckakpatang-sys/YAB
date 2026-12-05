@@ -432,5 +432,72 @@ export const TYPING_DRILLS_BY_QUIZ: Record<QuizId, TypingDrill[]> = {
       instruction: 'Master lang, style, title, href, src, alt, width, and height in one complete webpage!',
       code: '<!DOCTYPE html>\n<html lang="en">\n<body>\n<p style="color:red;" title="I\'m a tooltip">This is a red paragraph.</p>\n<a href="https://www.w3schools.com">Visit W3Schools</a>\n<img src="img_girl.jpg" alt="Girl with a jacket" width="500" height="600">\n</body>\n</html>'
     }
+  ],
+  quiz7: [
+    {
+      id: 't-q7-l1-1',
+      quizId: 'quiz7',
+      level: 1,
+      title: 'Inline CSS Color',
+      instruction: 'Type an inline CSS heading and paragraph using the style attribute.',
+      code: '<h1 style="color:blue;">A Blue Heading</h1>\n<p style="color:red;">A red paragraph.</p>'
+    },
+    {
+      id: 't-q7-l1-2',
+      quizId: 'quiz7',
+      level: 1,
+      title: 'Link External Stylesheet',
+      instruction: 'Practice typing the <link> tag that connects an external styles.css file.',
+      code: '<link rel="stylesheet" href="styles.css">'
+    },
+    {
+      id: 't-q7-l2-1',
+      quizId: 'quiz7',
+      level: 2,
+      title: 'CSS Border & Padding',
+      instruction: 'Type a pure CSS rule adding a border and inner padding space.',
+      code: 'p {\n  border: 2px solid powderblue;\n  padding: 30px;\n}'
+    },
+    {
+      id: 't-q7-l2-2',
+      quizId: 'quiz7',
+      level: 2,
+      title: 'CSS Border & Margin',
+      instruction: 'Type a CSS rule combining border and outer margin space.',
+      code: 'p {\n  border: 2px solid powderblue;\n  margin: 50px;\n}'
+    },
+    {
+      id: 't-q7-l3-1',
+      quizId: 'quiz7',
+      level: 3,
+      title: 'Internal CSS in <head>',
+      instruction: 'Type an Internal <style> block inside <head> styling body, h1, and p.',
+      code: '<!DOCTYPE html>\n<html>\n<head>\n<style>\nbody {background-color: powderblue;}\nh1 {color: blue;}\np {color: red;}\n</style>\n</head>\n<body>\n<h1>This is a heading</h1>\n<p>This is a paragraph.</p>\n</body>\n</html>'
+    },
+    {
+      id: 't-q7-l3-2',
+      quizId: 'quiz7',
+      level: 3,
+      title: 'Fonts & Percentage Sizes',
+      instruction: 'Combine color, font-family, and font-size inside a <style> block.',
+      code: 'h1 {\n  color: blue;\n  font-family: verdana;\n  font-size: 300%;\n}\np {\n  color: red;\n  font-family: courier;\n  font-size: 160%;\n}'
+    },
+    {
+      id: 't-q7-l4-1',
+      quizId: 'quiz7',
+      level: 4,
+      title: 'Folder-Relative CSS Link',
+      instruction: 'Type a complete HTML page linking to /html/styles.css inside <head>.',
+      code: '<!DOCTYPE html>\n<html>\n<head>\n  <link rel="stylesheet" href="/html/styles.css">\n</head>\n<body>\n<h1>External CSS Page</h1>\n<p>Linked from /html/styles.css</p>\n</body>\n</html>'
+    },
+    {
+      id: 't-q7-l4-2',
+      quizId: 'quiz7',
+      level: 4,
+      title: 'Pure External styles.css',
+      instruction: 'Master pure CSS syntax without HTML tags: body, h1, and full Box Model paragraph rules!',
+      code: 'body {\n  background-color: powderblue;\n}\nh1 {\n  color: blue;\n  font-family: verdana;\n}\np {\n  color: red;\n  border: 2px solid powderblue;\n  padding: 30px;\n  margin: 50px;\n}'
+    }
   ]
 };
+

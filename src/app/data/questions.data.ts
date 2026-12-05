@@ -48,6 +48,14 @@ export const QUIZ_CATALOG: Record<QuizId, QuizMeta> = {
     subtitle: 'href, src, alt, width, height, style, lang & title',
     description: 'Master HTML attributes in start tags—including links, relative vs absolute URLs, image sizing, tooltips, language codes, and quoting best practices!',
     badgeText: 'Attributes Mastery Studio'
+  },
+  quiz7: {
+    id: 'quiz7',
+    title: 'HTML Styles – CSS',
+    shortTitle: 'Quiz 7: HTML Styles - CSS',
+    subtitle: 'Inline, Internal <style>, External <link>, Border, Padding & Margin',
+    description: 'Master Cascading Style Sheets (CSS): Inline style, Internal <style> in <head>, External styles.css with <link>, cascading inheritance, fonts, borders, padding, and margin!',
+    badgeText: 'Dual-Tab CSS Studio'
   }
 };
 
@@ -2846,6 +2854,473 @@ export const QUIZ6_LEVEL_3_QUESTIONS: Question[] = [
     explanation: 'Grandmaster of HTML Attributes! You used lang, style, title, href, src, alt, width, and height cleanly in one complete HTML5 page!'
   }
 ];
+
+// ============================================================================
+// QUIZ 7: HTML STYLES - CSS (Inline, Internal <style>, External <link> & Box Model)
+// ============================================================================
+
+export const QUIZ7_LEVEL_1_QUESTIONS: Question[] = [
+  {
+    id: 7101,
+    curriculumTopic: 'What is CSS?',
+    text: 'What does CSS stand for?',
+    scenario: 'CSS is the magic paintbox that formats colors, fonts, and spacing on a webpage!',
+    options: [
+      'Cascading Style Sheets',
+      'Computer Super Screen',
+      'Colorful Story Stickers'
+    ],
+    correctIndex: 0,
+    explanation: 'CSS stands for Cascading Style Sheets! It controls colors, fonts, text sizes, borders, and layout across webpages.'
+  },
+  {
+    id: 7102,
+    curriculumTopic: 'What Does "Cascading" Mean?',
+    text: 'If you set text color to "blue" on <body>, what happens to headings and paragraphs inside <body>?',
+    options: [
+      'They also turn blue unless you give them a different color',
+      'They disappear from the screen',
+      'Only the first letter turns blue'
+    ],
+    correctIndex: 0,
+    explanation: 'Cascading means styles on a parent element (like <body>) pass down to child elements inside it, unless you specify another style!'
+  },
+  {
+    id: 7103,
+    curriculumTopic: '3 Ways to Add CSS',
+    text: 'Which attribute lets you add Inline CSS directly inside one HTML start tag?',
+    options: [
+      'style',
+      'paint',
+      'font'
+    ],
+    correctIndex: 0,
+    explanation: 'Inline CSS uses the style="..." attribute inside a single HTML start tag, like <h1 style="color:blue;">!'
+  },
+  {
+    id: 7104,
+    curriculumTopic: 'Internal CSS with <style>',
+    questionType: 'code-fill',
+    text: 'Choose the right tag to define Internal CSS inside the <head> section!',
+    codeFillBefore: '<head>\n  ',
+    codeFillAfter: '\n    body { background-color: powderblue; }\n  </style>\n</head>',
+    options: [
+      '<style>',
+      '<css>',
+      '<paint>'
+    ],
+    correctIndex: 0,
+    explanation: 'Internal CSS lives inside a <style> element placed in the <head> section of an HTML page!'
+  },
+  {
+    id: 7105,
+    curriculumTopic: 'External CSS with <link>',
+    questionType: 'code-fill',
+    text: 'Which HTML tag connects your webpage to an external CSS file named styles.css?',
+    codeFillBefore: '<head>\n  ',
+    codeFillAfter: '\n</head>',
+    options: [
+      '<link rel="stylesheet" href="styles.css">',
+      '<a href="styles.css">styles</a>',
+      '<img src="styles.css">'
+    ],
+    correctIndex: 0,
+    explanation: 'The <link rel="stylesheet" href="styles.css"> tag inside <head> connects an external .css stylesheet!'
+  },
+  {
+    id: 7106,
+    curriculumTopic: 'CSS Border Property',
+    text: 'Which CSS property draws a box line around a paragraph or heading?',
+    codeSnippet: 'p {\n  border: 2px solid powderblue;\n}',
+    options: [
+      'border',
+      'frame-line',
+      'box-paint'
+    ],
+    correctIndex: 0,
+    explanation: 'The CSS border property draws a border (like 2px solid powderblue) around almost any HTML element!'
+  },
+  {
+    id: 7107,
+    curriculumTopic: 'CSS Padding vs Margin',
+    text: 'Which CSS property adds breathing space INSIDE the border (between the text and the border)?',
+    options: [
+      'padding',
+      'margin',
+      'font-size'
+    ],
+    correctIndex: 0,
+    explanation: 'Padding is the cushion of space INSIDE the border, keeping text from touching the border line!'
+  },
+  {
+    id: 7108,
+    curriculumTopic: 'CSS Margin Property',
+    text: 'Which CSS property adds empty space OUTSIDE the border?',
+    options: [
+      'margin',
+      'padding',
+      'color'
+    ],
+    correctIndex: 0,
+    explanation: 'Margin pushes other elements away by adding space OUTSIDE the border!'
+  },
+  {
+    id: 7109,
+    curriculumTopic: 'Writing Inline & Internal CSS',
+    questionType: 'code-write',
+    text: 'Make the <h1> blue and the <p> red using Internal CSS inside <head><style>...</style></head>!',
+    scenario: 'Add h1 { color: blue; } and p { color: red; } inside the <style> block.',
+    codeWrite: {
+      requiredTokens: ['<head>', '<style>', 'h1', 'color:blue', 'p', 'color:red', '</style>', '</head>', '<h1>', '<p>'],
+      orderedTokens: ['<head>', '<style>', '</style>', '</head>', '<body>', '</body>'],
+      forbiddenTokens: ['text-color:', '<css>'],
+      hint: '<head>\n<style>\nh1 { color: blue; }\np { color: red; }\n</style>\n</head>\n<body>\n<h1>This is a heading</h1>\n<p>This is a paragraph.</p>\n</body>',
+      starterCode: '<!DOCTYPE html>\n<html>\n<head>\n<style>\n\n</style>\n</head>\n<body>\n<h1>This is a heading</h1>\n<p>This is a paragraph.</p>\n</body>\n</html>',
+      expectedCode: '<!DOCTYPE html>\n<html>\n<head>\n<style>\nh1 { color: blue; }\np { color: red; }\n</style>\n</head>\n<body>\n<h1>This is a heading</h1>\n<p>This is a paragraph.</p>\n</body>\n</html>',
+      helperTags: ['h1 { color: blue; }', 'p { color: red; }', 'body { background-color: powderblue; }']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Super job! Internal CSS inside <head><style> colors every <h1> and <p> on the page at once!'
+  },
+  {
+    id: 7110,
+    curriculumTopic: 'Dual-Tab External Stylesheet Lab',
+    questionType: 'code-write',
+    text: 'Link styles.css inside <head>, then open the styles.css tab to give body a powderblue background and h1 blue text!',
+    scenario: 'Use <link rel="stylesheet" href="styles.css"> in index.html, and pure CSS (no HTML tags!) in styles.css.',
+    codeWrite: {
+      supportsExternalCss: true,
+      requiredTokens: ['<head>', '<link', 'rel="stylesheet"', 'href="styles.css"', '</head>', '<h1>'],
+      orderedTokens: ['<head>', '<link', '</head>', '<body>', '</body>'],
+      forbiddenTokens: ['</link>'],
+      hint: 'In index.html inside <head>: <link rel="stylesheet" href="styles.css">\nIn styles.css: body { background-color: powderblue; } h1 { color: blue; }',
+      starterCode: '<!DOCTYPE html>\n<html>\n<head>\n  \n</head>\n<body>\n<h1>My CSS Page</h1>\n<p>Styles come from styles.css!</p>\n</body>\n</html>',
+      expectedCode: '<!DOCTYPE html>\n<html>\n<head>\n  <link rel="stylesheet" href="styles.css">\n</head>\n<body>\n<h1>My CSS Page</h1>\n<p>Styles come from styles.css!</p>\n</body>\n</html>',
+      helperTags: ['<link rel="stylesheet" href="styles.css">'],
+      starterCss: 'body {\n  \n}\nh1 {\n  \n}',
+      expectedCss: 'body {\n  background-color: powderblue;\n}\nh1 {\n  color: blue;\n}',
+      helperCssTags: ['background-color: powderblue;', 'color: blue;', 'color: red;'],
+      requiredCssTokens: ['body{', 'background-color:powderblue', 'h1{', 'color:blue'],
+      forbiddenCssTokens: ['<style>', '<head>', '<h1>']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Awesome! Connecting index.html to styles.css with <link> styles your page cleanly from an external file!'
+  }
+];
+
+export const QUIZ7_LEVEL_2_QUESTIONS: Question[] = [
+  {
+    id: 7201,
+    curriculumTopic: 'Why Use CSS?',
+    text: 'Why does CSS save web designers a lot of work on big websites?',
+    options: [
+      'One external CSS file can control the layout and colors of many HTML pages at once',
+      'CSS automatically writes your school essays for you',
+      'CSS replaces HTML tags so you never need <h1> or <p>'
+    ],
+    correctIndex: 0,
+    explanation: 'With an external style sheet, changing one .css file updates the look of an entire multi-page website instantly!'
+  },
+  {
+    id: 7202,
+    curriculumTopic: 'Three Ways to Insert CSS',
+    text: 'Which list correctly names the 3 ways CSS can be added to HTML documents?',
+    options: [
+      'Inline (style attribute), Internal (<style> in <head>), and External (<link> to a .css file)',
+      'Header, Footer, and Body tags',
+      'Font, Margin, and Border tags'
+    ],
+    correctIndex: 0,
+    explanation: 'CSS is added via Inline style attributes, an Internal <style> element in <head>, or an External <link> to a .css stylesheet!'
+  },
+  {
+    id: 7203,
+    curriculumTopic: 'External .css File Rule',
+    text: 'What should NEVER be placed inside an external "styles.css" file?',
+    codeSnippet: 'body {\n  background-color: powderblue;\n}\nh1 {\n  color: blue;\n}',
+    options: [
+      'Any HTML code or tags like <style> or <h1>',
+      'Curly braces { } and semicolons ;',
+      'Color names like powderblue or red'
+    ],
+    correctIndex: 0,
+    explanation: 'An external style sheet must NOT contain any HTML tags—only pure CSS selectors, properties, and values saved with a .css extension!'
+  },
+  {
+    id: 7204,
+    curriculumTopic: 'CSS Cascade Behavior',
+    text: 'If body has color: blue; and p has color: red;, what color will a <p> paragraph be?',
+    options: [
+      'Red, because the more specific <p> rule overrides the inherited body color',
+      'Blue, because body always blocks <p>',
+      'Purple, because blue and red mix together'
+    ],
+    correctIndex: 0,
+    explanation: 'Parent styles cascade down to children unless you specify something else—so p { color: red; } overrides body color for paragraphs!'
+  },
+  {
+    id: 7205,
+    curriculumTopic: 'Internal CSS Placement',
+    questionType: 'code-fill',
+    text: 'Where inside an HTML page should both <style> and <link> elements be stored?',
+    codeFillBefore: '<!DOCTYPE html>\n<html>\n',
+    codeFillAfter: '\n  <link rel="stylesheet" href="styles.css">\n</head>',
+    options: [
+      '<head>',
+      '<footer>',
+      '<img>'
+    ],
+    correctIndex: 0,
+    explanation: 'Both internal <style> and external <link> elements belong inside the <head> section of an HTML document!'
+  },
+  {
+    id: 7206,
+    curriculumTopic: 'CSS Fonts & Sizes',
+    questionType: 'code-fill',
+    text: 'Fill in the CSS property that makes heading text 300% larger inside <style>:',
+    codeFillBefore: 'h1 {\n  color: blue;\n  font-family: verdana;\n  ',
+    codeFillAfter: ': 300%;\n}',
+    options: [
+      'font-size',
+      'text-zoom',
+      'letter-height'
+    ],
+    correctIndex: 0,
+    explanation: 'The CSS font-size property sets text size (e.g. font-size: 300%;), while font-family sets the typeface!'
+  },
+  {
+    id: 7207,
+    curriculumTopic: 'CSS Padding vs Margin',
+    text: 'Compare padding: 30px; and margin: 50px; on a paragraph with a border. What is the difference?',
+    codeSnippet: 'p {\n  border: 2px solid powderblue;\n  padding: 30px;\n  margin: 50px;\n}',
+    options: [
+      'padding adds 30px inside the border; margin adds 50px outside the border',
+      'margin makes text bigger; padding changes text color',
+      'Both properties delete the border'
+    ],
+    correctIndex: 0,
+    explanation: 'Padding creates space between the text and the border (inside), while margin creates space outside the border!'
+  },
+  {
+    id: 7208,
+    curriculumTopic: 'External CSS Folder Paths',
+    text: 'Which <link> tag loads "styles.css" from the "/html/" folder on the current website?',
+    options: [
+      '<link rel="stylesheet" href="/html/styles.css">',
+      '<link rel="stylesheet" href="https://styles.css">',
+      '<style src="/html/styles.css">'
+    ],
+    correctIndex: 0,
+    explanation: 'Starting href with "/html/styles.css" links to the stylesheet inside the html folder of your current website!'
+  },
+  {
+    id: 7209,
+    curriculumTopic: 'Internal CSS Practice',
+    questionType: 'code-write',
+    text: 'Inside <head><style>, style body with background-color: powderblue;, h1 with color: blue; and font-family: verdana;, and p with color: red;!',
+    codeWrite: {
+      requiredTokens: ['<head>', '<style>', 'body', 'background-color:powderblue', 'h1', 'color:blue', 'font-family:verdana', 'p', 'color:red', '</style>', '</head>'],
+      orderedTokens: ['<head>', '<style>', '</style>', '</head>', '<body>', '</body>'],
+      forbiddenTokens: ['text-color:', 'font:'],
+      hint: '<head>\n<style>\nbody { background-color: powderblue; }\nh1 { color: blue; font-family: verdana; }\np { color: red; }\n</style>\n</head>',
+      starterCode: '<!DOCTYPE html>\n<html>\n<head>\n<style>\n\n</style>\n</head>\n<body>\n<h1>Styled Heading</h1>\n<p>Styled paragraph.</p>\n</body>\n</html>',
+      expectedCode: '<!DOCTYPE html>\n<html>\n<head>\n<style>\nbody { background-color: powderblue; }\nh1 { color: blue; font-family: verdana; }\np { color: red; }\n</style>\n</head>\n<body>\n<h1>Styled Heading</h1>\n<p>Styled paragraph.</p>\n</body>\n</html>',
+      helperTags: ['body { background-color: powderblue; }', 'h1 { color: blue; font-family: verdana; }', 'p { color: red; }']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Clean internal CSS! You styled the whole page and multiple tags neatly inside <head><style>.'
+  },
+  {
+    id: 7210,
+    curriculumTopic: 'Dual-Tab External CSS & Box Model',
+    questionType: 'code-write',
+    text: 'Link styles.css in index.html, then switch to styles.css and give p a border of 2px solid powderblue, padding of 30px, and margin of 50px!',
+    scenario: 'Observe how border, inner padding, and outer margin change the paragraph box in the live preview!',
+    codeWrite: {
+      supportsExternalCss: true,
+      requiredTokens: ['<head>', '<link', 'rel="stylesheet"', 'href="styles.css"', '</head>', '<p>'],
+      orderedTokens: ['<head>', '<link', '</head>', '<body>', '</body>'],
+      forbiddenTokens: ['</link>'],
+      hint: 'In index.html inside <head>: <link rel="stylesheet" href="styles.css">\nIn styles.css: p { border: 2px solid powderblue; padding: 30px; margin: 50px; }',
+      starterCode: '<!DOCTYPE html>\n<html>\n<head>\n  \n</head>\n<body>\n<h1>Box Model Lesson</h1>\n<p>This paragraph has border, padding, and margin!</p>\n</body>\n</html>',
+      expectedCode: '<!DOCTYPE html>\n<html>\n<head>\n  <link rel="stylesheet" href="styles.css">\n</head>\n<body>\n<h1>Box Model Lesson</h1>\n<p>This paragraph has border, padding, and margin!</p>\n</body>\n</html>',
+      helperTags: ['<link rel="stylesheet" href="styles.css">'],
+      starterCss: 'p {\n  \n}',
+      expectedCss: 'p {\n  border: 2px solid powderblue;\n  padding: 30px;\n  margin: 50px;\n}',
+      helperCssTags: ['border: 2px solid powderblue;', 'padding: 30px;', 'margin: 50px;'],
+      requiredCssTokens: ['p{', 'border:2px solid powderblue', 'padding:30px', 'margin:50px'],
+      forbiddenCssTokens: ['<style>', '<p>', '<head>']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Spot on! You linked styles.css and applied border, padding (inside), and margin (outside) using pure CSS!'
+  }
+];
+
+export const QUIZ7_LEVEL_3_QUESTIONS: Question[] = [
+  {
+    id: 7301,
+    curriculumTopic: 'CSS Inheritance & Cascading',
+    text: 'Why is CSS called "Cascading" Style Sheets?',
+    options: [
+      'A style applied to a parent element cascades down to child elements unless overridden by a child rule',
+      'CSS files must always scroll vertically like a waterfall',
+      'Every element ignores its parent element styles completely'
+    ],
+    correctIndex: 0,
+    explanation: 'Cascading means parent rules (like body { color: blue; }) flow down to child elements unless a more specific rule overrides them.'
+  },
+  {
+    id: 7302,
+    curriculumTopic: 'Inline vs Internal vs External Scope',
+    text: 'Which CSS method defines styles for ONE whole HTML page inside its <head> section?',
+    options: [
+      'Internal CSS using the <style> element',
+      'Inline CSS using the style attribute',
+      'External CSS using an <a> anchor tag'
+    ],
+    correctIndex: 0,
+    explanation: 'Inline styles one element, Internal <style> styles one HTML page, and External <link> styles many pages across an entire website.'
+  },
+  {
+    id: 7303,
+    curriculumTopic: 'Debugging an External .css File',
+    text: 'A student saved "styles.css" containing <style> h1 {color: blue;} </style>, and the styles broke. Why?',
+    options: [
+      'An external .css file must NOT contain any HTML tags like <style>',
+      'CSS files cannot use curly braces { }',
+      'Blue is not a valid CSS color'
+    ],
+    correctIndex: 0,
+    explanation: 'External .css files must contain pure CSS rules only—never HTML tags such as <style>, <head>, or <h1>!'
+  },
+  {
+    id: 7304,
+    curriculumTopic: 'Full URL vs Relative Stylesheet Paths',
+    text: 'Which <link> correctly uses an absolute full URL to load an external stylesheet?',
+    options: [
+      '<link rel="stylesheet" href="https://www.w3schools.com/html/styles.css">',
+      '<link rel="stylesheet" href="/html/styles.css">',
+      '<link rel="stylesheet" href="styles.css">'
+    ],
+    correctIndex: 0,
+    explanation: 'A full URL starts with https:// and includes the domain name; /html/styles.css and styles.css are relative paths!'
+  },
+  {
+    id: 7305,
+    curriculumTopic: 'Style Tag Reference (<style> vs <link>)',
+    questionType: 'code-fill',
+    text: 'Complete the <head> section to link an external stylesheet located in the same folder:',
+    codeFillBefore: '<head>\n  <link ',
+    codeFillAfter: ' href="styles.css">\n</head>',
+    options: [
+      'rel="stylesheet"',
+      'type="html"',
+      'src="stylesheet"'
+    ],
+    correctIndex: 0,
+    explanation: '<link> needs rel="stylesheet" to tell the browser the linked href file is a CSS style sheet!'
+  },
+  {
+    id: 7306,
+    curriculumTopic: 'CSS Font-Family & Sizing',
+    questionType: 'code-fill',
+    text: 'Complete the CSS rule so all paragraphs use the courier font at 160% size:',
+    codeFillBefore: 'p {\n  color: red;\n  ',
+    codeFillAfter: '\n  font-size: 160%;\n}',
+    options: [
+      'font-family: courier;',
+      'font: courier;',
+      'text-font: courier;'
+    ],
+    correctIndex: 0,
+    explanation: 'CSS uses font-family: (not font: or text-font:) to set font faces like verdana or courier!'
+  },
+  {
+    id: 7307,
+    curriculumTopic: 'Box Model Spacing Order',
+    text: 'In CSS, if you start at the paragraph text and move outward, what order do you cross?',
+    codeSnippet: 'p {\n  border: 2px solid powderblue;\n  padding: 30px;\n  margin: 50px;\n}',
+    options: [
+      'Text -> Padding (inside) -> Border -> Margin (outside)',
+      'Text -> Margin -> Padding -> Border',
+      'Border -> Text -> Margin -> Padding'
+    ],
+    correctIndex: 0,
+    explanation: 'Padding sits inside the border around the text; the border wraps the padding; margin sits outside the border!'
+  },
+  {
+    id: 7308,
+    curriculumTopic: 'Internal CSS Document Build',
+    questionType: 'code-write',
+    text: 'Write an HTML5 page with Internal <style> in <head> setting body background-color: powderblue;, h1 to color: blue; font-family: verdana; font-size: 300%;, and p to color: red; font-family: courier; font-size: 160%;!',
+    codeWrite: {
+      requiredTokens: ['<!doctype html>', '<head>', '<style>', 'background-color:powderblue', 'color:blue', 'font-family:verdana', 'font-size:300%', 'color:red', 'font-family:courier', 'font-size:160%', '</style>', '</head>', '<h1>', '<p>'],
+      orderedTokens: ['<!doctype html>', '<html>', '<head>', '<style>', '</style>', '</head>', '<body>', '</body>', '</html>'],
+      forbiddenTokens: ['font:', 'text-color:'],
+      hint: '<!DOCTYPE html>\n<html>\n<head>\n<style>\nbody { background-color: powderblue; }\nh1 { color: blue; font-family: verdana; font-size: 300%; }\np { color: red; font-family: courier; font-size: 160%; }\n</style>\n</head>\n<body>\n<h1>This is a heading</h1>\n<p>This is a paragraph.</p>\n</body>\n</html>',
+      starterCode: '<!DOCTYPE html>\n<html>\n<head>\n<style>\n\n</style>\n</head>\n<body>\n<h1>This is a heading</h1>\n<p>This is a paragraph.</p>\n</body>\n</html>',
+      expectedCode: '<!DOCTYPE html>\n<html>\n<head>\n<style>\nbody { background-color: powderblue; }\nh1 { color: blue; font-family: verdana; font-size: 300%; }\np { color: red; font-family: courier; font-size: 160%; }\n</style>\n</head>\n<body>\n<h1>This is a heading</h1>\n<p>This is a paragraph.</p>\n</body>\n</html>',
+      helperTags: ['body { background-color: powderblue; }', 'h1 { color: blue; font-family: verdana; font-size: 300%; }', 'p { color: red; font-family: courier; font-size: 160%; }']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Master-level internal CSS! Every rule lives cleanly inside <head><style> and styles the page consistently.'
+  },
+  {
+    id: 7309,
+    curriculumTopic: 'Dual-Tab External CSS: Folder Path & Box Model',
+    questionType: 'code-write',
+    text: 'In index.html, link "/html/styles.css" inside <head>. Then in styles.css, give p a border: 2px solid powderblue;, padding: 30px;, and margin: 50px;!',
+    codeWrite: {
+      supportsExternalCss: true,
+      requiredTokens: ['<head>', '<link', 'rel="stylesheet"', 'href="/html/styles.css"', '</head>', '<body>', '<p>', '</p>', '</body>'],
+      orderedTokens: ['<head>', '<link', '</head>', '<body>', '</body>'],
+      forbiddenTokens: ['</link>'],
+      hint: 'In index.html inside <head>: <link rel="stylesheet" href="/html/styles.css">\nIn styles.css: p { border: 2px solid powderblue; padding: 30px; margin: 50px; }',
+      starterCode: '<!DOCTYPE html>\n<html>\n<head>\n  \n</head>\n<body>\n<h1>CSS Box Model</h1>\n<p>Notice the space inside and outside my border.</p>\n</body>\n</html>',
+      expectedCode: '<!DOCTYPE html>\n<html>\n<head>\n  <link rel="stylesheet" href="/html/styles.css">\n</head>\n<body>\n<h1>CSS Box Model</h1>\n<p>Notice the space inside and outside my border.</p>\n</body>\n</html>',
+      helperTags: ['<link rel="stylesheet" href="/html/styles.css">'],
+      starterCss: 'p {\n  \n}',
+      expectedCss: 'p {\n  border: 2px solid powderblue;\n  padding: 30px;\n  margin: 50px;\n}',
+      helperCssTags: ['border: 2px solid powderblue;', 'padding: 30px;', 'margin: 50px;'],
+      requiredCssTokens: ['p{', 'border:2px solid powderblue', 'padding:30px', 'margin:50px'],
+      forbiddenCssTokens: ['<style>', '<p>', '<head>']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'Flawless folder-relative CSS linking and Box Model spacing!'
+  },
+  {
+    id: 7310,
+    curriculumTopic: 'Dual-Tab Capstone: Full External Stylesheet & Cascade',
+    questionType: 'code-write',
+    text: 'Final CSS Challenge! From scratch in index.html, build a full HTML5 page linked to "styles.css" with an <h1>, a <p>, and an inline red-colored <p>. In styles.css, give body background-color: powderblue; and color: blue;, h1 font-family: verdana;, and p border: 2px solid powderblue; padding: 30px;!',
+    scenario: 'Prove you understand External CSS linking, Cascading inheritance from body, inline override, and Box Model spacing!',
+    codeWrite: {
+      supportsExternalCss: true,
+      requiredTokens: ['<!doctype html>', '<html>', '<head>', '<link', 'rel="stylesheet"', 'href="styles.css"', '</head>', '<body>', '<h1>', '<p', 'style="', 'color:red', '</p>', '</body>', '</html>'],
+      orderedTokens: ['<!doctype html>', '<html>', '<head>', '<link', '</head>', '<body>', '</body>', '</html>'],
+      forbiddenTokens: ['</link>', 'text-color:'],
+      hint: 'index.html:\n<!DOCTYPE html>\n<html>\n<head>\n  <link rel="stylesheet" href="styles.css">\n</head>\n<body>\n  <h1>CSS Champion</h1>\n  <p style="color:red;">Inline override wins here!</p>\n</body>\n</html>\n\nstyles.css:\nbody { background-color: powderblue; color: blue; }\nh1 { font-family: verdana; }\np { border: 2px solid powderblue; padding: 30px; }',
+      starterCode: '',
+      expectedCode: '<!DOCTYPE html>\n<html>\n<head>\n  <link rel="stylesheet" href="styles.css">\n</head>\n<body>\n  <h1>CSS Champion</h1>\n  <p style="color:red;">Inline override wins here!</p>\n</body>\n</html>',
+      helperTags: ['<!DOCTYPE html>', '<html>', '<head>', '<link rel="stylesheet" href="styles.css">', '</head>', '<body>', '<h1>CSS Champion</h1>', '<p style="color:red;">Inline override</p>', '</body>', '</html>'],
+      starterCss: '',
+      expectedCss: 'body {\n  background-color: powderblue;\n  color: blue;\n}\nh1 {\n  font-family: verdana;\n}\np {\n  border: 2px solid powderblue;\n  padding: 30px;\n}',
+      helperCssTags: ['body { background-color: powderblue; color: blue; }', 'h1 { font-family: verdana; }', 'p { border: 2px solid powderblue; padding: 30px; }'],
+      requiredCssTokens: ['body{', 'background-color:powderblue', 'color:blue', 'h1{', 'font-family:verdana', 'p{', 'border:2px solid powderblue', 'padding:30px'],
+      forbiddenCssTokens: ['<style>', '<head>', '<h1>']
+    },
+    options: [],
+    correctIndex: 0,
+    explanation: 'CSS Grandmaster! Notice how body color cascades to <h1> while inline style="color:red;" overrides the paragraph, and styles.css handles layout cleanly!'
+  }
+];
+
 
 
 

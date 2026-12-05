@@ -165,6 +165,25 @@ import { DifficultyLevel, QuizCategoryMode, QuizId } from '../../models/quiz.mod
                 <div class="text-sm font-bold text-slate-900 font-heading">HTML Attributes</div>
                 <div class="text-[11px] text-slate-500">href, src, alt, lang, title &amp; quotes</div>
               </button>
+
+              <button
+                type="button"
+                (click)="chooseQuiz('quiz7')"
+                class="sm:col-span-2 p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer space-y-1"
+                [class.border-cyan-600]="selectedQuiz() === 'quiz7'"
+                [class.bg-cyan-50]="selectedQuiz() === 'quiz7'"
+                [class.border-slate-200]="selectedQuiz() !== 'quiz7'"
+                [class.bg-white]="selectedQuiz() !== 'quiz7'"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-cyan-700 uppercase">Quiz 7</span>
+                  @if (selectedQuiz() === 'quiz7') {
+                    <mat-icon class="text-cyan-600 text-base">check_circle</mat-icon>
+                  }
+                </div>
+                <div class="text-sm font-bold text-slate-900 font-heading">HTML Styles – CSS</div>
+                <div class="text-[11px] text-slate-500">Inline, Internal &lt;style&gt;, External &lt;link&gt; styles.css, border, padding &amp; margin</div>
+              </button>
             </div>
 
             <!-- Pre-Quiz Warm-Up Hook -->
