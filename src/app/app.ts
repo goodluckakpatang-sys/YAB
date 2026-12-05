@@ -11,6 +11,7 @@ import { CurriculumComponent } from './components/curriculum/curriculum';
 import { TypingPracticeComponent } from './components/typing-practice/typing-practice';
 import { ProjectPortfolioComponent } from './components/project-portfolio/project-portfolio';
 import { CareersExplorerComponent } from './components/careers-explorer/careers-explorer';
+import { TeachingStudioComponent } from './components/teaching-studio/teaching-studio';
 
 @Component({
   selector: 'app-root',
@@ -27,6 +28,7 @@ import { CareersExplorerComponent } from './components/careers-explorer/careers-
     TypingPracticeComponent,
     ProjectPortfolioComponent,
     CareersExplorerComponent,
+    TeachingStudioComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',

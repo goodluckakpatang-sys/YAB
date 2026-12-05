@@ -29,14 +29,14 @@ import { PageView } from '../../models/quiz.model';
           </div>
         </button>
 
-        <!-- Zone 2: 4 clean single-line nav links -->
+        <!-- Zone 2: 5 clean single-line nav links -->
         <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
           <button 
-            (click)="navigate('landing')"
-            [class.text-indigo-600]="quizService.currentPage() === 'landing'"
-            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1"
+            (click)="openLessons()"
+            [class.text-indigo-600]="quizService.currentPage() === 'teaching'"
+            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer"
           >
-            Home
+            Lessons
           </button>
           <button 
             (click)="openProject1()"
@@ -122,5 +122,13 @@ export class HeaderComponent {
       if (!confirmLeave) return;
     }
     this.quizService.openCareersExplorer('careers');
+  }
+
+  openLessons(): void {
+    if (this.quizService.currentPage() === 'quiz') {
+      const confirmLeave = window.confirm('You have an active quiz session. Do you want to pause or exit? Your answers are saved.');
+      if (!confirmLeave) return;
+    }
+    this.quizService.openTeachingStudio(this.quizService.selectedQuizId());
   }
 }

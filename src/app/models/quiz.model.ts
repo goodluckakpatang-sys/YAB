@@ -121,7 +121,7 @@ export interface LeaderboardEntry {
   city?: string;
 }
 
-export type PageView = 'landing' | 'register' | 'quiz' | 'typing' | 'project1' | 'careers' | 'results' | 'leaderboard' | 'curriculum';
+export type PageView = 'landing' | 'register' | 'quiz' | 'typing' | 'project1' | 'careers' | 'teaching' | 'results' | 'leaderboard' | 'curriculum';
 
 export type CareerInterestCategory = 'design' | 'community' | 'engineering';
 
@@ -235,6 +235,74 @@ export interface PortfolioSamplePreset {
   summary: string;
   htmlCode: string;
 }
+
+export interface TeachingStoryAnalogy {
+  id: string;
+  title: string;
+  everydayComparison: string;
+  htmlRule: string;
+  miniExample: string;
+  pitfallAlert: string;
+}
+
+export interface TeachingTinkerPreset {
+  id: string;
+  label: string;
+  insight: string;
+  code: string;
+}
+
+export interface TeachingBreakItDemo {
+  buttonLabel: string;
+  restoreLabel: string;
+  bugName: string;
+  brokenCode: string;
+  whatBrokeExplanation: string;
+}
+
+export interface TeachingTinkerLab {
+  introText: string;
+  starterHtml: string;
+  presets: TeachingTinkerPreset[];
+  breakIt: TeachingBreakItDemo;
+}
+
+export interface TeachingQuestionExplorerItem {
+  id: string;
+  formatLabel: string;
+  questionType: QuestionType;
+  prompt: string;
+  codeContext?: string;
+  codeFillBefore?: string;
+  codeFillAfter?: string;
+  options: string[];
+  correctIndex: number;
+  whyItWins: string;
+  trapToAvoid: string;
+  codeWrite?: CodeValidationRule;
+}
+
+export interface AgeTeachingPack {
+  level: DifficultyLevel;
+  levelTitle: string;
+  ageRange: string;
+  durationLabel: string;
+  learningGoal: string;
+  storyAnalogies: TeachingStoryAnalogy[];
+  tinkerLab: TeachingTinkerLab;
+  questionExplorers: TeachingQuestionExplorerItem[];
+}
+
+export interface TeachingSessionSpec {
+  quizId: QuizId;
+  quizTitle: string;
+  shortTitle: string;
+  accentTheme: 'indigo' | 'amber' | 'emerald' | 'sky' | 'rose' | 'violet';
+  icon: string;
+  heroTagline: string;
+  agePacks: Record<DifficultyLevel, AgeTeachingPack>;
+}
+
 
 
 

@@ -24,6 +24,9 @@
       @case ('careers') {
         <app-careers-explorer />
       }
+      @case ('teaching') {
+        <app-teaching-studio />
+      }
       @case ('results') {
         <app-results />
       }
@@ -77,6 +80,13 @@
             class="hover:text-indigo-600 transition-colors cursor-pointer"
           >
             Start Quiz
+          </button>
+          <button 
+            type="button" 
+            (click)="quizService.openTeachingStudio(quizService.selectedQuizId())" 
+            class="hover:text-indigo-600 transition-colors cursor-pointer"
+          >
+            Lessons (Teaching Studio)
           </button>
           <button 
             type="button" 

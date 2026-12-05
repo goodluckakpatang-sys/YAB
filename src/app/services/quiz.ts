@@ -18,6 +18,7 @@ import {
 import { TYPING_DRILLS_BY_QUIZ } from '../data/typing-drills.data';
 import { PROJECT1_PORTFOLIO_STEPS } from '../data/project1-portfolio.data';
 import { CODING_CAREERS, LOCAL_WEB_PROBLEMS } from '../data/careers-problems.data';
+import { TEACHING_QUIZ_ORDER } from '../data/teaching-sessions.data';
 import {
   LEVEL_1_QUESTIONS,
   LEVEL_2_QUESTIONS,
@@ -117,9 +118,15 @@ export class QuizService {
     themeId: 'indigo'
   });
 
+  // Teaching Studio state & progress (per `${quizId}_${level}` pack)
+  readonly teachingQuizId = signal<QuizId>('quiz1');
+  readonly teachingLevel = signal<DifficultyLevel>('level1');
+  readonly teachingCompletedPacks = signal<Record<string, boolean>>({});
+
   private readonly typingStorageKey = 'yab_typing_mastery_v1';
   private readonly project1StorageKey = 'yab_project1_portfolio_v1';
   private readonly careersStorageKey = 'yab_careers_solutions_v1';
+  private readonly teachingStorageKey = 'yab_teaching_studio_v1';
 
   // Computed values
   readonly quizDetails = computed(() => {
@@ -190,6 +197,7 @@ export class QuizService {
       this.loadTypingMasteryFromStorage();
       this.loadProject1FromStorage();
       this.loadCareersFromStorage();
+      this.loadTeachingFromStorage();
     }
   }
 
@@ -293,6 +301,35 @@ export class QuizService {
           exploredCareers: this.exploredCareers(),
           solvedProblems: this.solvedProblems(),
           customDraft: this.customProblemDraft()
+        })
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+
+  private loadTeachingFromStorage(): void {
+    try {
+      const raw = window.localStorage.getItem(this.teachingStorageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        completedPacks?: Record<string, boolean>;
+      };
+      if (parsed.completedPacks && typeof parsed.completedPacks === 'object') {
+        this.teachingCompletedPacks.set(parsed.completedPacks);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  private saveTeachingToStorage(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    try {
+      window.localStorage.setItem(
+        this.teachingStorageKey,
+        JSON.stringify({
+          completedPacks: this.teachingCompletedPacks()
         })
       );
     } catch {
@@ -462,6 +499,95 @@ export class QuizService {
   saveCustomProblemDraft(draft: CustomNeighborhoodProblem): void {
     this.customProblemDraft.set(draft);
     this.saveCareersToStorage();
+  }
+
+  readonly teachingProgress = computed(() => {
+    const completed = this.teachingCompletedPacks();
+    const levels: DifficultyLevel[] = ['level1', 'level2', 'level3'];
+    let totalExplored = 0;
+    for (const qId of TEACHING_QUIZ_ORDER) {
+      for (const lvl of levels) {
+        if (completed[`${qId}_${lvl}`]) {
+          totalExplored++;
+        }
+      }
+    }
+    const activeQuiz = this.teachingQuizId();
+    const currentQuizExploredCount = levels.filter((lvl) => !!completed[`${activeQuiz}_${lvl}`]).length;
+    return {
+      totalExplored,
+      totalPacks: TEACHING_QUIZ_ORDER.length * levels.length,
+      currentQuizExploredCount
+    };
+  });
+
+  openTeachingStudio(quizId?: QuizId, level?: DifficultyLevel): void {
+    const targetQuiz = quizId ?? this.selectedQuizId();
+    const targetLevel = level ?? this.student()?.level ?? this.activeLevel();
+    this.teachingQuizId.set(targetQuiz);
+    this.teachingLevel.set(targetLevel);
+    this.selectedQuizId.set(targetQuiz);
+    this.setPage('teaching');
+  }
+
+  setTeachingQuiz(quizId: QuizId): void {
+    this.teachingQuizId.set(quizId);
+    this.selectedQuizId.set(quizId);
+  }
+
+  setTeachingLevel(level: DifficultyLevel): void {
+    this.teachingLevel.set(level);
+  }
+
+  isTeachingPackCompleted(quizId: QuizId, level: DifficultyLevel): boolean {
+    return !!this.teachingCompletedPacks()[`${quizId}_${level}`];
+  }
+
+  markTeachingPackCompleted(quizId: QuizId, level: DifficultyLevel): void {
+    const key = `${quizId}_${level}`;
+    const prev = this.teachingCompletedPacks();
+    if (!prev[key]) {
+      this.teachingCompletedPacks.set({ ...prev, [key]: true });
+      this.saveTeachingToStorage();
+    }
+  }
+
+  launchQuizFromTeaching(quizId: QuizId, level: DifficultyLevel, mode: QuizCategoryMode = 'quiz'): void {
+    this.selectedQuizId.set(quizId);
+    this.selectedCategoryMode.set(mode);
+    this.activeLevel.set(level);
+
+    const existing = this.student();
+    if (existing) {
+      const updatedAge =
+        existing.level === level
+          ? existing.age
+          : level === 'level1'
+            ? 8
+            : level === 'level2'
+              ? 10
+              : 13;
+
+      this.student.set({
+        ...existing,
+        age: updatedAge,
+        level,
+        levelName: LEVEL_INFO[level].name,
+        quizId,
+        quizTitle: QUIZ_CATALOG[quizId].title
+      });
+
+      if (mode === 'typing') {
+        this.setPage('typing');
+        return;
+      }
+
+      const bank = this.getQuestionBank(quizId, level);
+      this.initializeSession(bank, false);
+      return;
+    }
+
+    this.startQuizRegistration(quizId, mode);
   }
 
   // Determine difficulty level by age

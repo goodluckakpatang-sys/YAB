@@ -414,6 +414,15 @@ import { QuizResult } from '../../models/quiz.model';
 
             <button
               type="button"
+              (click)="quizService.openTeachingStudio(result.quizId, result.student.level)"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-indigo-950 bg-indigo-100 hover:bg-indigo-200 border border-indigo-300 shadow-sm transition-all cursor-pointer"
+            >
+              <mat-icon class="text-base">school</mat-icon>
+              <span>Review Topic in Teaching Studio</span>
+            </button>
+
+            <button
+              type="button"
               (click)="quizService.openCareersExplorer('careers')"
               class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm transition-all cursor-pointer"
             >

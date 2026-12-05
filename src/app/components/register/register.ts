@@ -166,6 +166,27 @@ import { DifficultyLevel, QuizCategoryMode, QuizId } from '../../models/quiz.mod
                 <div class="text-[11px] text-slate-500">href, src, alt, lang, title &amp; quotes</div>
               </button>
             </div>
+
+            <!-- Pre-Quiz Warm-Up Hook -->
+            <div class="mt-3 p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-2.5 text-xs text-indigo-950">
+                <mat-icon class="text-indigo-600 text-lg shrink-0 mt-0.5">school</mat-icon>
+                <div>
+                  <div class="font-bold">Want a 5-min Pre-Quiz Warm-Up first?</div>
+                  <div class="text-indigo-800/90">
+                    Learn {{ quizCatalog[selectedQuiz()].shortTitle }} with story analogies &amp; live HTML before taking the quiz.
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                (click)="launchTeachingWarmup()"
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <mat-icon class="text-sm">play_lesson</mat-icon>
+                <span>Open Lesson</span>
+              </button>
+            </div>
           </div>
 
           <!-- Category Mode Selection (Quiz vs Coding Typing Mastery) -->
@@ -409,6 +430,11 @@ export class RegisterComponent implements OnInit {
   chooseCategory(mode: QuizCategoryMode): void {
     this.selectedCategory.set(mode);
     this.quizService.selectCategoryMode(mode);
+  }
+
+  launchTeachingWarmup(): void {
+    const level = this.detectedLevel() ?? this.quizService.activeLevel();
+    this.quizService.openTeachingStudio(this.selectedQuiz(), level);
   }
 
   isFieldInvalid(field: 'fullName' | 'age' | 'studentClass'): boolean {

@@ -127,6 +127,14 @@ import { QuizService } from '../../services/quiz';
               </button>
 
               <button
+                (click)="quizService.openTeachingStudio('quiz1')"
+                class="inline-flex items-center justify-center gap-2 px-5 py-4 text-sm sm:text-base font-bold text-indigo-950 bg-indigo-100 hover:bg-indigo-200 border border-indigo-300 rounded-2xl transition-all cursor-pointer"
+              >
+                <mat-icon class="text-indigo-700">school</mat-icon>
+                <span>TEACHING STUDIO</span>
+              </button>
+
+              <button
                 (click)="quizService.setPage('curriculum')"
                 class="inline-flex items-center justify-center gap-2 px-5 py-4 text-sm sm:text-base font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-2xl transition-all cursor-pointer"
               >
@@ -224,13 +232,20 @@ import { QuizService } from '../../services/quiz';
                 <div class="flex items-center gap-1.5"><mat-icon class="text-indigo-600 text-base">check_circle</mat-icon> PNG Certificate</div>
               </div>
             </div>
-            <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="flex flex-col sm:flex-row flex-wrap gap-2.5">
               <button
                 (click)="quizService.startQuizRegistration('quiz1')"
                 class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <mat-icon class="text-lg">quiz</mat-icon>
                 <span>Start Quiz 1</span>
+              </button>
+              <button
+                (click)="quizService.openTeachingStudio('quiz1')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-indigo-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">school</mat-icon>
+                <span>Warm-Up Lesson</span>
               </button>
               <button
                 (click)="quizService.openTypingStudio('quiz1')"
@@ -270,13 +285,20 @@ import { QuizService } from '../../services/quiz';
               </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="flex flex-col sm:flex-row flex-wrap gap-2.5">
               <button
                 (click)="quizService.startQuizRegistration('quiz2')"
                 class="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-sm text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-lg shadow-amber-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <mat-icon class="text-lg">code</mat-icon>
                 <span>Start Quiz 2</span>
+              </button>
+              <button
+                (click)="quizService.openTeachingStudio('quiz2')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-indigo-600/80 hover:bg-indigo-600 border border-indigo-400/40 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">school</mat-icon>
+                <span>Warm-Up Lesson</span>
               </button>
               <button
                 (click)="quizService.openTypingStudio('quiz2')"
@@ -312,13 +334,20 @@ import { QuizService } from '../../services/quiz';
               </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="flex flex-col sm:flex-row flex-wrap gap-2.5">
               <button
                 (click)="quizService.startQuizRegistration('quiz3')"
                 class="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-sm text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-lg shadow-emerald-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <mat-icon class="text-lg">image</mat-icon>
                 <span>Start Quiz 3: Images</span>
+              </button>
+              <button
+                (click)="quizService.openTeachingStudio('quiz3')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-emerald-700/80 hover:bg-emerald-700 border border-emerald-400/40 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">school</mat-icon>
+                <span>Warm-Up Lesson</span>
               </button>
               <button
                 (click)="quizService.openTypingStudio('quiz3')"
@@ -352,13 +381,20 @@ import { QuizService } from '../../services/quiz';
               </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="flex flex-col sm:flex-row flex-wrap gap-2.5">
               <button
                 (click)="quizService.startQuizRegistration('quiz4')"
                 class="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-sm text-slate-950 bg-sky-400 hover:bg-sky-300 shadow-lg shadow-sky-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <mat-icon class="text-lg">link</mat-icon>
                 <span>Start Quiz 4: Links</span>
+              </button>
+              <button
+                (click)="quizService.openTeachingStudio('quiz4')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-sky-700/80 hover:bg-sky-700 border border-sky-400/40 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">school</mat-icon>
+                <span>Warm-Up Lesson</span>
               </button>
               <button
                 (click)="quizService.openTypingStudio('quiz4')"
@@ -393,13 +429,20 @@ import { QuizService } from '../../services/quiz';
               </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="flex flex-col sm:flex-row flex-wrap gap-2.5">
               <button
                 (click)="quizService.startQuizRegistration('quiz5')"
                 class="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-sm text-slate-950 bg-rose-400 hover:bg-rose-300 shadow-lg shadow-rose-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <mat-icon class="text-lg">palette</mat-icon>
                 <span>Start Quiz 5: Styles</span>
+              </button>
+              <button
+                (click)="quizService.openTeachingStudio('quiz5')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-rose-700/80 hover:bg-rose-700 border border-rose-400/40 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">school</mat-icon>
+                <span>Warm-Up Lesson</span>
               </button>
               <button
                 (click)="quizService.openTypingStudio('quiz5')"
@@ -433,13 +476,20 @@ import { QuizService } from '../../services/quiz';
               </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="flex flex-col sm:flex-row flex-wrap gap-2.5">
               <button
                 (click)="quizService.startQuizRegistration('quiz6')"
                 class="flex-1 py-3.5 px-4 rounded-2xl font-extrabold text-sm text-slate-950 bg-violet-400 hover:bg-violet-300 shadow-lg shadow-violet-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <mat-icon class="text-lg">tune</mat-icon>
                 <span>Start Quiz 6: Attributes</span>
+              </button>
+              <button
+                (click)="quizService.openTeachingStudio('quiz6')"
+                class="flex-1 py-3.5 px-4 rounded-2xl font-bold text-sm text-white bg-violet-700/80 hover:bg-violet-700 border border-violet-400/40 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <mat-icon class="text-lg">school</mat-icon>
+                <span>Warm-Up Lesson</span>
               </button>
               <button
                 (click)="quizService.openTypingStudio('quiz6')"

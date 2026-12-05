@@ -89,6 +89,14 @@ HTML in Abuja.&lt;/p&gt;</code></pre>
             </button>
             <button
               type="button"
+              (click)="quizService.openTeachingStudio('quiz2')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-indigo-600/80 hover:bg-indigo-600 border border-indigo-400/40 transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">school</mat-icon>
+              <span>Interactive Lesson</span>
+            </button>
+            <button
+              type="button"
               (click)="quizService.openTypingStudio('quiz2')"
               class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-amber-200 bg-white/10 hover:bg-white/20 border border-amber-300/30 transition-all cursor-pointer"
             >
@@ -143,6 +151,14 @@ HTML in Abuja.&lt;/p&gt;</code></pre>
             </button>
             <button
               type="button"
+              (click)="quizService.openTeachingStudio('quiz3')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-emerald-700/80 hover:bg-emerald-700 border border-emerald-400/40 transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">school</mat-icon>
+              <span>Interactive Lesson</span>
+            </button>
+            <button
+              type="button"
               (click)="quizService.openTypingStudio('quiz3')"
               class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-emerald-200 bg-white/10 hover:bg-white/20 border border-emerald-300/30 transition-all cursor-pointer"
             >
@@ -192,6 +208,14 @@ HTML in Abuja.&lt;/p&gt;</code></pre>
             </button>
             <button
               type="button"
+              (click)="quizService.openTeachingStudio('quiz4')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-sky-700/80 hover:bg-sky-700 border border-sky-400/40 transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">school</mat-icon>
+              <span>Interactive Lesson</span>
+            </button>
+            <button
+              type="button"
               (click)="quizService.openTypingStudio('quiz4')"
               class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-sky-200 bg-white/10 hover:bg-white/20 border border-sky-300/30 transition-all cursor-pointer"
             >
@@ -238,6 +262,14 @@ HTML in Abuja.&lt;/p&gt;</code></pre>
             >
               <mat-icon class="text-lg">palette</mat-icon>
               <span>Practice This in Quiz 5 &rarr;</span>
+            </button>
+            <button
+              type="button"
+              (click)="quizService.openTeachingStudio('quiz5')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-rose-700/80 hover:bg-rose-700 border border-rose-400/40 transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">school</mat-icon>
+              <span>Interactive Lesson</span>
             </button>
             <button
               type="button"
@@ -298,6 +330,14 @@ HTML in Abuja.&lt;/p&gt;</code></pre>
             </button>
             <button
               type="button"
+              (click)="quizService.openTeachingStudio('quiz6')"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-white bg-violet-700/80 hover:bg-violet-700 border border-violet-400/40 transition-all cursor-pointer"
+            >
+              <mat-icon class="text-lg">school</mat-icon>
+              <span>Interactive Lesson</span>
+            </button>
+            <button
+              type="button"
               (click)="quizService.openTypingStudio('quiz6')"
               class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm text-violet-200 bg-white/10 hover:bg-white/20 border border-violet-300/30 transition-all cursor-pointer"
             >
@@ -338,6 +378,14 @@ HTML in Abuja.&lt;/p&gt;</code></pre>
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              (click)="quizService.openTeachingStudio('quiz1')"
+              class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
+            >
+              <mat-icon class="text-base">school</mat-icon>
+              <span>Teaching Studio (Lessons)</span>
+            </button>
             <button
               type="button"
               (click)="quizService.openTypingStudio('quiz1')"
