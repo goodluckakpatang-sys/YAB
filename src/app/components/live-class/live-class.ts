@@ -22,8 +22,19 @@ import { LiveMeeting } from '../../models/auth.model';
               Join Your Live YAB Class
             </h1>
             <p class="text-xs sm:text-sm text-emerald-50 max-w-2xl">
-              Every Friday and Saturday, your instructor goes live here! Once the session is live, click the green Join button below to jump straight into the meeting.
+              Every Friday and Saturday, your instructor goes live here! Once the session is live, click the green Join button below to jump straight into your instructor's meeting.
             </p>
+            @if (authService.assignedInstructor(); as inst) {
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-bold text-white">
+                <mat-icon class="text-sm text-amber-200">co_present</mat-icon>
+                <span>Your Instructor: {{ inst.full_name }}{{ inst.cohort_label ? ' · ' + inst.cohort_label : '' }}</span>
+              </div>
+            } @else if (authService.isStudent()) {
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/25 border border-amber-200/40 text-xs font-bold text-amber-100">
+                <mat-icon class="text-sm">info</mat-icon>
+                <span>Instructor not assigned yet — ask your YAB admin to assign your instructor so your class link appears here.</span>
+              </div>
+            }
           </div>
 
           <button
@@ -65,6 +76,12 @@ import { LiveMeeting } from '../../models/auth.model';
                     }
                   </div>
                   <h3 class="text-xl font-extrabold text-slate-900 font-heading">{{ meeting.title }}</h3>
+                  @if (authService.getInstructorById(meeting.instructor_id); as inst) {
+                    <div class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">
+                      <mat-icon class="text-sm">co_present</mat-icon>
+                      <span>Instructor: {{ inst.full_name }}{{ inst.cohort_label ? ' · ' + inst.cohort_label : '' }}</span>
+                    </div>
+                  }
                   @if (meeting.description) {
                     <p class="text-sm text-slate-600">{{ meeting.description }}</p>
                   }
@@ -172,13 +189,9 @@ export class LiveClassComponent implements OnInit {
   readonly authService = inject(SupabaseAuthService);
   readonly quizService = inject(QuizService);
 
-  readonly visibleMeetings = computed<LiveMeeting[]>(() => {
-    const prof = this.authService.profile();
-    return this.authService.liveMeetings().filter((m) => {
-      if (!prof || prof.role === 'admin') return true;
-      return m.target_level === 'all' || m.target_level === prof.level;
-    });
-  });
+  readonly visibleMeetings = computed<LiveMeeting[]>(() =>
+    this.authService.visibleMeetingsForUser(),
+  );
 
   readonly fridayMeeting = computed(() =>
     this.visibleMeetings().find((m) => m.day_of_week === 'friday') ?? null,
@@ -189,6 +202,7 @@ export class LiveClassComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    void this.authService.fetchInstructors();
     void this.authService.fetchLiveMeetings();
   }
 }

@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { SupabaseAuthService } from '../../services/supabase-auth.service';
 import {
   ActivityProgressRecord,
+  Instructor,
   LiveMeeting,
   MeetingDay,
   MeetingTargetLevel,
@@ -79,6 +80,83 @@ interface StudentRowSummary {
           <div class="text-3xl font-extrabold text-slate-900 font-heading mt-1">{{ adminProfiles().length }}</div>
           <div class="text-xs text-slate-500 mt-1">Authorized YAB instructors</div>
         </div>
+      </section>
+
+      <!-- Instructors Manager -->
+      <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+        <div class="border-b border-slate-100 pb-4">
+          <h2 class="text-lg font-extrabold text-slate-900 font-heading flex items-center gap-2">
+            <mat-icon class="text-indigo-600">co_present</mat-icon>
+            <span>Instructors &amp; Cohorts</span>
+          </h2>
+          <p class="text-xs text-slate-500">
+            Add your instructors (e.g. November Cohort vs New Cohort). Assign each student to an instructor and attach each Friday/Saturday meeting link to that instructor so every child joins the right class automatically.
+          </p>
+        </div>
+
+        @if (instructorMessage()) {
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-semibold flex items-center justify-between">
+            <span>{{ instructorMessage() }}</span>
+            <button type="button" (click)="instructorMessage.set(null)" class="text-indigo-600 cursor-pointer">
+              <mat-icon class="text-base">close</mat-icon>
+            </button>
+          </div>
+        }
+
+        <form [formGroup]="instructorForm" (ngSubmit)="onAddInstructor()" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div class="space-y-1">
+            <label for="inst-name" class="block text-xs font-bold text-slate-700">Instructor Name *</label>
+            <input
+              id="inst-name"
+              type="text"
+              formControlName="fullName"
+              placeholder="e.g. Instructor Goodluck"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 text-sm"
+            />
+          </div>
+          <div class="space-y-1">
+            <label for="inst-cohort" class="block text-xs font-bold text-slate-700">Cohort Label (Optional)</label>
+            <input
+              id="inst-cohort"
+              type="text"
+              formControlName="cohortLabel"
+              placeholder="e.g. November Cohort"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 text-sm"
+            />
+          </div>
+          <button
+            type="submit"
+            [disabled]="instructorSaving()"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors"
+          >
+            <mat-icon class="text-base">add_circle</mat-icon>
+            <span>{{ instructorSaving() ? 'Adding...' : 'Add Instructor' }}</span>
+          </button>
+        </form>
+
+        @if (authService.instructors().length > 0) {
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            @for (inst of authService.instructors(); track inst.id) {
+              <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+                <mat-icon class="text-indigo-600 text-base">person</mat-icon>
+                <span class="font-bold text-slate-900">{{ inst.full_name }}</span>
+                @if (inst.cohort_label) {
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold text-[11px]">{{ inst.cohort_label }}</span>
+                }
+                <button
+                  type="button"
+                  (click)="deleteInstructor(inst)"
+                  class="text-slate-400 hover:text-rose-600 cursor-pointer ml-1"
+                  title="Remove instructor"
+                >
+                  <mat-icon class="text-sm align-middle">close</mat-icon>
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="text-xs text-slate-400 italic">No instructors added yet. Add your two instructors above to route students to separate meeting links.</p>
+        }
       </section>
 
       <!-- Friday & Saturday Live Meetings Manager -->
@@ -179,26 +257,42 @@ interface StudentRowSummary {
           </div>
 
           <div class="space-y-1">
-            <label for="m-level" class="block text-xs font-bold text-slate-700">Who Can Join</label>
+            <label for="m-instructor" class="block text-xs font-bold text-slate-700">Assigned Instructor (Meeting Route)</label>
+            <select
+              id="m-instructor"
+              formControlName="instructorId"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 text-sm"
+            >
+              <option value="">All Students (Joint Session)</option>
+              @for (inst of authService.instructors(); track inst.id) {
+                <option [value]="inst.id">
+                  {{ inst.full_name }}{{ inst.cohort_label ? ' (' + inst.cohort_label + ')' : '' }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label for="m-level" class="block text-xs font-bold text-slate-700">Age Track</label>
             <select
               id="m-level"
               formControlName="targetLevel"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 text-sm"
             >
-              <option value="all">All Students (Ages 7–14)</option>
+              <option value="all">All Ages (7–14)</option>
               <option value="level1">Little Coders (Ages 7–9)</option>
               <option value="level2">Junior Web Creators (Ages 10–11)</option>
               <option value="level3">Young Web Developers (Ages 12–14)</option>
             </select>
           </div>
 
-          <div class="space-y-1 md:col-span-2 lg:col-span-3">
-            <label for="m-desc" class="block text-xs font-bold text-slate-700">Class Note for Students (Optional)</label>
+          <div class="space-y-1">
+            <label for="m-desc" class="block text-xs font-bold text-slate-700">Class Note (Optional)</label>
             <input
               id="m-desc"
               type="text"
               formControlName="description"
-              placeholder="e.g. Bring your Quiz 3 questions — we'll build an image gallery live!"
+              placeholder="e.g. Quiz 3 Images live build"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 text-sm"
             />
           </div>
@@ -258,6 +352,10 @@ interface StudentRowSummary {
                       }
                     </div>
                     <div class="font-bold text-slate-900 text-sm">{{ m.title }}</div>
+                    <div class="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+                      <mat-icon class="text-xs">co_present</mat-icon>
+                      <span>{{ getInstructorLabel(m.instructor_id) }}</span>
+                    </div>
                     @if (m.description) {
                       <p class="text-xs text-slate-600">{{ m.description }}</p>
                     }
@@ -456,6 +554,22 @@ interface StudentRowSummary {
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 text-sm"
               />
             </div>
+
+            <div class="space-y-1 md:col-span-2 lg:col-span-3">
+              <label for="c-instructor" class="block text-xs font-bold text-slate-700">Assigned Instructor (For Live Meetings)</label>
+              <select
+                id="c-instructor"
+                formControlName="instructorId"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 text-sm"
+              >
+                <option value="">Unassigned (can assign later)</option>
+                @for (inst of authService.instructors(); track inst.id) {
+                  <option [value]="inst.id">
+                    {{ inst.full_name }}{{ inst.cohort_label ? ' (' + inst.cohort_label + ')' : '' }}
+                  </option>
+                }
+              </select>
+            </div>
           }
 
           <div class="md:col-span-2 lg:col-span-3 pt-2">
@@ -531,6 +645,7 @@ interface StudentRowSummary {
                 <thead>
                   <tr class="border-b border-slate-200 text-slate-500 text-[11px] uppercase">
                     <th class="py-3 pr-3 font-bold">Student</th>
+                    <th class="py-3 pr-3 font-bold">Instructor</th>
                     <th class="py-3 pr-3 font-bold">Class / Age</th>
                     <th class="py-3 pr-3 font-bold">Quizzes</th>
                     <th class="py-3 pr-3 font-bold">Avg Score</th>
@@ -545,6 +660,21 @@ interface StudentRowSummary {
                       <td class="py-3 pr-3">
                         <div class="font-bold text-slate-900">{{ row.profile.full_name }}</div>
                         <div class="text-[11px] font-mono text-indigo-600">&#64;{{ row.profile.username }}</div>
+                      </td>
+                      <td class="py-3 pr-3">
+                        <select
+                          [value]="row.profile.instructor_id || ''"
+                          (change)="assignStudentInstructor(row.profile, $any($event.target).value)"
+                          aria-label="Assign instructor"
+                          class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:border-indigo-600 max-w-[180px]"
+                        >
+                          <option value="">Unassigned</option>
+                          @for (inst of authService.instructors(); track inst.id) {
+                            <option [value]="inst.id" [selected]="inst.id === row.profile.instructor_id">
+                              {{ inst.full_name }}{{ inst.cohort_label ? ' (' + inst.cohort_label + ')' : '' }}
+                            </option>
+                          }
+                        </select>
                       </td>
                       <td class="py-3 pr-3 text-slate-600 whitespace-nowrap">
                         {{ row.profile.student_class || '—' }} · {{ row.profile.age ? row.profile.age + ' yrs' : '—' }}
@@ -828,12 +958,21 @@ export class AdminDashboardComponent implements OnInit {
   readonly meetingError = signal<string | null>(null);
   readonly meetingSuccess = signal<string | null>(null);
 
+  readonly instructorSaving = signal(false);
+  readonly instructorMessage = signal<string | null>(null);
+
+  readonly instructorForm = new FormGroup({
+    fullName: new FormControl('', [Validators.required, Validators.minLength(2)]),
+    cohortLabel: new FormControl(''),
+  });
+
   readonly meetingForm = new FormGroup({
     dayOfWeek: new FormControl<MeetingDay>('friday', [Validators.required]),
     title: new FormControl('Friday Live Coding Class', [Validators.required, Validators.minLength(3)]),
     startTime: new FormControl('16:00', [Validators.required]),
     durationMinutes: new FormControl<number>(120, [Validators.required]),
     meetingUrl: new FormControl('', [Validators.required]),
+    instructorId: new FormControl<string>(''),
     targetLevel: new FormControl<MeetingTargetLevel>('all', [Validators.required]),
     description: new FormControl(''),
     isLive: new FormControl<boolean>(true),
@@ -846,6 +985,7 @@ export class AdminDashboardComponent implements OnInit {
     age: new FormControl<number | ''>(''),
     studentClass: new FormControl(''),
     city: new FormControl(''),
+    instructorId: new FormControl(''),
   });
 
   readonly adminProfiles = computed(() =>
@@ -933,6 +1073,7 @@ export class AdminDashboardComponent implements OnInit {
         this.authService.adminFetchAllProfiles(),
         this.authService.adminFetchAllQuizAttempts(),
         this.authService.adminFetchAllActivityProgress(),
+        this.authService.fetchInstructors(),
         this.authService.fetchLiveMeetings(),
       ]);
       this.allProfiles.set(profiles);
@@ -982,6 +1123,7 @@ export class AdminDashboardComponent implements OnInit {
     const ageVal = this.createForm.value.age ? Number(this.createForm.value.age) : null;
     const studentClass = this.createForm.value.studentClass?.trim() || null;
     const city = this.createForm.value.city?.trim() || null;
+    const instructorId = this.createForm.value.instructorId?.trim() || null;
 
     if (fullName.length < 2 || username.length < 3 || password.length < 6) {
       this.createError.set('Please fill in Full Name (min 2 chars), Username (min 3 chars), and Password (min 6 chars).');
@@ -1003,6 +1145,7 @@ export class AdminDashboardComponent implements OnInit {
         age: role === 'student' ? ageVal : null,
         studentClass: role === 'student' ? studentClass : null,
         city: role === 'student' ? city : null,
+        instructorId: role === 'student' ? instructorId : null,
       });
 
       if (res.error) {
@@ -1019,6 +1162,7 @@ export class AdminDashboardComponent implements OnInit {
         age: '',
         studentClass: '',
         city: '',
+        instructorId: '',
       });
       await this.loadAllData();
     } finally {
@@ -1121,6 +1265,7 @@ export class AdminDashboardComponent implements OnInit {
     const meetingUrl = this.meetingForm.value.meetingUrl?.trim() ?? '';
     const dayOfWeek = (this.meetingForm.value.dayOfWeek ?? 'friday') as MeetingDay;
     const targetLevel = (this.meetingForm.value.targetLevel ?? 'all') as MeetingTargetLevel;
+    const instructorId = this.meetingForm.value.instructorId?.trim() || null;
     const startTime = this.meetingForm.value.startTime?.trim() || '16:00';
     const durationMinutes = Number(this.meetingForm.value.durationMinutes) || 120;
     const scheduleTime = this.formatStartTimeLabel(startTime);
@@ -1147,6 +1292,7 @@ export class AdminDashboardComponent implements OnInit {
         duration_minutes: durationMinutes,
         description,
         target_level: targetLevel,
+        instructor_id: instructorId,
         is_live: isLive,
       });
 
@@ -1188,5 +1334,64 @@ export class AdminDashboardComponent implements OnInit {
     if (res.error) {
       this.meetingError.set(res.error);
     }
+  }
+
+  getInstructorLabel(instructorId: string | null): string {
+    if (!instructorId) return 'All Students (Joint Class)';
+    const inst = this.authService.getInstructorById(instructorId);
+    if (!inst) return 'Assigned Instructor';
+    return inst.cohort_label ? `${inst.full_name} · ${inst.cohort_label}` : inst.full_name;
+  }
+
+  async onAddInstructor(): Promise<void> {
+    this.instructorMessage.set(null);
+    const fullName = this.instructorForm.value.fullName?.trim() ?? '';
+    const cohortLabel = this.instructorForm.value.cohortLabel?.trim() || null;
+    if (fullName.length < 2) {
+      this.instructorMessage.set('Please enter an instructor name (at least 2 characters).');
+      return;
+    }
+
+    this.instructorSaving.set(true);
+    try {
+      const res = await this.authService.adminCreateInstructor(fullName, cohortLabel);
+      if (res.error) {
+        this.instructorMessage.set(`Could not add instructor: ${res.error}`);
+        return;
+      }
+      this.instructorForm.reset({ fullName: '', cohortLabel: '' });
+      this.instructorMessage.set(`Added instructor "${fullName}"!`);
+    } finally {
+      this.instructorSaving.set(false);
+    }
+  }
+
+  async deleteInstructor(inst: Instructor): Promise<void> {
+    const confirmed = window.confirm(
+      `Remove instructor "${inst.full_name}"? Students assigned to them will become unassigned.`,
+    );
+    if (!confirmed) return;
+    const res = await this.authService.adminDeleteInstructor(inst.id);
+    if (res.error) {
+      this.instructorMessage.set(`Delete failed: ${res.error}`);
+      return;
+    }
+    this.instructorMessage.set(`Removed instructor "${inst.full_name}".`);
+    await this.loadAllData();
+  }
+
+  async assignStudentInstructor(profile: UserProfile, instructorId: string): Promise<void> {
+    const nextId = instructorId.trim() || null;
+    const res = await this.authService.adminUpdateUser({
+      userId: profile.id,
+      instructorId: nextId,
+    });
+    if (res.error) {
+      this.actionMessage.set(`Could not assign instructor: ${res.error}`);
+      return;
+    }
+    const label = nextId ? this.getInstructorLabel(nextId) : 'Unassigned';
+    this.actionMessage.set(`Updated ${profile.full_name}'s instructor to ${label}.`);
+    await this.loadAllData();
   }
 }

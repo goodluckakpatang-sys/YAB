@@ -46,6 +46,11 @@ import { QuizService } from '../../services/quiz';
                 <h2 id="live-popup-title" class="text-xl font-extrabold font-heading leading-tight">
                   {{ alert.meeting.title }}
                 </h2>
+                @if (authService.getInstructorById(alert.meeting.instructor_id); as inst) {
+                  <div class="text-xs font-semibold text-amber-200 mt-0.5">
+                    With {{ inst.full_name }}{{ inst.cohort_label ? ' (' + inst.cohort_label + ')' : '' }}
+                  </div>
+                }
               </div>
             </div>
           </div>

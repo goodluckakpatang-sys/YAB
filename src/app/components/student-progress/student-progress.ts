@@ -41,6 +41,12 @@ const QUIZ_IDS: QuizId[] = ['quiz1', 'quiz2', 'quiz3', 'quiz4', 'quiz5', 'quiz6'
                 <span>Assigned Track: {{ track.name }} ({{ track.ageRange }})</span>
               </div>
             }
+            @if (authService.assignedInstructor(); as inst) {
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-white ml-0 sm:ml-2 mt-1">
+                <mat-icon class="text-sm text-emerald-200">co_present</mat-icon>
+                <span>Instructor: {{ inst.full_name }}{{ inst.cohort_label ? ' · ' + inst.cohort_label : '' }}</span>
+              </div>
+            }
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
@@ -77,6 +83,12 @@ const QUIZ_IDS: QuizId[] = ['quiz1', 'quiz2', 'quiz3', 'quiz4', 'quiz5', 'quiz6'
                   }
                 </div>
                 <h2 class="text-lg font-extrabold text-slate-900 font-heading">{{ meeting.title }}</h2>
+                @if (authService.getInstructorById(meeting.instructor_id); as inst) {
+                  <div class="text-xs font-bold text-indigo-700 inline-flex items-center gap-1">
+                    <mat-icon class="text-sm">co_present</mat-icon>
+                    <span>With {{ inst.full_name }}{{ inst.cohort_label ? ' (' + inst.cohort_label + ')' : '' }}</span>
+                  </div>
+                }
                 @if (meeting.description) {
                   <p class="text-xs text-slate-600">{{ meeting.description }}</p>
                 }

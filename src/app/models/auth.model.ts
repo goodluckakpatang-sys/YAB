@@ -10,6 +10,16 @@ export type ActivityProgressType =
   | 'teaching_pack'
   | 'custom_problem_draft';
 
+export interface Instructor {
+  id: string;
+  full_name: string;
+  cohort_label: string | null;
+  is_active: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface UserProfile {
   id: string;
   username: string;
@@ -19,6 +29,7 @@ export interface UserProfile {
   student_class: string | null;
   level: DifficultyLevel | null;
   city: string | null;
+  instructor_id: string | null;
   is_active: boolean;
   created_by: string | null;
   created_at: string;
@@ -62,6 +73,7 @@ export interface CreateAccountPayload {
   age?: number | null;
   studentClass?: string | null;
   city?: string | null;
+  instructorId?: string | null;
 }
 
 export interface UpdateAccountPayload {
@@ -70,6 +82,7 @@ export interface UpdateAccountPayload {
   age?: number | null;
   studentClass?: string | null;
   city?: string | null;
+  instructorId?: string | null;
   isActive?: boolean;
 }
 
@@ -86,6 +99,7 @@ export interface LiveMeeting {
   duration_minutes: number;
   description: string | null;
   target_level: MeetingTargetLevel;
+  instructor_id: string | null;
   is_live: boolean;
   created_by: string | null;
   created_at: string;
@@ -101,6 +115,7 @@ export interface CreateLiveMeetingPayload {
   duration_minutes?: number;
   description?: string | null;
   target_level: MeetingTargetLevel;
+  instructor_id?: string | null;
   is_live: boolean;
 }
 

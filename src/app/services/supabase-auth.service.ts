@@ -11,6 +11,7 @@ import {
   ActivityProgressType,
   CreateAccountPayload,
   CreateLiveMeetingPayload,
+  Instructor,
   LiveMeeting,
   LiveMeetingPopupAlert,
   QuizAttemptRecord,
@@ -40,6 +41,7 @@ export class SupabaseAuthService {
   readonly authReady = signal<boolean>(false);
   readonly authLoading = signal<boolean>(false);
   readonly pendingPage = signal<PageView | null>(null);
+  readonly instructors = signal<Instructor[]>([]);
   readonly liveMeetings = signal<LiveMeeting[]>([]);
   readonly liveMeetingsLoading = signal<boolean>(false);
   readonly nowTick = signal<number>(Date.now());
@@ -49,14 +51,27 @@ export class SupabaseAuthService {
   readonly isAdmin = computed(() => this.profile()?.role === 'admin');
   readonly isStudent = computed(() => this.profile()?.role === 'student');
 
-  readonly activeLiveMeetings = computed(() => {
+  readonly assignedInstructor = computed<Instructor | null>(() => {
+    const instId = this.profile()?.instructor_id;
+    if (!instId) return null;
+    return this.instructors().find((i) => i.id === instId) ?? null;
+  });
+
+  readonly visibleMeetingsForUser = computed<LiveMeeting[]>(() => {
     const prof = this.profile();
     return this.liveMeetings().filter((m) => {
-      if (!m.is_live) return false;
       if (!prof || prof.role === 'admin') return true;
-      return m.target_level === 'all' || m.target_level === prof.level;
+      const matchesLevel = m.target_level === 'all' || m.target_level === prof.level;
+      if (!matchesLevel) return false;
+      // Route student strictly to their assigned instructor's link (or general All-Students link where instructor_id is null)
+      if (m.instructor_id === null) return true;
+      return !!prof.instructor_id && m.instructor_id === prof.instructor_id;
     });
   });
+
+  readonly activeLiveMeetings = computed(() =>
+    this.visibleMeetingsForUser().filter((m) => m.is_live),
+  );
 
   readonly hasLiveMeetingNow = computed(() => this.activeLiveMeetings().length > 0);
 
@@ -189,6 +204,7 @@ export class SupabaseAuthService {
     }
 
     this.profile.set(prof);
+    void this.fetchInstructors();
     void this.fetchLiveMeetings();
     this.subscribeToLiveMeetings();
     return prof;
@@ -231,7 +247,70 @@ export class SupabaseAuthService {
     this.user.set(null);
     this.profile.set(null);
     this.pendingPage.set(null);
+    this.instructors.set([]);
     this.liveMeetings.set([]);
+  }
+
+  // ---- Instructors Management ----
+
+  getInstructorById(instructorId: string | null | undefined): Instructor | null {
+    if (!instructorId) return null;
+    return this.instructors().find((i) => i.id === instructorId) ?? null;
+  }
+
+  async fetchInstructors(): Promise<Instructor[]> {
+    if (!this.client || !this.session()) return [];
+    const { data, error } = await this.client
+      .from('instructors')
+      .select('*')
+      .order('full_name', { ascending: true });
+    if (error || !data) return [];
+    const list = data as Instructor[];
+    this.instructors.set(list);
+    return list;
+  }
+
+  async adminCreateInstructor(
+    fullName: string,
+    cohortLabel?: string | null,
+  ): Promise<{ instructor?: Instructor; error?: string }> {
+    const prof = this.profile();
+    if (!this.client || !prof || prof.role !== 'admin') {
+      return { error: 'Admin access required.' };
+    }
+    const cleanName = fullName.trim();
+    if (cleanName.length < 2) {
+      return { error: 'Instructor name must be at least 2 characters.' };
+    }
+
+    const { data, error } = await this.client
+      .from('instructors')
+      .insert({
+        full_name: cleanName,
+        cohort_label: cohortLabel?.trim() || null,
+        is_active: true,
+        created_by: prof.id,
+      })
+      .select('*')
+      .single();
+
+    if (error || !data) {
+      return { error: error?.message ?? 'Could not create instructor.' };
+    }
+
+    await this.fetchInstructors();
+    return { instructor: data as Instructor };
+  }
+
+  async adminDeleteInstructor(instructorId: string): Promise<{ error?: string }> {
+    if (!this.client || !this.isAdmin()) {
+      return { error: 'Admin access required.' };
+    }
+    const { error } = await this.client.from('instructors').delete().eq('id', instructorId);
+    if (error) return { error: error.message };
+    await this.fetchInstructors();
+    await this.fetchLiveMeetings();
+    return {};
   }
 
   // ---- Live Meetings (Fridays & Saturdays) ----
@@ -303,6 +382,7 @@ export class SupabaseAuthService {
         duration_minutes: payload.duration_minutes ?? 120,
         description: payload.description?.trim() || null,
         target_level: payload.target_level,
+        instructor_id: payload.instructor_id ?? null,
         is_live: payload.is_live,
         created_by: prof.id,
       })
@@ -340,6 +420,7 @@ export class SupabaseAuthService {
         ...(updates.duration_minutes !== undefined ? { duration_minutes: updates.duration_minutes } : {}),
         ...(updates.description !== undefined ? { description: updates.description?.trim() || null } : {}),
         ...(updates.target_level !== undefined ? { target_level: updates.target_level } : {}),
+        ...(updates.instructor_id !== undefined ? { instructor_id: updates.instructor_id } : {}),
         ...(updates.is_live !== undefined ? { is_live: updates.is_live } : {}),
       })
       .eq('id', id);
