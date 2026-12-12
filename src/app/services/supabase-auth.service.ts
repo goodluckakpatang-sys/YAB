@@ -15,6 +15,7 @@ import {
   LiveMeeting,
   LiveMeetingPopupAlert,
   QuizAttemptRecord,
+  ResearchLabProgressRecord,
   UpdateAccountPayload,
   UserProfile,
 } from '../models/auth.model';
@@ -44,6 +45,7 @@ export class SupabaseAuthService {
   readonly instructors = signal<Instructor[]>([]);
   readonly liveMeetings = signal<LiveMeeting[]>([]);
   readonly liveMeetingsLoading = signal<boolean>(false);
+  readonly myResearchLabProgress = signal<ResearchLabProgressRecord[]>([]);
   readonly nowTick = signal<number>(Date.now());
   readonly dismissedPopupKeys = signal<Record<string, boolean>>({});
 
@@ -206,6 +208,7 @@ export class SupabaseAuthService {
     this.profile.set(prof);
     void this.fetchInstructors();
     void this.fetchLiveMeetings();
+    void this.fetchMyResearchLabProgress();
     this.subscribeToLiveMeetings();
     return prof;
   }
@@ -249,6 +252,68 @@ export class SupabaseAuthService {
     this.pendingPage.set(null);
     this.instructors.set([]);
     this.liveMeetings.set([]);
+    this.myResearchLabProgress.set([]);
+  }
+
+  // ---- Research Lab Cloud Sync ----
+
+  async fetchMyResearchLabProgress(): Promise<ResearchLabProgressRecord[]> {
+    const uid = this.profile()?.id;
+    if (!this.client || !uid) return [];
+    const { data, error } = await this.client
+      .from('research_lab_progress')
+      .select('*')
+      .eq('user_id', uid)
+      .order('updated_at', { ascending: false });
+    if (error || !data) return [];
+    const rows = data as ResearchLabProgressRecord[];
+    this.myResearchLabProgress.set(rows);
+    return rows;
+  }
+
+  async upsertResearchLabProgress(
+    projectId: string,
+    payload: {
+      completedSteps: number[];
+      memoryMastered: boolean;
+      projectCompleted: boolean;
+      bestWpm: number;
+      bestAccuracy: number;
+      researchNote?: string | null;
+      customHtml?: string | null;
+    },
+  ): Promise<{ error?: string }> {
+    const uid = this.profile()?.id;
+    if (!this.client || !uid) return { error: 'Sign in required.' };
+
+    const { error } = await this.client.from('research_lab_progress').upsert(
+      {
+        user_id: uid,
+        project_id: projectId,
+        completed_steps: payload.completedSteps,
+        memory_mastered: payload.memoryMastered,
+        project_completed: payload.projectCompleted,
+        best_wpm: payload.bestWpm,
+        best_accuracy: payload.bestAccuracy,
+        research_note: payload.researchNote ?? null,
+        custom_html: payload.customHtml ?? null,
+      },
+      { onConflict: 'user_id,project_id' },
+    );
+
+    if (error) return { error: error.message };
+    await this.fetchMyResearchLabProgress();
+    return {};
+  }
+
+  async adminFetchAllResearchLabProgress(): Promise<ResearchLabProgressRecord[]> {
+    if (!this.client || !this.isAdmin()) return [];
+    const { data, error } = await this.client
+      .from('research_lab_progress')
+      .select('*')
+      .order('updated_at', { ascending: false });
+    if (error || !data) return [];
+    return data as ResearchLabProgressRecord[];
   }
 
   // ---- Instructors Management ----

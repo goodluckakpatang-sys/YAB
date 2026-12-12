@@ -69,6 +69,14 @@ import { PageView } from '../../models/quiz.model';
             Project 1
           </button>
           <button 
+            (click)="navigate('research-lab')"
+            [class.text-indigo-600]="quizService.currentPage() === 'research-lab'"
+            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer inline-flex items-center gap-1"
+          >
+            <mat-icon class="text-base text-violet-600">science</mat-icon>
+            <span>Research Lab</span>
+          </button>
+          <button 
             (click)="openTypingLab()"
             [class.text-indigo-600]="quizService.currentPage() === 'typing'"
             class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer"

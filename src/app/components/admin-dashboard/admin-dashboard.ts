@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { SupabaseAuthService } from '../../services/supabase-auth.service';
@@ -10,19 +11,23 @@ import {
   MeetingDay,
   MeetingTargetLevel,
   QuizAttemptRecord,
+  ResearchLabProgressRecord,
   UserProfile,
   UserRole,
 } from '../../models/auth.model';
+import { RESEARCH_LAB_PROJECTS } from '../../data/research-lab.data';
 
 interface StudentRowSummary {
   profile: UserProfile;
   attempts: QuizAttemptRecord[];
+  researchProjects: ResearchLabProgressRecord[];
   uniqueQuizzes: number;
   avgScore: number;
   typingMastered: number;
   project1Done: number;
   lessonsDone: number;
   careersAndProblems: number;
+  researchCompleted: number;
 }
 
 @Component({
@@ -687,7 +692,7 @@ interface StudentRowSummary {
                         <span class="font-extrabold text-indigo-700">{{ row.avgScore }}%</span>
                       </td>
                       <td class="py-3 pr-3 text-[11px] text-slate-600 whitespace-nowrap">
-                        Lessons: <strong>{{ row.lessonsDone }}</strong> · Typing: <strong>{{ row.typingMastered }}</strong> · Project: <strong>{{ row.project1Done }}</strong>
+                        Lessons: <strong>{{ row.lessonsDone }}</strong> · Typing: <strong>{{ row.typingMastered }}</strong> · Lab: <strong>{{ row.researchCompleted }}/10</strong>
                       </td>
                       <td class="py-3 pr-3 whitespace-nowrap">
                         <span
@@ -822,7 +827,7 @@ interface StudentRowSummary {
             </button>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
             <div class="rounded-2xl bg-indigo-50 p-3.5">
               <div class="text-[11px] font-bold text-indigo-700 uppercase">Quizzes</div>
               <div class="text-xl font-extrabold text-indigo-950">{{ detail.uniqueQuizzes }} / 7</div>
@@ -839,11 +844,64 @@ interface StudentRowSummary {
               <div class="text-[11px] font-bold text-purple-800 uppercase">Portfolio Steps</div>
               <div class="text-xl font-extrabold text-purple-950">{{ detail.project1Done }}</div>
             </div>
+            <div class="rounded-2xl bg-violet-50 p-3.5">
+              <div class="text-[11px] font-bold text-violet-800 uppercase">Research Lab</div>
+              <div class="text-xl font-extrabold text-violet-950">{{ detail.researchCompleted }} / 10</div>
+            </div>
             <div class="rounded-2xl bg-sky-50 p-3.5">
               <div class="text-[11px] font-bold text-sky-800 uppercase">Lessons &amp; Careers</div>
               <div class="text-xl font-extrabold text-sky-950">{{ detail.lessonsDone + detail.careersAndProblems }}</div>
             </div>
           </div>
+
+          @if (detail.researchProjects.length > 0) {
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-violet-700">Saved Research Lab Websites</h4>
+              <div class="flex flex-wrap gap-2">
+                @for (rp of detail.researchProjects; track rp.id) {
+                  <button
+                    type="button"
+                    (click)="previewResearchProject.set(rp)"
+                    class="px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 transition-all"
+                    [class.border-violet-500]="previewResearchProject()?.id === rp.id"
+                    [class.bg-violet-50]="previewResearchProject()?.id === rp.id"
+                    [class.text-violet-900]="previewResearchProject()?.id === rp.id"
+                    [class.border-slate-200]="previewResearchProject()?.id !== rp.id"
+                    [class.bg-white]="previewResearchProject()?.id !== rp.id"
+                    [class.text-slate-700]="previewResearchProject()?.id !== rp.id"
+                  >
+                    <mat-icon class="text-sm text-violet-600">web</mat-icon>
+                    <span>{{ getResearchProjectTitle(rp.project_id) }}</span>
+                    @if (rp.memory_mastered) {
+                      <span class="text-amber-600">★</span>
+                    }
+                  </button>
+                }
+              </div>
+
+              @if (previewResearchProject(); as preview) {
+                <div class="rounded-2xl border border-violet-200 overflow-hidden bg-slate-50">
+                  <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between text-xs">
+                    <span class="font-bold">
+                      Preview: {{ getResearchProjectTitle(preview.project_id) }}
+                      @if (preview.research_note) {
+                        <span class="text-slate-300 font-normal"> · Note: "{{ preview.research_note }}"</span>
+                      }
+                    </span>
+                    <button type="button" (click)="previewResearchProject.set(null)" class="text-slate-300 hover:text-white cursor-pointer">
+                      Close Preview
+                    </button>
+                  </div>
+                  <iframe
+                    title="Student Saved Research Lab Solution"
+                    sandbox=""
+                    [attr.srcdoc]="safeHtml(preview.custom_html || '<p style=padding:16px>No custom HTML saved yet.</p>')"
+                    class="w-full h-[380px] bg-white border-0"
+                  ></iframe>
+                </div>
+              }
+            </div>
+          }
 
           @if (detail.attempts.length === 0) {
             <p class="text-xs text-slate-500 italic">This student has not completed any quizzes yet.</p>
@@ -921,6 +979,7 @@ interface StudentRowSummary {
 })
 export class AdminDashboardComponent implements OnInit {
   readonly authService = inject(SupabaseAuthService);
+  private readonly sanitizer = inject(DomSanitizer);
 
   readonly availableAges = [7, 8, 9, 10, 11, 12, 13, 14];
   readonly availableClasses = [
@@ -949,7 +1008,9 @@ export class AdminDashboardComponent implements OnInit {
   readonly allProfiles = signal<UserProfile[]>([]);
   readonly allAttempts = signal<QuizAttemptRecord[]>([]);
   readonly allActivities = signal<ActivityProgressRecord[]>([]);
+  readonly allResearchProgress = signal<ResearchLabProgressRecord[]>([]);
   readonly selectedStudentId = signal<string | null>(null);
+  readonly previewResearchProject = signal<ResearchLabProgressRecord | null>(null);
 
   readonly resetTarget = signal<UserProfile | null>(null);
   readonly resetPasswordValue = signal('');
@@ -996,9 +1057,12 @@ export class AdminDashboardComponent implements OnInit {
     const students = this.allProfiles().filter((p) => p.role === 'student');
     const attempts = this.allAttempts();
     const activities = this.allActivities();
+    const research = this.allResearchProgress();
 
     return students.map((profile) => {
       const studentAttempts = attempts.filter((a) => a.user_id === profile.id);
+      const studentResearch = research.filter((r) => r.user_id === profile.id);
+      const researchCompleted = studentResearch.filter((r) => r.project_completed).length;
       const uniqueQuizzes = new Set(studentAttempts.map((a) => a.quiz_id)).size;
       const avgScore =
         studentAttempts.length > 0
@@ -1015,12 +1079,14 @@ export class AdminDashboardComponent implements OnInit {
       return {
         profile,
         attempts: studentAttempts,
+        researchProjects: studentResearch,
         uniqueQuizzes,
         avgScore,
         typingMastered,
         project1Done,
         lessonsDone,
         careersAndProblems,
+        researchCompleted,
       };
     });
   });
@@ -1069,16 +1135,18 @@ export class AdminDashboardComponent implements OnInit {
   async loadAllData(): Promise<void> {
     this.loading.set(true);
     try {
-      const [profiles, attempts, activities] = await Promise.all([
+      const [profiles, attempts, activities, research] = await Promise.all([
         this.authService.adminFetchAllProfiles(),
         this.authService.adminFetchAllQuizAttempts(),
         this.authService.adminFetchAllActivityProgress(),
+        this.authService.adminFetchAllResearchLabProgress(),
         this.authService.fetchInstructors(),
         this.authService.fetchLiveMeetings(),
       ]);
       this.allProfiles.set(profiles);
       this.allAttempts.set(attempts);
       this.allActivities.set(activities);
+      this.allResearchProgress.set(research);
     } finally {
       this.loading.set(false);
     }
@@ -1393,5 +1461,14 @@ export class AdminDashboardComponent implements OnInit {
     const label = nextId ? this.getInstructorLabel(nextId) : 'Unassigned';
     this.actionMessage.set(`Updated ${profile.full_name}'s instructor to ${label}.`);
     await this.loadAllData();
+  }
+
+  getResearchProjectTitle(projectId: string): string {
+    const found = RESEARCH_LAB_PROJECTS.find((p) => p.id === projectId);
+    return found ? `#${found.order} ${found.title}` : projectId;
+  }
+
+  safeHtml(html: string): SafeHtml {
+    return this.sanitizer.bypassSecurityTrustHtml(html);
   }
 }

@@ -127,8 +127,8 @@ const QUIZ_IDS: QuizId[] = ['quiz1', 'quiz2', 'quiz3', 'quiz4', 'quiz5', 'quiz6'
         </section>
       }
 
-      <!-- 5 Activity Area Summary Cards -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- 6 Activity Area Summary Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <!-- 1. Quizzes -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
           <div class="space-y-1.5">
@@ -239,6 +239,29 @@ const QUIZ_IDS: QuizId[] = ['quiz1', 'quiz2', 'quiz3', 'quiz4', 'quiz5', 'quiz6'
             class="w-full py-2 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold cursor-pointer transition-colors"
           >
             Explore Careers
+          </button>
+        </div>
+
+        <!-- 6. Research Lab -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
+              <mat-icon>science</mat-icon>
+            </div>
+            <div class="text-xs font-bold text-slate-500 uppercase">Research Lab</div>
+            <div class="text-2xl font-extrabold text-slate-900 font-heading">
+              {{ researchLabSummary().completed }} / 10
+            </div>
+            <div class="text-xs text-slate-500">
+              <span class="font-bold text-amber-600">{{ researchLabSummary().memoryStars }} ★</span> memory stars
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="quizService.setPage('research-lab')"
+            class="w-full py-2 px-3 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold cursor-pointer transition-colors"
+          >
+            Open Research Lab
           </button>
         </div>
       </section>
@@ -415,6 +438,14 @@ export class StudentProgressComponent {
     }
 
     return { mastered, total, bestWpm };
+  });
+
+  readonly researchLabSummary = computed(() => {
+    const rows = this.authService.myResearchLabProgress();
+    return {
+      completed: rows.filter((r) => r.project_completed).length,
+      memoryStars: rows.filter((r) => r.memory_mastered).length,
+    };
   });
 
   readonly overallCompletionPct = computed(() => {

@@ -17,6 +17,7 @@ import { StudentProgressComponent } from './components/student-progress/student-
 import { AdminDashboardComponent } from './components/admin-dashboard/admin-dashboard';
 import { LiveClassComponent } from './components/live-class/live-class';
 import { LiveMeetingPopupComponent } from './components/live-meeting-popup/live-meeting-popup';
+import { ResearchLabComponent } from './components/research-lab/research-lab';
 
 @Component({
   selector: 'app-root',
@@ -39,6 +40,7 @@ import { LiveMeetingPopupComponent } from './components/live-meeting-popup/live-
     AdminDashboardComponent,
     LiveClassComponent,
     LiveMeetingPopupComponent,
+    ResearchLabComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',

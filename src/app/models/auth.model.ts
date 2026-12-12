@@ -126,3 +126,17 @@ export interface LiveMeetingPopupAlert {
   isStarted: boolean;
 }
 
+export interface ResearchLabProgressRecord {
+  id: string;
+  user_id: string;
+  project_id: string;
+  completed_steps: number[];
+  memory_mastered: boolean;
+  project_completed: boolean;
+  best_wpm: number;
+  best_accuracy: number;
+  research_note: string | null;
+  custom_html: string | null;
+  updated_at: string;
+}
+
