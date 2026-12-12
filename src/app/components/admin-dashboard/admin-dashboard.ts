@@ -1,0 +1,856 @@
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { SupabaseAuthService } from '../../services/supabase-auth.service';
+import {
+  ActivityProgressRecord,
+  QuizAttemptRecord,
+  UserProfile,
+  UserRole,
+} from '../../models/auth.model';
+
+interface StudentRowSummary {
+  profile: UserProfile;
+  attempts: QuizAttemptRecord[];
+  uniqueQuizzes: number;
+  avgScore: number;
+  typingMastered: number;
+  project1Done: number;
+  lessonsDone: number;
+  careersAndProblems: number;
+}
+
+@Component({
+  selector: 'app-admin-dashboard',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, MatIconModule, DatePipe],
+  template: `
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <!-- Top Admin Header -->
+      <section class="rounded-3xl bg-slate-900 text-white p-6 sm:p-8 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-bold">
+            <mat-icon class="text-sm">admin_panel_settings</mat-icon>
+            <span>YAB Admin Portal · &#64;{{ authService.profile()?.username }}</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold font-heading">
+            Student Accounts &amp; Progress Monitor
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
+            Create student accounts with passwords, manage admin accounts, and monitor every child's quiz scores, lessons, typing mastery, and projects in real time.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            (click)="loadAllData()"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer transition-colors"
+          >
+            <mat-icon class="text-base">refresh</mat-icon>
+            <span>{{ loading() ? 'Refreshing...' : 'Refresh Data' }}</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- KPI Summary Strip -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-bold text-slate-500 uppercase">Total Students</div>
+          <div class="text-3xl font-extrabold text-slate-900 font-heading mt-1">{{ studentSummaries().length }}</div>
+          <div class="text-xs text-emerald-600 font-semibold mt-1">{{ activeStudentsCount() }} active</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-bold text-slate-500 uppercase">Total Quiz Attempts</div>
+          <div class="text-3xl font-extrabold text-indigo-700 font-heading mt-1">{{ allAttempts().length }}</div>
+          <div class="text-xs text-slate-500 mt-1">Across all 7 HTML/CSS quizzes</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-bold text-slate-500 uppercase">Cohort Avg Score</div>
+          <div class="text-3xl font-extrabold text-amber-600 font-heading mt-1">{{ cohortAverageScore() }}%</div>
+          <div class="text-xs text-slate-500 mt-1">From completed quizzes</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-bold text-slate-500 uppercase">Admin Accounts</div>
+          <div class="text-3xl font-extrabold text-slate-900 font-heading mt-1">{{ adminProfiles().length }}</div>
+          <div class="text-xs text-slate-500 mt-1">Authorized YAB instructors</div>
+        </div>
+      </section>
+
+      <!-- Create Account Card -->
+      <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 font-heading flex items-center gap-2">
+              <mat-icon class="text-indigo-600">person_add</mat-icon>
+              <span>Create New Account</span>
+            </h2>
+            <p class="text-xs text-slate-500">
+              Create a login and password for a student or add another YAB admin.
+            </p>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+            <button
+              type="button"
+              (click)="setCreateRole('student')"
+              class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer"
+              [class.bg-white]="createRole() === 'student'"
+              [class.text-indigo-700]="createRole() === 'student'"
+              [class.shadow-sm]="createRole() === 'student'"
+              [class.text-slate-600]="createRole() !== 'student'"
+            >
+              Student Account
+            </button>
+            <button
+              type="button"
+              (click)="setCreateRole('admin')"
+              class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer"
+              [class.bg-white]="createRole() === 'admin'"
+              [class.text-indigo-700]="createRole() === 'admin'"
+              [class.shadow-sm]="createRole() === 'admin'"
+              [class.text-slate-600]="createRole() !== 'admin'"
+            >
+              Admin Account
+            </button>
+          </div>
+        </div>
+
+        @if (createError()) {
+          <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-start gap-2">
+            <mat-icon class="text-rose-600 text-lg shrink-0">error_outline</mat-icon>
+            <span>{{ createError() }}</span>
+          </div>
+        }
+
+        @if (createdCredentials(); as creds) {
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="text-sm font-extrabold flex items-center gap-1.5 text-emerald-800">
+                <mat-icon class="text-emerald-600 text-lg">check_circle</mat-icon>
+                <span>{{ creds.role === 'admin' ? 'Admin' : 'Student' }} Account Created for {{ creds.fullName }}!</span>
+              </div>
+              <div class="text-xs text-emerald-900">
+                Username: <code class="px-1.5 py-0.5 rounded bg-white border border-emerald-200 font-bold">{{ creds.username }}</code>
+                &nbsp;·&nbsp;
+                Password: <code class="px-1.5 py-0.5 rounded bg-white border border-emerald-200 font-bold">{{ creds.password }}</code>
+              </div>
+            </div>
+            <button
+              type="button"
+              (click)="copyCredentials(creds.username, creds.password)"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer shrink-0"
+            >
+              <mat-icon class="text-sm">content_copy</mat-icon>
+              <span>{{ copiedFlag() ? 'Copied!' : 'Copy Login Details' }}</span>
+            </button>
+          </div>
+        }
+
+        <form [formGroup]="createForm" (ngSubmit)="onCreateAccount()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="space-y-1">
+            <label for="c-fullname" class="block text-xs font-bold text-slate-700">Full Name *</label>
+            <input
+              id="c-fullname"
+              type="text"
+              formControlName="fullName"
+              (blur)="suggestUsernameIfEmpty()"
+              placeholder="e.g. Amina Bello"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 text-sm"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="c-username" class="block text-xs font-bold text-slate-700">Username *</label>
+            <input
+              id="c-username"
+              type="text"
+              formControlName="username"
+              placeholder="e.g. amina.bello"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 text-sm"
+            />
+            <p class="text-[11px] text-slate-400">Lowercase letters, numbers, dots, hyphens (min 3 chars)</p>
+          </div>
+
+          <div class="space-y-1">
+            <label for="c-password" class="block text-xs font-bold text-slate-700">Password *</label>
+            <div class="flex gap-2">
+              <input
+                id="c-password"
+                type="text"
+                formControlName="password"
+                placeholder="Min 6 characters"
+                class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 text-sm font-mono"
+              />
+              <button
+                type="button"
+                (click)="generatePassword()"
+                class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer whitespace-nowrap"
+                title="Generate kid-friendly password"
+              >
+                Generate
+              </button>
+            </div>
+          </div>
+
+          @if (createRole() === 'student') {
+            <div class="space-y-1">
+              <label for="c-age" class="block text-xs font-bold text-slate-700">Age (7–14) *</label>
+              <select
+                id="c-age"
+                formControlName="age"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 text-sm"
+              >
+                <option value="">Select age</option>
+                @for (a of availableAges; track a) {
+                  <option [value]="a">{{ a }} Years Old</option>
+                }
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label for="c-class" class="block text-xs font-bold text-slate-700">Class *</label>
+              <select
+                id="c-class"
+                formControlName="studentClass"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 text-sm"
+              >
+                <option value="">Select class</option>
+                @for (cls of availableClasses; track cls) {
+                  <option [value]="cls">{{ cls }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label for="c-city" class="block text-xs font-bold text-slate-700">City (Optional)</label>
+              <input
+                id="c-city"
+                type="text"
+                formControlName="city"
+                placeholder="e.g. Port Harcourt"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 text-sm"
+              />
+            </div>
+          }
+
+          <div class="md:col-span-2 lg:col-span-3 pt-2">
+            <button
+              type="submit"
+              [disabled]="submitting()"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-sm font-bold shadow-sm cursor-pointer transition-colors"
+            >
+              <mat-icon class="text-base">{{ submitting() ? 'hourglass_top' : 'person_add' }}</mat-icon>
+              <span>{{ submitting() ? 'Creating Account...' : (createRole() === 'admin' ? 'Create Admin Account' : 'Create Student Account') }}</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tabs: Students Directory vs Admins -->
+      <section class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+            <button
+              type="button"
+              (click)="activeTab.set('students')"
+              class="px-4 py-2 rounded-lg text-xs font-bold cursor-pointer transition-all"
+              [class.bg-white]="activeTab() === 'students'"
+              [class.text-indigo-700]="activeTab() === 'students'"
+              [class.shadow-sm]="activeTab() === 'students'"
+              [class.text-slate-600]="activeTab() !== 'students'"
+            >
+              Students ({{ studentSummaries().length }})
+            </button>
+            <button
+              type="button"
+              (click)="activeTab.set('admins')"
+              class="px-4 py-2 rounded-lg text-xs font-bold cursor-pointer transition-all"
+              [class.bg-white]="activeTab() === 'admins'"
+              [class.text-indigo-700]="activeTab() === 'admins'"
+              [class.shadow-sm]="activeTab() === 'admins'"
+              [class.text-slate-600]="activeTab() !== 'admins'"
+            >
+              Admins ({{ adminProfiles().length }})
+            </button>
+          </div>
+
+          <div class="relative w-full sm:w-72">
+            <input
+              type="text"
+              [value]="searchQuery()"
+              (input)="searchQuery.set($any($event.target).value)"
+              placeholder="Search name, username, class..."
+              class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+            />
+            <mat-icon class="absolute left-2.5 top-2 text-slate-400 text-lg pointer-events-none">search</mat-icon>
+          </div>
+        </div>
+
+        @if (actionMessage()) {
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-semibold flex items-center justify-between">
+            <span>{{ actionMessage() }}</span>
+            <button type="button" (click)="actionMessage.set(null)" class="text-indigo-600 hover:text-indigo-900 cursor-pointer">
+              <mat-icon class="text-base">close</mat-icon>
+            </button>
+          </div>
+        }
+
+        @if (activeTab() === 'students') {
+          @if (filteredStudents().length === 0) {
+            <div class="text-center py-10 text-slate-500 text-sm">
+              No student accounts found yet. Use the form above to create your first student account!
+            </div>
+          } @else {
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500 text-[11px] uppercase">
+                    <th class="py-3 pr-3 font-bold">Student</th>
+                    <th class="py-3 pr-3 font-bold">Class / Age</th>
+                    <th class="py-3 pr-3 font-bold">Quizzes</th>
+                    <th class="py-3 pr-3 font-bold">Avg Score</th>
+                    <th class="py-3 pr-3 font-bold">Activities</th>
+                    <th class="py-3 pr-3 font-bold">Status</th>
+                    <th class="py-3 font-bold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (row of filteredStudents(); track row.profile.id) {
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="py-3 pr-3">
+                        <div class="font-bold text-slate-900">{{ row.profile.full_name }}</div>
+                        <div class="text-[11px] font-mono text-indigo-600">&#64;{{ row.profile.username }}</div>
+                      </td>
+                      <td class="py-3 pr-3 text-slate-600 whitespace-nowrap">
+                        {{ row.profile.student_class || '—' }} · {{ row.profile.age ? row.profile.age + ' yrs' : '—' }}
+                      </td>
+                      <td class="py-3 pr-3 whitespace-nowrap">
+                        <span class="font-bold text-slate-900">{{ row.uniqueQuizzes }}/7</span>
+                        <span class="text-[11px] text-slate-400 ml-1">({{ row.attempts.length }} runs)</span>
+                      </td>
+                      <td class="py-3 pr-3 whitespace-nowrap">
+                        <span class="font-extrabold text-indigo-700">{{ row.avgScore }}%</span>
+                      </td>
+                      <td class="py-3 pr-3 text-[11px] text-slate-600 whitespace-nowrap">
+                        Lessons: <strong>{{ row.lessonsDone }}</strong> · Typing: <strong>{{ row.typingMastered }}</strong> · Project: <strong>{{ row.project1Done }}</strong>
+                      </td>
+                      <td class="py-3 pr-3 whitespace-nowrap">
+                        <span
+                          class="px-2 py-0.5 rounded-full text-[11px] font-bold"
+                          [class.bg-emerald-100]="row.profile.is_active"
+                          [class.text-emerald-800]="row.profile.is_active"
+                          [class.bg-slate-200]="!row.profile.is_active"
+                          [class.text-slate-600]="!row.profile.is_active"
+                        >
+                          {{ row.profile.is_active ? 'Active' : 'Inactive' }}
+                        </span>
+                      </td>
+                      <td class="py-3 text-right whitespace-nowrap space-x-1">
+                        <button
+                          type="button"
+                          (click)="selectedStudentId.set(row.profile.id)"
+                          class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer"
+                        >
+                          Progress
+                        </button>
+                        <button
+                          type="button"
+                          (click)="openPasswordReset(row.profile)"
+                          class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold cursor-pointer"
+                        >
+                          Password
+                        </button>
+                        <button
+                          type="button"
+                          (click)="toggleActive(row.profile)"
+                          class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+                        >
+                          {{ row.profile.is_active ? 'Disable' : 'Enable' }}
+                        </button>
+                        <button
+                          type="button"
+                          (click)="deleteAccount(row.profile)"
+                          class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer"
+                          title="Delete account"
+                        >
+                          <mat-icon class="text-sm align-middle">delete</mat-icon>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 text-[11px] uppercase">
+                  <th class="py-3 pr-3 font-bold">Admin Name</th>
+                  <th class="py-3 pr-3 font-bold">Username</th>
+                  <th class="py-3 pr-3 font-bold">Status</th>
+                  <th class="py-3 pr-3 font-bold">Created</th>
+                  <th class="py-3 font-bold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                @for (admin of filteredAdmins(); track admin.id) {
+                  <tr>
+                    <td class="py-3 pr-3 font-bold text-slate-900">{{ admin.full_name }}</td>
+                    <td class="py-3 pr-3 font-mono text-indigo-600">&#64;{{ admin.username }}</td>
+                    <td class="py-3 pr-3">
+                      <span
+                        class="px-2 py-0.5 rounded-full text-[11px] font-bold"
+                        [class.bg-emerald-100]="admin.is_active"
+                        [class.text-emerald-800]="admin.is_active"
+                        [class.bg-slate-200]="!admin.is_active"
+                        [class.text-slate-600]="!admin.is_active"
+                      >
+                        {{ admin.is_active ? 'Active' : 'Inactive' }}
+                      </span>
+                    </td>
+                    <td class="py-3 pr-3 text-slate-500">{{ admin.created_at | date:'mediumDate' }}</td>
+                    <td class="py-3 text-right space-x-1">
+                      <button
+                        type="button"
+                        (click)="openPasswordReset(admin)"
+                        class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold cursor-pointer"
+                      >
+                        Reset Password
+                      </button>
+                      @if (admin.id !== authService.profile()?.id) {
+                        <button
+                          type="button"
+                          (click)="toggleActive(admin)"
+                          class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+                        >
+                          {{ admin.is_active ? 'Disable' : 'Enable' }}
+                        </button>
+                        <button
+                          type="button"
+                          (click)="deleteAccount(admin)"
+                          class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer"
+                        >
+                          <mat-icon class="text-sm align-middle">delete</mat-icon>
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <!-- Selected Student Progress Drill-Down -->
+      @if (selectedStudentSummary(); as detail) {
+        <section class="bg-white rounded-3xl border-2 border-indigo-200 p-6 shadow-md space-y-5">
+          <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Student Progress Inspector</span>
+              <h3 class="text-xl font-extrabold text-slate-900 font-heading">
+                {{ detail.profile.full_name }}
+                <span class="text-sm font-mono text-indigo-600 font-semibold ml-1">&#64;{{ detail.profile.username }}</span>
+              </h3>
+              <p class="text-xs text-slate-500">
+                {{ detail.profile.student_class || 'Class N/A' }} · Age {{ detail.profile.age ?? 'N/A' }} · {{ detail.profile.city || 'Nigeria' }}
+              </p>
+            </div>
+            <button
+              type="button"
+              (click)="selectedStudentId.set(null)"
+              class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div class="rounded-2xl bg-indigo-50 p-3.5">
+              <div class="text-[11px] font-bold text-indigo-700 uppercase">Quizzes</div>
+              <div class="text-xl font-extrabold text-indigo-950">{{ detail.uniqueQuizzes }} / 7</div>
+            </div>
+            <div class="rounded-2xl bg-amber-50 p-3.5">
+              <div class="text-[11px] font-bold text-amber-800 uppercase">Avg Score</div>
+              <div class="text-xl font-extrabold text-amber-950">{{ detail.avgScore }}%</div>
+            </div>
+            <div class="rounded-2xl bg-emerald-50 p-3.5">
+              <div class="text-[11px] font-bold text-emerald-800 uppercase">Typing Drills</div>
+              <div class="text-xl font-extrabold text-emerald-950">{{ detail.typingMastered }}</div>
+            </div>
+            <div class="rounded-2xl bg-purple-50 p-3.5">
+              <div class="text-[11px] font-bold text-purple-800 uppercase">Portfolio Steps</div>
+              <div class="text-xl font-extrabold text-purple-950">{{ detail.project1Done }}</div>
+            </div>
+            <div class="rounded-2xl bg-sky-50 p-3.5">
+              <div class="text-[11px] font-bold text-sky-800 uppercase">Lessons &amp; Careers</div>
+              <div class="text-xl font-extrabold text-sky-950">{{ detail.lessonsDone + detail.careersAndProblems }}</div>
+            </div>
+          </div>
+
+          @if (detail.attempts.length === 0) {
+            <p class="text-xs text-slate-500 italic">This student has not completed any quizzes yet.</p>
+          } @else {
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                    <th class="py-2 pr-3 font-bold">Quiz</th>
+                    <th class="py-2 pr-3 font-bold">Score</th>
+                    <th class="py-2 pr-3 font-bold">Achievement</th>
+                    <th class="py-2 pr-3 font-bold">Certificate ID</th>
+                    <th class="py-2 font-bold">Completed</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (a of detail.attempts; track a.id) {
+                    <tr>
+                      <td class="py-2.5 pr-3 font-bold text-slate-800">{{ a.quiz_title }}</td>
+                      <td class="py-2.5 pr-3 font-extrabold text-indigo-700">{{ a.percentage }}% ({{ a.score }}/{{ a.total_questions }})</td>
+                      <td class="py-2.5 pr-3 text-amber-800 font-semibold">{{ a.achievement }}</td>
+                      <td class="py-2.5 pr-3 font-mono text-slate-600">{{ a.certificate_id }}</td>
+                      <td class="py-2.5 text-slate-500">{{ a.completed_at | date:'medium' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      }
+
+      <!-- Reset Password Modal -->
+      @if (resetTarget(); as target) {
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-extrabold text-slate-900 font-heading">Reset Password</h3>
+              <button type="button" (click)="resetTarget.set(null)" class="text-slate-400 hover:text-slate-700 cursor-pointer">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+            <p class="text-xs text-slate-600">
+              Set a new password for <strong>{{ target.full_name }}</strong> (&#64;{{ target.username }}).
+            </p>
+            <input
+              type="text"
+              [value]="resetPasswordValue()"
+              (input)="resetPasswordValue.set($any($event.target).value)"
+              placeholder="Enter new password (min 6 chars)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+            />
+            <div class="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                (click)="resetTarget.set(null)"
+                class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                (click)="confirmPasswordReset()"
+                [disabled]="resetPasswordValue().length < 6 || submitting()"
+                class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+              >
+                Update Password
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  `,
+})
+export class AdminDashboardComponent implements OnInit {
+  readonly authService = inject(SupabaseAuthService);
+
+  readonly availableAges = [7, 8, 9, 10, 11, 12, 13, 14];
+  readonly availableClasses = [
+    'Primary 1',
+    'Primary 2',
+    'Primary 3',
+    'Primary 4',
+    'Primary 5',
+    'Primary 6',
+    'JSS 1',
+    'JSS 2',
+    'JSS 3',
+    'Other',
+  ];
+
+  readonly loading = signal(false);
+  readonly submitting = signal(false);
+  readonly createRole = signal<UserRole>('student');
+  readonly activeTab = signal<'students' | 'admins'>('students');
+  readonly searchQuery = signal('');
+  readonly createError = signal<string | null>(null);
+  readonly actionMessage = signal<string | null>(null);
+  readonly copiedFlag = signal(false);
+  readonly createdCredentials = signal<{ fullName: string; username: string; password: string; role: UserRole } | null>(null);
+
+  readonly allProfiles = signal<UserProfile[]>([]);
+  readonly allAttempts = signal<QuizAttemptRecord[]>([]);
+  readonly allActivities = signal<ActivityProgressRecord[]>([]);
+  readonly selectedStudentId = signal<string | null>(null);
+
+  readonly resetTarget = signal<UserProfile | null>(null);
+  readonly resetPasswordValue = signal('');
+
+  readonly createForm = new FormGroup({
+    fullName: new FormControl('', [Validators.required, Validators.minLength(2)]),
+    username: new FormControl('', [Validators.required, Validators.minLength(3)]),
+    password: new FormControl('', [Validators.required, Validators.minLength(6)]),
+    age: new FormControl<number | ''>(''),
+    studentClass: new FormControl(''),
+    city: new FormControl(''),
+  });
+
+  readonly adminProfiles = computed(() =>
+    this.allProfiles().filter((p) => p.role === 'admin'),
+  );
+
+  readonly studentSummaries = computed<StudentRowSummary[]>(() => {
+    const students = this.allProfiles().filter((p) => p.role === 'student');
+    const attempts = this.allAttempts();
+    const activities = this.allActivities();
+
+    return students.map((profile) => {
+      const studentAttempts = attempts.filter((a) => a.user_id === profile.id);
+      const uniqueQuizzes = new Set(studentAttempts.map((a) => a.quiz_id)).size;
+      const avgScore =
+        studentAttempts.length > 0
+          ? Math.round(studentAttempts.reduce((sum, a) => sum + a.percentage, 0) / studentAttempts.length)
+          : 0;
+      const studentActivities = activities.filter((a) => a.user_id === profile.id);
+      const typingMastered = studentActivities.filter((a) => a.activity_type === 'typing_drill' && a.completed).length;
+      const project1Done = studentActivities.filter((a) => a.activity_type === 'project1_step' && a.completed).length;
+      const lessonsDone = studentActivities.filter((a) => a.activity_type === 'teaching_pack' && a.completed).length;
+      const careersAndProblems = studentActivities.filter(
+        (a) => (a.activity_type === 'career_explored' || a.activity_type === 'problem_solved') && a.completed,
+      ).length;
+
+      return {
+        profile,
+        attempts: studentAttempts,
+        uniqueQuizzes,
+        avgScore,
+        typingMastered,
+        project1Done,
+        lessonsDone,
+        careersAndProblems,
+      };
+    });
+  });
+
+  readonly activeStudentsCount = computed(
+    () => this.studentSummaries().filter((s) => s.profile.is_active).length,
+  );
+
+  readonly cohortAverageScore = computed(() => {
+    const attempts = this.allAttempts();
+    if (attempts.length === 0) return 0;
+    return Math.round(attempts.reduce((sum, a) => sum + a.percentage, 0) / attempts.length);
+  });
+
+  readonly filteredStudents = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return this.studentSummaries();
+    return this.studentSummaries().filter(
+      (s) =>
+        s.profile.full_name.toLowerCase().includes(q) ||
+        s.profile.username.toLowerCase().includes(q) ||
+        (s.profile.student_class ?? '').toLowerCase().includes(q),
+    );
+  });
+
+  readonly filteredAdmins = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return this.adminProfiles();
+    return this.adminProfiles().filter(
+      (a) =>
+        a.full_name.toLowerCase().includes(q) ||
+        a.username.toLowerCase().includes(q),
+    );
+  });
+
+  readonly selectedStudentSummary = computed(() => {
+    const id = this.selectedStudentId();
+    if (!id) return null;
+    return this.studentSummaries().find((s) => s.profile.id === id) ?? null;
+  });
+
+  ngOnInit(): void {
+    void this.loadAllData();
+  }
+
+  async loadAllData(): Promise<void> {
+    this.loading.set(true);
+    try {
+      const [profiles, attempts, activities] = await Promise.all([
+        this.authService.adminFetchAllProfiles(),
+        this.authService.adminFetchAllQuizAttempts(),
+        this.authService.adminFetchAllActivityProgress(),
+      ]);
+      this.allProfiles.set(profiles);
+      this.allAttempts.set(attempts);
+      this.allActivities.set(activities);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  setCreateRole(role: UserRole): void {
+    this.createRole.set(role);
+    this.createError.set(null);
+  }
+
+  suggestUsernameIfEmpty(): void {
+    const current = this.createForm.value.username?.trim();
+    const fullName = this.createForm.value.fullName?.trim();
+    if (!current && fullName) {
+      const suggested = fullName
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, '')
+        .trim()
+        .replace(/\s+/g, '.')
+        .slice(0, 24);
+      if (suggested.length >= 3) {
+        this.createForm.patchValue({ username: suggested });
+      }
+    }
+  }
+
+  generatePassword(): void {
+    const words = ['Code', 'Star', 'Hero', 'Web', 'Html', 'Build', 'Smart', 'Tech'];
+    const word = words[Math.floor(Math.random() * words.length)];
+    const digits = Math.floor(1000 + Math.random() * 9000);
+    this.createForm.patchValue({ password: `${word}${digits}` });
+  }
+
+  async onCreateAccount(): Promise<void> {
+    this.createError.set(null);
+    this.createdCredentials.set(null);
+
+    const role = this.createRole();
+    const fullName = this.createForm.value.fullName?.trim() ?? '';
+    const username = this.createForm.value.username?.trim().toLowerCase() ?? '';
+    const password = this.createForm.value.password ?? '';
+    const ageVal = this.createForm.value.age ? Number(this.createForm.value.age) : null;
+    const studentClass = this.createForm.value.studentClass?.trim() || null;
+    const city = this.createForm.value.city?.trim() || null;
+
+    if (fullName.length < 2 || username.length < 3 || password.length < 6) {
+      this.createError.set('Please fill in Full Name (min 2 chars), Username (min 3 chars), and Password (min 6 chars).');
+      return;
+    }
+
+    if (role === 'student' && (!ageVal || !studentClass)) {
+      this.createError.set('Please select the student age (7–14) and school class.');
+      return;
+    }
+
+    this.submitting.set(true);
+    try {
+      const res = await this.authService.adminCreateUser({
+        role,
+        fullName,
+        username,
+        password,
+        age: role === 'student' ? ageVal : null,
+        studentClass: role === 'student' ? studentClass : null,
+        city: role === 'student' ? city : null,
+      });
+
+      if (res.error) {
+        this.createError.set(res.error);
+        return;
+      }
+
+      this.createdCredentials.set({ fullName, username, password, role });
+      this.copiedFlag.set(false);
+      this.createForm.reset({
+        fullName: '',
+        username: '',
+        password: '',
+        age: '',
+        studentClass: '',
+        city: '',
+      });
+      await this.loadAllData();
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  copyCredentials(username: string, password: string): void {
+    const text = `YAB Login Details\nUsername: ${username}\nPassword: ${password}`;
+    void navigator.clipboard?.writeText(text).then(() => {
+      this.copiedFlag.set(true);
+      setTimeout(() => this.copiedFlag.set(false), 2500);
+    });
+  }
+
+  openPasswordReset(profile: UserProfile): void {
+    this.resetTarget.set(profile);
+    this.resetPasswordValue.set('');
+  }
+
+  async confirmPasswordReset(): Promise<void> {
+    const target = this.resetTarget();
+    const newPassword = this.resetPasswordValue();
+    if (!target || newPassword.length < 6) return;
+
+    this.submitting.set(true);
+    try {
+      const res = await this.authService.adminResetPassword(target.id, newPassword);
+      if (res.error) {
+        this.actionMessage.set(`Password reset failed: ${res.error}`);
+      } else {
+        this.actionMessage.set(`Password updated for @${target.username}. New password: ${newPassword}`);
+        this.resetTarget.set(null);
+        this.resetPasswordValue.set('');
+      }
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  async toggleActive(profile: UserProfile): Promise<void> {
+    const nextState = !profile.is_active;
+    const res = await this.authService.adminUpdateUser({
+      userId: profile.id,
+      isActive: nextState,
+    });
+    if (res.error) {
+      this.actionMessage.set(`Could not update status: ${res.error}`);
+      return;
+    }
+    this.actionMessage.set(
+      `Account @${profile.username} is now ${nextState ? 'active' : 'disabled'}.`,
+    );
+    await this.loadAllData();
+  }
+
+  async deleteAccount(profile: UserProfile): Promise<void> {
+    const confirmed = window.confirm(
+      `Permanently delete @${profile.username} (${profile.full_name}) and all of their saved progress?`,
+    );
+    if (!confirmed) return;
+
+    const res = await this.authService.adminDeleteUser(profile.id);
+    if (res.error) {
+      this.actionMessage.set(`Delete failed: ${res.error}`);
+      return;
+    }
+    if (this.selectedStudentId() === profile.id) {
+      this.selectedStudentId.set(null);
+    }
+    this.actionMessage.set(`Deleted account @${profile.username}.`);
+    await this.loadAllData();
+  }
+}

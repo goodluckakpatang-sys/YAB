@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { QuizService } from '../../services/quiz';
+import { SupabaseAuthService } from '../../services/supabase-auth.service';
 import { LEVEL_INFO, QUIZ_CATALOG } from '../../data/questions.data';
 import { DifficultyLevel, QuizCategoryMode, QuizId } from '../../models/quiz.model';
 
@@ -396,6 +397,7 @@ import { DifficultyLevel, QuizCategoryMode, QuizId } from '../../models/quiz.mod
 })
 export class RegisterComponent implements OnInit {
   readonly quizService = inject(QuizService);
+  readonly authService = inject(SupabaseAuthService);
 
   readonly availableAges = [7, 8, 9, 10, 11, 12, 13, 14];
 
@@ -429,9 +431,17 @@ export class RegisterComponent implements OnInit {
     this.selectedQuiz.set(this.quizService.selectedQuizId());
     this.selectedCategory.set(this.quizService.selectedCategoryMode());
 
-    // If student was already registered, prefill without clearing
+    // Prefill from authenticated profile or existing student state
+    const prof = this.authService.profile();
     const existing = this.quizService.student();
-    if (existing) {
+    if (prof) {
+      this.registerForm.patchValue({
+        fullName: prof.full_name,
+        age: prof.age ?? existing?.age ?? 10,
+        studentClass: prof.student_class ?? existing?.studentClass ?? 'Primary 4'
+      });
+      this.onAgeChange();
+    } else if (existing) {
       this.registerForm.patchValue({
         fullName: existing.fullName,
         age: existing.age,

@@ -1,0 +1,372 @@
+import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Session, SupabaseClient, User, createClient } from '@supabase/supabase-js';
+import {
+  SUPABASE_PUBLISHABLE_KEY,
+  SUPABASE_URL,
+  usernameToAuthEmail,
+} from '../config/supabase.config';
+import {
+  ActivityProgressRecord,
+  ActivityProgressType,
+  CreateAccountPayload,
+  QuizAttemptRecord,
+  UpdateAccountPayload,
+  UserProfile,
+} from '../models/auth.model';
+import { LeaderboardEntry, PageView, QuizResult } from '../models/quiz.model';
+
+function sanitizeForPrivacy(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length <= 1) return parts[0] || 'Student';
+  const first = parts[0];
+  const lastInitial = parts[parts.length - 1].charAt(0).toUpperCase();
+  return `${first} ${lastInitial}.`;
+}
+
+@Injectable({
+  providedIn: 'root',
+})
+export class SupabaseAuthService {
+  private readonly platformId = inject(PLATFORM_ID);
+  private client: SupabaseClient | null = null;
+
+  readonly session = signal<Session | null>(null);
+  readonly user = signal<User | null>(null);
+  readonly profile = signal<UserProfile | null>(null);
+  readonly authReady = signal<boolean>(false);
+  readonly authLoading = signal<boolean>(false);
+  readonly pendingPage = signal<PageView | null>(null);
+
+  readonly isAuthenticated = computed(() => !!this.profile() && !!this.session());
+  readonly isAdmin = computed(() => this.profile()?.role === 'admin');
+  readonly isStudent = computed(() => this.profile()?.role === 'student');
+
+  constructor() {
+    if (isPlatformBrowser(this.platformId)) {
+      this.client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: false,
+        },
+      });
+      void this.initAuth();
+    } else {
+      this.authReady.set(true);
+    }
+  }
+
+  private async initAuth(): Promise<void> {
+    if (!this.client) return;
+    try {
+      const { data } = await this.client.auth.getSession();
+      this.session.set(data.session);
+      this.user.set(data.session?.user ?? null);
+      if (data.session?.user) {
+        await this.loadProfile(data.session.user.id);
+      }
+
+      this.client.auth.onAuthStateChange((_event, nextSession) => {
+        this.session.set(nextSession);
+        this.user.set(nextSession?.user ?? null);
+        if (nextSession?.user) {
+          void this.loadProfile(nextSession.user.id);
+        } else {
+          this.profile.set(null);
+        }
+      });
+    } finally {
+      this.authReady.set(true);
+    }
+  }
+
+  private async loadProfile(userId: string): Promise<UserProfile | null> {
+    if (!this.client) return null;
+    const { data, error } = await this.client
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single();
+
+    if (error || !data) {
+      this.profile.set(null);
+      return null;
+    }
+
+    const prof = data as UserProfile;
+    if (!prof.is_active) {
+      await this.client.auth.signOut();
+      this.session.set(null);
+      this.user.set(null);
+      this.profile.set(null);
+      return null;
+    }
+
+    this.profile.set(prof);
+    return prof;
+  }
+
+  async signIn(usernameOrEmail: string, password: string): Promise<{ profile?: UserProfile; error?: string }> {
+    if (!this.client) return { error: 'Authentication is only available in the browser.' };
+    this.authLoading.set(true);
+    try {
+      const email = usernameToAuthEmail(usernameOrEmail);
+      const { data, error } = await this.client.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error || !data.user || !data.session) {
+        return { error: 'Invalid username or password. Please check with your YAB instructor.' };
+      }
+
+      this.session.set(data.session);
+      this.user.set(data.user);
+
+      const prof = await this.loadProfile(data.user.id);
+      if (!prof) {
+        return { error: 'Your account is currently inactive or missing a profile. Please contact your admin.' };
+      }
+
+      return { profile: prof };
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : 'Unable to sign in right now.' };
+    } finally {
+      this.authLoading.set(false);
+    }
+  }
+
+  async signOut(): Promise<void> {
+    if (!this.client) return;
+    await this.client.auth.signOut();
+    this.session.set(null);
+    this.user.set(null);
+    this.profile.set(null);
+    this.pendingPage.set(null);
+  }
+
+  // ---- Student & Own Progress Methods ----
+
+  async fetchMyQuizAttempts(): Promise<QuizAttemptRecord[]> {
+    const uid = this.profile()?.id;
+    if (!this.client || !uid) return [];
+    const { data, error } = await this.client
+      .from('quiz_attempts')
+      .select('*')
+      .eq('user_id', uid)
+      .order('completed_at', { ascending: false });
+
+    if (error || !data) return [];
+    return data as QuizAttemptRecord[];
+  }
+
+  async fetchMyActivityProgress(): Promise<ActivityProgressRecord[]> {
+    const uid = this.profile()?.id;
+    if (!this.client || !uid) return [];
+    const { data, error } = await this.client
+      .from('student_activity_progress')
+      .select('*')
+      .eq('user_id', uid);
+
+    if (error || !data) return [];
+    return data as ActivityProgressRecord[];
+  }
+
+  async saveQuizAttempt(result: QuizResult): Promise<void> {
+    const prof = this.profile();
+    if (!this.client || !prof) return;
+
+    await this.client.from('quiz_attempts').insert({
+      user_id: prof.id,
+      quiz_id: result.quizId,
+      quiz_title: result.quizTitle,
+      level: result.student.level,
+      level_name: result.student.levelName,
+      score: result.correctCount,
+      total_questions: result.totalQuestions,
+      percentage: result.percentage,
+      achievement: result.achievement,
+      certificate_id: result.certificateId,
+      answers: result.answers,
+    });
+
+    await this.client.from('leaderboard_entries').insert({
+      user_id: prof.id,
+      display_name: sanitizeForPrivacy(result.student.fullName),
+      age: result.student.age,
+      student_class: result.student.studentClass,
+      level: result.student.level,
+      level_name: result.student.levelName,
+      quiz_id: result.quizId,
+      quiz_title: result.quizTitle,
+      score: result.correctCount,
+      total_questions: result.totalQuestions,
+      percentage: result.percentage,
+      achievement: result.achievement,
+      certificate_id: result.certificateId,
+      city: prof.city,
+    });
+  }
+
+  async upsertActivityProgress(
+    activityType: ActivityProgressType,
+    itemKey: string,
+    payload: {
+      completed?: boolean;
+      bestWpm?: number | null;
+      bestAccuracy?: number | null;
+      understood?: boolean;
+      metadata?: Record<string, unknown>;
+    },
+  ): Promise<void> {
+    const prof = this.profile();
+    if (!this.client || !prof) return;
+
+    await this.client.from('student_activity_progress').upsert(
+      {
+        user_id: prof.id,
+        activity_type: activityType,
+        item_key: itemKey,
+        completed: payload.completed ?? false,
+        best_wpm: payload.bestWpm ?? null,
+        best_accuracy: payload.bestAccuracy ?? null,
+        understood: payload.understood ?? false,
+        metadata: payload.metadata ?? {},
+      },
+      { onConflict: 'user_id,activity_type,item_key' },
+    );
+  }
+
+  async fetchLeaderboard(level: string, quizId: string): Promise<LeaderboardEntry[]> {
+    if (!this.client || !this.session()) return [];
+    let query = this.client
+      .from('leaderboard_entries')
+      .select('*')
+      .order('percentage', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(100);
+
+    if (level && level !== 'all') {
+      query = query.eq('level', level);
+    }
+    if (quizId && quizId !== 'all') {
+      query = query.eq('quiz_id', quizId);
+    }
+
+    const { data, error } = await query;
+    if (error || !data) return [];
+
+    return data.map((row) => ({
+      id: row.id as string,
+      displayName: row.display_name as string,
+      age: Number(row.age),
+      studentClass: row.student_class as string,
+      level: row.level as LeaderboardEntry['level'],
+      levelName: row.level_name as string,
+      quizId: row.quiz_id as LeaderboardEntry['quizId'],
+      quizTitle: row.quiz_title as string,
+      score: Number(row.score),
+      totalQuestions: Number(row.total_questions),
+      percentage: Number(row.percentage),
+      achievement: row.achievement as LeaderboardEntry['achievement'],
+      certificateId: row.certificate_id as string,
+      timestamp: row.created_at as string,
+      city: (row.city as string | null) ?? undefined,
+    }));
+  }
+
+  // ---- Admin Methods (via Edge Function + RLS-protected Admin queries) ----
+
+  private async invokeAdminFunction<T>(body: Record<string, unknown>): Promise<{ data?: T; error?: string }> {
+    const token = this.session()?.access_token;
+    if (!token) {
+      return { error: 'Your session expired. Please sign in again.' };
+    }
+
+    try {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/admin-users`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+      });
+
+      const json = (await response.json()) as { error?: string } & T;
+      if (!response.ok || json.error) {
+        return { error: json.error ?? `Request failed (${response.status})` };
+      }
+      return { data: json };
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : 'Network error calling admin service.' };
+    }
+  }
+
+  async adminCreateUser(payload: CreateAccountPayload): Promise<{ profile?: UserProfile; error?: string }> {
+    const res = await this.invokeAdminFunction<{ success: boolean; profile: UserProfile }>({
+      action: 'create_user',
+      ...payload,
+    });
+    if (res.error) return { error: res.error };
+    return { profile: res.data?.profile };
+  }
+
+  async adminUpdateUser(payload: UpdateAccountPayload): Promise<{ profile?: UserProfile; error?: string }> {
+    const res = await this.invokeAdminFunction<{ success: boolean; profile: UserProfile }>({
+      action: 'update_user',
+      ...payload,
+    });
+    if (res.error) return { error: res.error };
+    return { profile: res.data?.profile };
+  }
+
+  async adminResetPassword(userId: string, newPassword: string): Promise<{ error?: string }> {
+    const res = await this.invokeAdminFunction<{ success: boolean }>({
+      action: 'reset_password',
+      userId,
+      newPassword,
+    });
+    return { error: res.error };
+  }
+
+  async adminDeleteUser(userId: string): Promise<{ error?: string }> {
+    const res = await this.invokeAdminFunction<{ success: boolean }>({
+      action: 'delete_user',
+      userId,
+    });
+    return { error: res.error };
+  }
+
+  async adminFetchAllProfiles(): Promise<UserProfile[]> {
+    if (!this.client || !this.isAdmin()) return [];
+    const { data, error } = await this.client
+      .from('profiles')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error || !data) return [];
+    return data as UserProfile[];
+  }
+
+  async adminFetchAllQuizAttempts(): Promise<QuizAttemptRecord[]> {
+    if (!this.client || !this.isAdmin()) return [];
+    const { data, error } = await this.client
+      .from('quiz_attempts')
+      .select('*')
+      .order('completed_at', { ascending: false });
+    if (error || !data) return [];
+    return data as QuizAttemptRecord[];
+  }
+
+  async adminFetchAllActivityProgress(): Promise<ActivityProgressRecord[]> {
+    if (!this.client || !this.isAdmin()) return [];
+    const { data, error } = await this.client
+      .from('student_activity_progress')
+      .select('*')
+      .order('updated_at', { ascending: false });
+    if (error || !data) return [];
+    return data as ActivityProgressRecord[];
+  }
+}

@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "dev": "cross-env ng serve --port=3000 --host=0.0.0.0 --allowed-hosts=true ${DISABLE_HMR:+--live-reload=false}",
+    "dev": "ng serve --port=3000 --host=0.0.0.0 --allowed-hosts=true",
     "build": "cross-env GOMAXPROCS=2 NODE_OPTIONS=--max-old-space-size=1536 ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
@@ -24,6 +24,7 @@
     "@angular/router": "^21.0.0",
     "@angular/ssr": "^21.0.0",
     "@google/genai": "^2.4.0",
+    "@supabase/supabase-js": "2.120.0",
     "@types/canvas-confetti": "^1.9.0",
     "canvas-confetti": "^1.9.4",
     "express": "^5.1.0",

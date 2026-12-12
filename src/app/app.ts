@@ -12,6 +12,9 @@ import { TypingPracticeComponent } from './components/typing-practice/typing-pra
 import { ProjectPortfolioComponent } from './components/project-portfolio/project-portfolio';
 import { CareersExplorerComponent } from './components/careers-explorer/careers-explorer';
 import { TeachingStudioComponent } from './components/teaching-studio/teaching-studio';
+import { LoginComponent } from './components/login/login';
+import { StudentProgressComponent } from './components/student-progress/student-progress';
+import { AdminDashboardComponent } from './components/admin-dashboard/admin-dashboard';
 
 @Component({
   selector: 'app-root',
@@ -29,6 +32,9 @@ import { TeachingStudioComponent } from './components/teaching-studio/teaching-s
     ProjectPortfolioComponent,
     CareersExplorerComponent,
     TeachingStudioComponent,
+    LoginComponent,
+    StudentProgressComponent,
+    AdminDashboardComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',

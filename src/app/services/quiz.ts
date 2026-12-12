@@ -1,6 +1,7 @@
-import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core';
+import { Injectable, signal, computed, inject, PLATFORM_ID, effect } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { SupabaseAuthService } from './supabase-auth.service';
+import { QuizAttemptRecord } from '../models/auth.model';
 import {
   StudentInfo,
   Question,
@@ -49,8 +50,12 @@ import {
   providedIn: 'root'
 })
 export class QuizService {
-  private http = inject(HttpClient);
-  private platformId = inject(PLATFORM_ID);
+  private readonly authService = inject(SupabaseAuthService);
+  private readonly platformId = inject(PLATFORM_ID);
+
+  // Cloud-synced quiz history for the signed-in student
+  readonly myQuizAttempts = signal<QuizAttemptRecord[]>([]);
+  readonly progressLoading = signal<boolean>(false);
 
   // App navigation state
   readonly currentPage = signal<PageView>('landing');
@@ -199,11 +204,108 @@ export class QuizService {
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
-      this.fetchLeaderboard();
-      this.loadTypingMasteryFromStorage();
-      this.loadProject1FromStorage();
-      this.loadCareersFromStorage();
-      this.loadTeachingFromStorage();
+      effect(() => {
+        const prof = this.authService.profile();
+        if (prof) {
+          const age = prof.age ?? 10;
+          const level = prof.level ?? this.getDifficultyForAge(age);
+          const selectedQuiz = this.selectedQuizId();
+          this.activeLevel.set(level);
+          this.student.set({
+            fullName: prof.full_name,
+            age,
+            studentClass: prof.student_class || (prof.role === 'admin' ? 'YAB Admin' : 'Primary 4'),
+            level,
+            levelName: LEVEL_INFO[level].name,
+            quizId: selectedQuiz,
+            quizTitle: QUIZ_CATALOG[selectedQuiz].title
+          });
+          void this.syncProgressFromCloud();
+          this.fetchLeaderboard();
+        } else if (this.authService.authReady()) {
+          this.resetLocalProgressState();
+          const page = this.currentPage();
+          if (page !== 'landing' && page !== 'login') {
+            this.currentPage.set('landing');
+          }
+        }
+      });
+    }
+  }
+
+  private resetLocalProgressState(): void {
+    this.student.set(null);
+    this.myQuizAttempts.set([]);
+    this.typingMasteredDrills.set({});
+    this.typingBestStats.set({});
+    this.project1CompletedSteps.set({});
+    this.project1BestStats.set({});
+    this.exploredCareers.set({});
+    this.solvedProblems.set({});
+    this.teachingCompletedPacks.set({});
+    this.leaderboard.set([]);
+  }
+
+  async syncProgressFromCloud(): Promise<void> {
+    if (!this.authService.isAuthenticated()) return;
+    this.progressLoading.set(true);
+    try {
+      const [attempts, activities] = await Promise.all([
+        this.authService.fetchMyQuizAttempts(),
+        this.authService.fetchMyActivityProgress()
+      ]);
+
+      this.myQuizAttempts.set(attempts);
+
+      const typingMastered: Record<string, boolean> = {};
+      const typingStats: Record<string, { wpm: number; accuracy: number }> = {};
+      const p1Completed: Record<string, boolean> = {};
+      const p1Stats: Record<string, { wpm: number; accuracy: number; understood: boolean }> = {};
+      const careers: Record<string, boolean> = {};
+      const problems: Record<string, { wpm: number; accuracy: number; understood: boolean }> = {};
+      const teaching: Record<string, boolean> = {};
+
+      for (const row of activities) {
+        if (row.activity_type === 'typing_drill') {
+          if (row.completed) typingMastered[row.item_key] = true;
+          typingStats[row.item_key] = {
+            wpm: row.best_wpm ?? 0,
+            accuracy: row.best_accuracy ?? 0
+          };
+        } else if (row.activity_type === 'project1_step') {
+          if (row.completed) p1Completed[row.item_key] = true;
+          p1Stats[row.item_key] = {
+            wpm: row.best_wpm ?? 0,
+            accuracy: row.best_accuracy ?? 0,
+            understood: row.understood
+          };
+        } else if (row.activity_type === 'career_explored') {
+          if (row.completed) careers[row.item_key] = true;
+        } else if (row.activity_type === 'problem_solved') {
+          problems[row.item_key] = {
+            wpm: row.best_wpm ?? 0,
+            accuracy: row.best_accuracy ?? 0,
+            understood: row.understood
+          };
+        } else if (row.activity_type === 'teaching_pack') {
+          if (row.completed) teaching[row.item_key] = true;
+        } else if (row.activity_type === 'custom_problem_draft' && row.metadata) {
+          const meta = row.metadata as unknown as CustomNeighborhoodProblem;
+          if (meta.neighborhood && meta.problemTitle) {
+            this.customProblemDraft.set(meta);
+          }
+        }
+      }
+
+      this.typingMasteredDrills.set(typingMastered);
+      this.typingBestStats.set(typingStats);
+      this.project1CompletedSteps.set(p1Completed);
+      this.project1BestStats.set(p1Stats);
+      this.exploredCareers.set(careers);
+      this.solvedProblems.set(problems);
+      this.teachingCompletedPacks.set(teaching);
+    } finally {
+      this.progressLoading.set(false);
     }
   }
 
@@ -343,8 +445,26 @@ export class QuizService {
     }
   }
 
-  // Navigation
+  // Navigation (gates protected activities behind Supabase sign-in)
   setPage(page: PageView): void {
+    const publicPages: PageView[] = ['landing', 'login'];
+    if (!publicPages.includes(page) && !this.authService.isAuthenticated()) {
+      this.authService.pendingPage.set(page);
+      this.currentPage.set('login');
+      if (isPlatformBrowser(this.platformId)) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    if (page === 'admin' && !this.authService.isAdmin()) {
+      this.currentPage.set('progress');
+      if (isPlatformBrowser(this.platformId)) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
     this.currentPage.set(page);
     if (isPlatformBrowser(this.platformId)) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -401,6 +521,12 @@ export class QuizService {
       }
     }
     this.saveTypingMasteryToStorage();
+    const updatedStat = nextStats[drillId];
+    void this.authService.upsertActivityProgress('typing_drill', drillId, {
+      completed: !!this.typingMasteredDrills()[drillId],
+      bestWpm: updatedStat.wpm,
+      bestAccuracy: updatedStat.accuracy
+    });
   }
 
   isTypingTierMastered(quizId: QuizId, level: TypingMasteryLevel): boolean {
@@ -460,6 +586,13 @@ export class QuizService {
       }
     }
     this.saveProject1ToStorage();
+    const updated = this.project1BestStats()[stepId];
+    void this.authService.upsertActivityProgress('project1_step', stepId, {
+      completed: !!this.project1CompletedSteps()[stepId],
+      bestWpm: updated?.wpm ?? wpm,
+      bestAccuracy: updated?.accuracy ?? accuracy,
+      understood: updated?.understood ?? understood
+    });
   }
 
   openCareersExplorer(tab: 'careers' | 'problems' = 'careers'): void {
@@ -485,26 +618,40 @@ export class QuizService {
     if (!prev[careerId]) {
       this.exploredCareers.set({ ...prev, [careerId]: true });
       this.saveCareersToStorage();
+      void this.authService.upsertActivityProgress('career_explored', careerId, {
+        completed: true
+      });
     }
   }
 
   recordProblemSolved(problemId: string, wpm: number, accuracy: number, understood: boolean): void {
     const prev = this.solvedProblems();
     const existing = prev[problemId];
+    const nextStat = {
+      wpm: existing ? Math.max(existing.wpm, wpm) : wpm,
+      accuracy: existing ? Math.max(existing.accuracy, accuracy) : accuracy,
+      understood: (existing?.understood ?? false) || understood
+    };
     this.solvedProblems.set({
       ...prev,
-      [problemId]: {
-        wpm: existing ? Math.max(existing.wpm, wpm) : wpm,
-        accuracy: existing ? Math.max(existing.accuracy, accuracy) : accuracy,
-        understood: (existing?.understood ?? false) || understood
-      }
+      [problemId]: nextStat
     });
     this.saveCareersToStorage();
+    void this.authService.upsertActivityProgress('problem_solved', problemId, {
+      completed: true,
+      bestWpm: nextStat.wpm,
+      bestAccuracy: nextStat.accuracy,
+      understood: nextStat.understood
+    });
   }
 
   saveCustomProblemDraft(draft: CustomNeighborhoodProblem): void {
     this.customProblemDraft.set(draft);
     this.saveCareersToStorage();
+    void this.authService.upsertActivityProgress('custom_problem_draft', 'draft', {
+      completed: true,
+      metadata: draft as unknown as Record<string, unknown>
+    });
   }
 
   readonly teachingProgress = computed(() => {
@@ -555,6 +702,10 @@ export class QuizService {
     if (!prev[key]) {
       this.teachingCompletedPacks.set({ ...prev, [key]: true });
       this.saveTeachingToStorage();
+      void this.authService.upsertActivityProgress('teaching_pack', key, {
+        completed: true,
+        metadata: { quizId, level }
+      });
     }
   }
 
@@ -1301,55 +1452,32 @@ export class QuizService {
     }
   }
 
-  // Leaderboard API operations
+  // Leaderboard API operations (backed by Supabase)
   fetchLeaderboard(level = this.selectedLeaderboardFilter(), quizId = this.selectedLeaderboardQuizFilter()): void {
-    this.leaderboardLoading.set(true);
     this.selectedLeaderboardFilter.set(level);
     this.selectedLeaderboardQuizFilter.set(quizId);
+    if (!this.authService.isAuthenticated()) {
+      this.leaderboard.set([]);
+      this.leaderboardLoading.set(false);
+      return;
+    }
 
-    const params: string[] = [];
-    if (level && level !== 'all') params.push(`level=${encodeURIComponent(level)}`);
-    if (quizId && quizId !== 'all') params.push(`quizId=${encodeURIComponent(quizId)}`);
-    const url = params.length > 0 ? `/api/leaderboard?${params.join('&')}` : '/api/leaderboard';
-
-    this.http.get<{ success: boolean; entries: LeaderboardEntry[] }>(url).subscribe({
-      next: (res) => {
-        if (res && res.entries) {
-          this.leaderboard.set(res.entries);
-        }
-        this.leaderboardLoading.set(false);
-      },
-      error: () => {
-        this.leaderboardLoading.set(false);
-      }
+    this.leaderboardLoading.set(true);
+    void this.authService.fetchLeaderboard(level, quizId).then((entries) => {
+      this.leaderboard.set(entries);
+      this.leaderboardLoading.set(false);
+    }).catch(() => {
+      this.leaderboardLoading.set(false);
     });
   }
 
   saveResultToLeaderboard(result: QuizResult): void {
-    const payload = {
-      name: result.student.fullName,
-      age: result.student.age,
-      studentClass: result.student.studentClass,
-      level: result.student.level,
-      levelName: result.student.levelName,
-      quizId: result.quizId,
-      quizTitle: result.quizTitle,
-      score: result.correctCount,
-      totalQuestions: result.totalQuestions,
-      percentage: result.percentage,
-      achievement: result.achievement,
-      certificateId: result.certificateId
-    };
-
-    this.http.post<{ success: boolean; entry: LeaderboardEntry; rank: number }>('/api/leaderboard', payload).subscribe({
-      next: (res) => {
-        if (res && res.entry) {
-          this.fetchLeaderboard(this.selectedLeaderboardFilter(), this.selectedLeaderboardQuizFilter());
-        }
-      },
-      error: (err) => {
-        console.warn('Could not save to leaderboard backend', err);
-      }
+    if (!this.authService.isAuthenticated()) return;
+    void this.authService.saveQuizAttempt(result).then(() => {
+      void this.syncProgressFromCloud();
+      this.fetchLeaderboard(this.selectedLeaderboardFilter(), this.selectedLeaderboardQuizFilter());
+    }).catch((err) => {
+      console.warn('Could not save quiz attempt to Supabase', err);
     });
   }
 

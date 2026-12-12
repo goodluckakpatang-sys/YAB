@@ -1,0 +1,74 @@
+import { DifficultyLevel, QuizAnswer, QuizId } from './quiz.model';
+
+export type UserRole = 'admin' | 'student';
+
+export type ActivityProgressType =
+  | 'typing_drill'
+  | 'project1_step'
+  | 'career_explored'
+  | 'problem_solved'
+  | 'teaching_pack'
+  | 'custom_problem_draft';
+
+export interface UserProfile {
+  id: string;
+  username: string;
+  full_name: string;
+  role: UserRole;
+  age: number | null;
+  student_class: string | null;
+  level: DifficultyLevel | null;
+  city: string | null;
+  is_active: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface QuizAttemptRecord {
+  id: string;
+  user_id: string;
+  quiz_id: QuizId;
+  quiz_title: string;
+  level: DifficultyLevel;
+  level_name: string;
+  score: number;
+  total_questions: number;
+  percentage: number;
+  achievement: string;
+  certificate_id: string;
+  answers: QuizAnswer[];
+  completed_at: string;
+}
+
+export interface ActivityProgressRecord {
+  id: string;
+  user_id: string;
+  activity_type: ActivityProgressType;
+  item_key: string;
+  completed: boolean;
+  best_wpm: number | null;
+  best_accuracy: number | null;
+  understood: boolean;
+  metadata: Record<string, unknown>;
+  updated_at: string;
+}
+
+export interface CreateAccountPayload {
+  role: UserRole;
+  username: string;
+  fullName: string;
+  password: string;
+  age?: number | null;
+  studentClass?: string | null;
+  city?: string | null;
+}
+
+export interface UpdateAccountPayload {
+  userId: string;
+  fullName?: string;
+  age?: number | null;
+  studentClass?: string | null;
+  city?: string | null;
+  isActive?: boolean;
+}
