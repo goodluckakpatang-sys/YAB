@@ -12,6 +12,7 @@ import {
   CreateAccountPayload,
   CreateLiveMeetingPayload,
   LiveMeeting,
+  LiveMeetingPopupAlert,
   QuizAttemptRecord,
   UpdateAccountPayload,
   UserProfile,
@@ -41,6 +42,8 @@ export class SupabaseAuthService {
   readonly pendingPage = signal<PageView | null>(null);
   readonly liveMeetings = signal<LiveMeeting[]>([]);
   readonly liveMeetingsLoading = signal<boolean>(false);
+  readonly nowTick = signal<number>(Date.now());
+  readonly dismissedPopupKeys = signal<Record<string, boolean>>({});
 
   readonly isAuthenticated = computed(() => !!this.profile() && !!this.session());
   readonly isAdmin = computed(() => this.profile()?.role === 'admin');
@@ -57,6 +60,67 @@ export class SupabaseAuthService {
 
   readonly hasLiveMeetingNow = computed(() => this.activeLiveMeetings().length > 0);
 
+  /**
+   * Computes meetings currently inside their Friday/Saturday 1-hour-before-start popup window
+   * (from 60 minutes before start_time until start_time + duration_minutes).
+   */
+  readonly activePopupAlerts = computed<LiveMeetingPopupAlert[]>(() => {
+    if (!this.isAuthenticated()) return [];
+    const now = new Date(this.nowTick());
+    const dayIdx = now.getDay(); // 5 = Friday, 6 = Saturday
+    const dismissed = this.dismissedPopupKeys();
+    const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    const alerts: LiveMeetingPopupAlert[] = [];
+
+    for (const m of this.activeLiveMeetings()) {
+      const expectedDay = m.day_of_week === 'friday' ? 5 : 6;
+      if (dayIdx !== expectedDay) continue;
+
+      const dismissKey = `${m.id}_${todayKey}`;
+      if (dismissed[dismissKey]) continue;
+
+      const [hhRaw, mmRaw] = (m.start_time || '16:00').split(':');
+      const hh = Number(hhRaw);
+      const mm = Number(mmRaw);
+      if (Number.isNaN(hh) || Number.isNaN(mm)) continue;
+
+      const startDate = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        hh,
+        mm,
+        0,
+        0,
+      );
+      const durationMs = (m.duration_minutes || 120) * 60 * 1000;
+      const popupStartMs = startDate.getTime() - 60 * 60 * 1000; // 1 hour before
+      const endMs = startDate.getTime() + durationMs;
+      const nowMs = now.getTime();
+
+      if (nowMs >= popupStartMs && nowMs <= endMs) {
+        const diffMin = Math.ceil((startDate.getTime() - nowMs) / 60000);
+        const isStarted = diffMin <= 0;
+        const statusLabel = isStarted
+          ? 'LIVE NOW — Class is in session!'
+          : diffMin === 60
+            ? 'Starts in 1 hour'
+            : diffMin === 1
+              ? 'Starts in 1 minute!'
+              : `Starts in ${diffMin} minutes`;
+
+        alerts.push({
+          meeting: m,
+          minutesUntilStart: diffMin,
+          statusLabel,
+          isStarted,
+        });
+      }
+    }
+
+    return alerts;
+  });
+
   private liveMeetingsSubscribed = false;
 
   constructor() {
@@ -69,6 +133,10 @@ export class SupabaseAuthService {
         },
       });
       void this.initAuth();
+      // Refresh clock every 30s so 1-hour-before Friday/Saturday meeting popups appear automatically
+      window.setInterval(() => {
+        this.nowTick.set(Date.now());
+      }, 30_000);
     } else {
       this.authReady.set(true);
     }
@@ -204,6 +272,13 @@ export class SupabaseAuthService {
     }
   }
 
+  dismissMeetingPopup(meetingId: string): void {
+    const now = new Date();
+    const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    const key = `${meetingId}_${todayKey}`;
+    this.dismissedPopupKeys.set({ ...this.dismissedPopupKeys(), [key]: true });
+  }
+
   async adminCreateLiveMeeting(
     payload: CreateLiveMeetingPayload,
   ): Promise<{ meeting?: LiveMeeting; error?: string }> {
@@ -224,6 +299,8 @@ export class SupabaseAuthService {
         day_of_week: payload.day_of_week,
         meeting_url: url,
         schedule_time: payload.schedule_time?.trim() || null,
+        start_time: payload.start_time || '16:00',
+        duration_minutes: payload.duration_minutes ?? 120,
         description: payload.description?.trim() || null,
         target_level: payload.target_level,
         is_live: payload.is_live,
@@ -259,6 +336,8 @@ export class SupabaseAuthService {
         ...(updates.day_of_week !== undefined ? { day_of_week: updates.day_of_week } : {}),
         ...(updates.meeting_url !== undefined ? { meeting_url: updates.meeting_url.trim() } : {}),
         ...(updates.schedule_time !== undefined ? { schedule_time: updates.schedule_time?.trim() || null } : {}),
+        ...(updates.start_time !== undefined ? { start_time: updates.start_time } : {}),
+        ...(updates.duration_minutes !== undefined ? { duration_minutes: updates.duration_minutes } : {}),
         ...(updates.description !== undefined ? { description: updates.description?.trim() || null } : {}),
         ...(updates.target_level !== undefined ? { target_level: updates.target_level } : {}),
         ...(updates.is_live !== undefined ? { is_live: updates.is_live } : {}),

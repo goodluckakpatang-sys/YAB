@@ -90,7 +90,7 @@ interface StudentRowSummary {
               <span>Friday &amp; Saturday Live Meetings</span>
             </h2>
             <p class="text-xs text-slate-500">
-              Paste your Google Meet, Zoom, or Teams link here. When marked Live, every signed-in student sees a join button immediately.
+              Paste your Google Meet, Zoom, or Teams link and set the Start Time. A live popup automatically appears to signed-in students <strong>1 hour before the meeting</strong> every Friday &amp; Saturday.
             </p>
           </div>
           @if (authService.hasLiveMeetingNow()) {
@@ -146,14 +146,25 @@ interface StudentRowSummary {
           </div>
 
           <div class="space-y-1">
-            <label for="m-time" class="block text-xs font-bold text-slate-700">Time (Optional)</label>
-            <input
-              id="m-time"
-              type="text"
-              formControlName="scheduleTime"
-              placeholder="e.g. 4:00 PM WAT"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 text-sm"
-            />
+            <label for="m-time" class="block text-xs font-bold text-slate-700">Start Time * (Popup triggers 1 hr before)</label>
+            <div class="flex gap-2">
+              <input
+                id="m-time"
+                type="time"
+                formControlName="startTime"
+                class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 text-sm"
+              />
+              <select
+                formControlName="durationMinutes"
+                aria-label="Meeting duration"
+                class="px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 text-xs font-semibold"
+              >
+                <option [value]="60">1 hr</option>
+                <option [value]="90">1.5 hrs</option>
+                <option [value]="120">2 hrs</option>
+                <option [value]="180">3 hrs</option>
+              </select>
+            </div>
           </div>
 
           <div class="space-y-1 md:col-span-2">
@@ -820,7 +831,8 @@ export class AdminDashboardComponent implements OnInit {
   readonly meetingForm = new FormGroup({
     dayOfWeek: new FormControl<MeetingDay>('friday', [Validators.required]),
     title: new FormControl('Friday Live Coding Class', [Validators.required, Validators.minLength(3)]),
-    scheduleTime: new FormControl('4:00 PM WAT'),
+    startTime: new FormControl('16:00', [Validators.required]),
+    durationMinutes: new FormControl<number>(120, [Validators.required]),
     meetingUrl: new FormControl('', [Validators.required]),
     targetLevel: new FormControl<MeetingTargetLevel>('all', [Validators.required]),
     description: new FormControl(''),
@@ -1091,6 +1103,16 @@ export class AdminDashboardComponent implements OnInit {
     }
   }
 
+  private formatStartTimeLabel(hhmm: string): string {
+    const [hStr, mStr] = hhmm.split(':');
+    const h = Number(hStr);
+    const m = Number(mStr);
+    if (Number.isNaN(h) || Number.isNaN(m)) return hhmm;
+    const suffix = h >= 12 ? 'PM' : 'AM';
+    const hour12 = h % 12 === 0 ? 12 : h % 12;
+    return `${hour12}:${String(m).padStart(2, '0')} ${suffix}`;
+  }
+
   async onCreateMeeting(): Promise<void> {
     this.meetingError.set(null);
     this.meetingSuccess.set(null);
@@ -1099,7 +1121,9 @@ export class AdminDashboardComponent implements OnInit {
     const meetingUrl = this.meetingForm.value.meetingUrl?.trim() ?? '';
     const dayOfWeek = (this.meetingForm.value.dayOfWeek ?? 'friday') as MeetingDay;
     const targetLevel = (this.meetingForm.value.targetLevel ?? 'all') as MeetingTargetLevel;
-    const scheduleTime = this.meetingForm.value.scheduleTime?.trim() || null;
+    const startTime = this.meetingForm.value.startTime?.trim() || '16:00';
+    const durationMinutes = Number(this.meetingForm.value.durationMinutes) || 120;
+    const scheduleTime = this.formatStartTimeLabel(startTime);
     const description = this.meetingForm.value.description?.trim() || null;
     const isLive = !!this.meetingForm.value.isLive;
 
@@ -1119,6 +1143,8 @@ export class AdminDashboardComponent implements OnInit {
         day_of_week: dayOfWeek,
         meeting_url: meetingUrl,
         schedule_time: scheduleTime,
+        start_time: startTime,
+        duration_minutes: durationMinutes,
         description,
         target_level: targetLevel,
         is_live: isLive,
@@ -1131,8 +1157,8 @@ export class AdminDashboardComponent implements OnInit {
 
       this.meetingSuccess.set(
         isLive
-          ? `"${title}" is now LIVE! Signed-in students can click to join immediately.`
-          : `"${title}" saved! Toggle "Go Live Now" whenever you're ready for students to join.`,
+          ? `"${title}" published (${scheduleTime})! A popup will automatically appear to signed-in students 1 hour before start time every ${dayOfWeek}.`
+          : `"${title}" saved! Toggle "Go Live Now" whenever you want students to receive the 1-hour popup.`,
       );
       this.meetingForm.patchValue({ meetingUrl: '', description: '' });
     } finally {

@@ -82,6 +82,8 @@ export interface LiveMeeting {
   day_of_week: MeetingDay;
   meeting_url: string;
   schedule_time: string | null;
+  start_time: string; // HH:MM (24-hour)
+  duration_minutes: number;
   description: string | null;
   target_level: MeetingTargetLevel;
   is_live: boolean;
@@ -95,8 +97,17 @@ export interface CreateLiveMeetingPayload {
   day_of_week: MeetingDay;
   meeting_url: string;
   schedule_time?: string | null;
+  start_time: string;
+  duration_minutes?: number;
   description?: string | null;
   target_level: MeetingTargetLevel;
   is_live: boolean;
+}
+
+export interface LiveMeetingPopupAlert {
+  meeting: LiveMeeting;
+  minutesUntilStart: number; // >0 means starts in X min; <=0 means live now
+  statusLabel: string;
+  isStarted: boolean;
 }
 

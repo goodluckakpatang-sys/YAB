@@ -16,6 +16,7 @@ import { LoginComponent } from './components/login/login';
 import { StudentProgressComponent } from './components/student-progress/student-progress';
 import { AdminDashboardComponent } from './components/admin-dashboard/admin-dashboard';
 import { LiveClassComponent } from './components/live-class/live-class';
+import { LiveMeetingPopupComponent } from './components/live-meeting-popup/live-meeting-popup';
 
 @Component({
   selector: 'app-root',
@@ -37,6 +38,7 @@ import { LiveClassComponent } from './components/live-class/live-class';
     StudentProgressComponent,
     AdminDashboardComponent,
     LiveClassComponent,
+    LiveMeetingPopupComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',
