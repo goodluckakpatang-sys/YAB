@@ -129,7 +129,7 @@ export interface LeaderboardEntry {
   city?: string;
 }
 
-export type PageView = 'landing' | 'login' | 'register' | 'quiz' | 'typing' | 'project1' | 'careers' | 'teaching' | 'results' | 'leaderboard' | 'curriculum' | 'progress' | 'admin';
+export type PageView = 'landing' | 'login' | 'register' | 'quiz' | 'typing' | 'project1' | 'careers' | 'teaching' | 'results' | 'leaderboard' | 'curriculum' | 'progress' | 'live-class' | 'admin';
 
 export type CareerInterestCategory = 'design' | 'community' | 'engineering';
 

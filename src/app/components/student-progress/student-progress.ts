@@ -60,6 +60,61 @@ const QUIZ_IDS: QuizId[] = ['quiz1', 'quiz2', 'quiz3', 'quiz4', 'quiz5', 'quiz6'
         </div>
       </section>
 
+      <!-- Live Friday & Saturday Meeting Room Banner -->
+      @if (authService.activeLiveMeetings().length > 0) {
+        <section class="rounded-3xl border-2 border-emerald-400 bg-gradient-to-r from-emerald-50 via-white to-teal-50 p-5 sm:p-6 shadow-md space-y-3">
+          @for (meeting of authService.activeLiveMeetings(); track meeting.id) {
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold uppercase">
+                    <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                    LIVE NOW
+                  </span>
+                  <span class="text-xs font-bold text-emerald-800 capitalize">{{ meeting.day_of_week }} Live Class</span>
+                  @if (meeting.schedule_time) {
+                    <span class="text-xs text-slate-600">· {{ meeting.schedule_time }}</span>
+                  }
+                </div>
+                <h2 class="text-lg font-extrabold text-slate-900 font-heading">{{ meeting.title }}</h2>
+                @if (meeting.description) {
+                  <p class="text-xs text-slate-600">{{ meeting.description }}</p>
+                }
+              </div>
+              <a
+                [href]="meeting.meeting_url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-md shadow-emerald-200 transition-all active:scale-95 whitespace-nowrap shrink-0"
+              >
+                <mat-icon class="text-lg">video_call</mat-icon>
+                <span>Join Live Meeting</span>
+                <mat-icon class="text-base">open_in_new</mat-icon>
+              </a>
+            </div>
+          }
+        </section>
+      } @else {
+        <section class="rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <mat-icon>videocam</mat-icon>
+            </div>
+            <div>
+              <div class="text-sm font-extrabold text-slate-900 font-heading">Friday &amp; Saturday Live Meetings</div>
+              <div class="text-xs text-slate-500">When your instructor goes live, your Join button will appear right here automatically.</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="quizService.setPage('live-class')"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer whitespace-nowrap self-start sm:self-auto"
+          >
+            Open Live Room
+          </button>
+        </section>
+      }
+
       <!-- 5 Activity Area Summary Cards -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <!-- 1. Quizzes -->

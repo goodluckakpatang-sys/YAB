@@ -41,6 +41,18 @@ import { PageView } from '../../models/quiz.model';
               <mat-icon class="text-base">insights</mat-icon>
               <span>My Progress</span>
             </button>
+            <button
+              (click)="navigate('live-class')"
+              [class.text-emerald-700]="quizService.currentPage() === 'live-class' || authService.hasLiveMeetingNow()"
+              class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer inline-flex items-center gap-1.5"
+            >
+              @if (authService.hasLiveMeetingNow()) {
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              } @else {
+                <mat-icon class="text-base">videocam</mat-icon>
+              }
+              <span>Live Class</span>
+            </button>
           }
           <button 
             (click)="openLessons()"
@@ -100,6 +112,15 @@ import { PageView } from '../../models/quiz.model';
               <span>Sign In</span>
             </button>
           } @else {
+            @if (authService.hasLiveMeetingNow()) {
+              <button
+                (click)="navigate('live-class')"
+                class="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-extrabold text-white bg-emerald-600 rounded-xl cursor-pointer"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                <span>LIVE</span>
+              </button>
+            }
             @if (authService.isAdmin()) {
               <button
                 (click)="navigate('admin')"

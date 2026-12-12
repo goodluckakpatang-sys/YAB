@@ -72,3 +72,31 @@ export interface UpdateAccountPayload {
   city?: string | null;
   isActive?: boolean;
 }
+
+export type MeetingDay = 'friday' | 'saturday';
+export type MeetingTargetLevel = 'all' | DifficultyLevel;
+
+export interface LiveMeeting {
+  id: string;
+  title: string;
+  day_of_week: MeetingDay;
+  meeting_url: string;
+  schedule_time: string | null;
+  description: string | null;
+  target_level: MeetingTargetLevel;
+  is_live: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateLiveMeetingPayload {
+  title: string;
+  day_of_week: MeetingDay;
+  meeting_url: string;
+  schedule_time?: string | null;
+  description?: string | null;
+  target_level: MeetingTargetLevel;
+  is_live: boolean;
+}
+

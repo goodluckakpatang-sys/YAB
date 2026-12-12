@@ -5,6 +5,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { SupabaseAuthService } from '../../services/supabase-auth.service';
 import {
   ActivityProgressRecord,
+  LiveMeeting,
+  MeetingDay,
+  MeetingTargetLevel,
   QuizAttemptRecord,
   UserProfile,
   UserRole,
@@ -76,6 +79,215 @@ interface StudentRowSummary {
           <div class="text-3xl font-extrabold text-slate-900 font-heading mt-1">{{ adminProfiles().length }}</div>
           <div class="text-xs text-slate-500 mt-1">Authorized YAB instructors</div>
         </div>
+      </section>
+
+      <!-- Friday & Saturday Live Meetings Manager -->
+      <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 font-heading flex items-center gap-2">
+              <mat-icon class="text-emerald-600">videocam</mat-icon>
+              <span>Friday &amp; Saturday Live Meetings</span>
+            </h2>
+            <p class="text-xs text-slate-500">
+              Paste your Google Meet, Zoom, or Teams link here. When marked Live, every signed-in student sees a join button immediately.
+            </p>
+          </div>
+          @if (authService.hasLiveMeetingNow()) {
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold self-start">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>{{ authService.activeLiveMeetings().length }} Meeting Live Now</span>
+            </span>
+          }
+        </div>
+
+        @if (meetingError()) {
+          <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-start gap-2">
+            <mat-icon class="text-rose-600 text-lg shrink-0">error_outline</mat-icon>
+            <span>{{ meetingError() }}</span>
+          </div>
+        }
+
+        @if (meetingSuccess()) {
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-semibold">
+              <mat-icon class="text-emerald-600 text-lg">check_circle</mat-icon>
+              <span>{{ meetingSuccess() }}</span>
+            </div>
+            <button type="button" (click)="meetingSuccess.set(null)" class="text-emerald-700 cursor-pointer">
+              <mat-icon class="text-base">close</mat-icon>
+            </button>
+          </div>
+        }
+
+        <form [formGroup]="meetingForm" (ngSubmit)="onCreateMeeting()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="space-y-1">
+            <label for="m-day" class="block text-xs font-bold text-slate-700">Meeting Day *</label>
+            <select
+              id="m-day"
+              formControlName="dayOfWeek"
+              (change)="onMeetingDayChange()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 text-sm"
+            >
+              <option value="friday">Friday</option>
+              <option value="saturday">Saturday</option>
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label for="m-title" class="block text-xs font-bold text-slate-700">Session Title *</label>
+            <input
+              id="m-title"
+              type="text"
+              formControlName="title"
+              placeholder="e.g. Saturday HTML Champions Live Class"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 text-sm"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="m-time" class="block text-xs font-bold text-slate-700">Time (Optional)</label>
+            <input
+              id="m-time"
+              type="text"
+              formControlName="scheduleTime"
+              placeholder="e.g. 4:00 PM WAT"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 text-sm"
+            />
+          </div>
+
+          <div class="space-y-1 md:col-span-2">
+            <label for="m-url" class="block text-xs font-bold text-slate-700">Meeting Link (Google Meet / Zoom / Teams) *</label>
+            <input
+              id="m-url"
+              type="url"
+              formControlName="meetingUrl"
+              placeholder="https://meet.google.com/abc-defg-hij"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 text-sm font-mono"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="m-level" class="block text-xs font-bold text-slate-700">Who Can Join</label>
+            <select
+              id="m-level"
+              formControlName="targetLevel"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 text-sm"
+            >
+              <option value="all">All Students (Ages 7–14)</option>
+              <option value="level1">Little Coders (Ages 7–9)</option>
+              <option value="level2">Junior Web Creators (Ages 10–11)</option>
+              <option value="level3">Young Web Developers (Ages 12–14)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1 md:col-span-2 lg:col-span-3">
+            <label for="m-desc" class="block text-xs font-bold text-slate-700">Class Note for Students (Optional)</label>
+            <input
+              id="m-desc"
+              type="text"
+              formControlName="description"
+              placeholder="e.g. Bring your Quiz 3 questions — we'll build an image gallery live!"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 text-sm"
+            />
+          </div>
+
+          <div class="md:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-4 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                formControlName="isLive"
+                class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              />
+              <span>Go Live Immediately (students can click Join right away)</span>
+            </label>
+
+            <button
+              type="submit"
+              [disabled]="meetingSaving()"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-bold shadow-sm cursor-pointer transition-colors"
+            >
+              <mat-icon class="text-base">{{ meetingSaving() ? 'hourglass_top' : 'sensors' }}</mat-icon>
+              <span>{{ meetingSaving() ? 'Saving...' : 'Publish Meeting Link' }}</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Existing Posted Meetings List -->
+        @if (authService.liveMeetings().length > 0) {
+          <div class="space-y-3 pt-2 border-t border-slate-100">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Posted Friday &amp; Saturday Meetings</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              @for (m of authService.liveMeetings(); track m.id) {
+                <div
+                  class="rounded-2xl border p-4 flex flex-col justify-between gap-3"
+                  [class.border-emerald-300]="m.is_live"
+                  [class.bg-emerald-50/40]="m.is_live"
+                  [class.border-slate-200]="!m.is_live"
+                  [class.bg-slate-50/60]="!m.is_live"
+                >
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
+                        [class.bg-emerald-100]="m.is_live"
+                        [class.text-emerald-800]="m.is_live"
+                        [class.bg-slate-200]="!m.is_live"
+                        [class.text-slate-600]="!m.is_live"
+                      >
+                        @if (m.is_live) {
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                          <span>LIVE NOW</span>
+                        } @else {
+                          <span>OFFLINE</span>
+                        }
+                        · {{ m.day_of_week }}
+                      </span>
+                      @if (m.schedule_time) {
+                        <span class="text-xs font-semibold text-slate-500">{{ m.schedule_time }}</span>
+                      }
+                    </div>
+                    <div class="font-bold text-slate-900 text-sm">{{ m.title }}</div>
+                    @if (m.description) {
+                      <p class="text-xs text-slate-600">{{ m.description }}</p>
+                    }
+                    <a
+                      [href]="m.meeting_url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="block text-xs font-mono text-indigo-600 hover:underline truncate"
+                    >
+                      {{ m.meeting_url }}
+                    </a>
+                  </div>
+
+                  <div class="flex items-center justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      (click)="toggleMeetingLive(m)"
+                      class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors"
+                      [class.bg-amber-100]="m.is_live"
+                      [class.text-amber-900]="m.is_live"
+                      [class.hover:bg-amber-200]="m.is_live"
+                      [class.bg-emerald-600]="!m.is_live"
+                      [class.text-white]="!m.is_live"
+                      [class.hover:bg-emerald-700]="!m.is_live"
+                    >
+                      {{ m.is_live ? 'End / Hide Live' : 'Go Live Now' }}
+                    </button>
+                    <button
+                      type="button"
+                      (click)="deleteMeeting(m)"
+                      class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer"
+                      title="Delete meeting"
+                    >
+                      <mat-icon class="text-sm align-middle">delete</mat-icon>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
       </section>
 
       <!-- Create Account Card -->
@@ -601,6 +813,20 @@ export class AdminDashboardComponent implements OnInit {
   readonly resetTarget = signal<UserProfile | null>(null);
   readonly resetPasswordValue = signal('');
 
+  readonly meetingSaving = signal(false);
+  readonly meetingError = signal<string | null>(null);
+  readonly meetingSuccess = signal<string | null>(null);
+
+  readonly meetingForm = new FormGroup({
+    dayOfWeek: new FormControl<MeetingDay>('friday', [Validators.required]),
+    title: new FormControl('Friday Live Coding Class', [Validators.required, Validators.minLength(3)]),
+    scheduleTime: new FormControl('4:00 PM WAT'),
+    meetingUrl: new FormControl('', [Validators.required]),
+    targetLevel: new FormControl<MeetingTargetLevel>('all', [Validators.required]),
+    description: new FormControl(''),
+    isLive: new FormControl<boolean>(true),
+  });
+
   readonly createForm = new FormGroup({
     fullName: new FormControl('', [Validators.required, Validators.minLength(2)]),
     username: new FormControl('', [Validators.required, Validators.minLength(3)]),
@@ -695,6 +921,7 @@ export class AdminDashboardComponent implements OnInit {
         this.authService.adminFetchAllProfiles(),
         this.authService.adminFetchAllQuizAttempts(),
         this.authService.adminFetchAllActivityProgress(),
+        this.authService.fetchLiveMeetings(),
       ]);
       this.allProfiles.set(profiles);
       this.allAttempts.set(attempts);
@@ -852,5 +1079,88 @@ export class AdminDashboardComponent implements OnInit {
     }
     this.actionMessage.set(`Deleted account @${profile.username}.`);
     await this.loadAllData();
+  }
+
+  onMeetingDayChange(): void {
+    const day = this.meetingForm.value.dayOfWeek;
+    const currentTitle = this.meetingForm.value.title?.trim() ?? '';
+    if (!currentTitle || currentTitle === 'Friday Live Coding Class' || currentTitle === 'Saturday Live Coding Class') {
+      this.meetingForm.patchValue({
+        title: day === 'saturday' ? 'Saturday Live Coding Class' : 'Friday Live Coding Class',
+      });
+    }
+  }
+
+  async onCreateMeeting(): Promise<void> {
+    this.meetingError.set(null);
+    this.meetingSuccess.set(null);
+
+    const title = this.meetingForm.value.title?.trim() ?? '';
+    const meetingUrl = this.meetingForm.value.meetingUrl?.trim() ?? '';
+    const dayOfWeek = (this.meetingForm.value.dayOfWeek ?? 'friday') as MeetingDay;
+    const targetLevel = (this.meetingForm.value.targetLevel ?? 'all') as MeetingTargetLevel;
+    const scheduleTime = this.meetingForm.value.scheduleTime?.trim() || null;
+    const description = this.meetingForm.value.description?.trim() || null;
+    const isLive = !!this.meetingForm.value.isLive;
+
+    if (title.length < 3) {
+      this.meetingError.set('Please enter a meeting title (at least 3 characters).');
+      return;
+    }
+    if (!/^https?:\/\//i.test(meetingUrl)) {
+      this.meetingError.set('Please paste a valid meeting link starting with https:// (e.g. https://meet.google.com/...).');
+      return;
+    }
+
+    this.meetingSaving.set(true);
+    try {
+      const res = await this.authService.adminCreateLiveMeeting({
+        title,
+        day_of_week: dayOfWeek,
+        meeting_url: meetingUrl,
+        schedule_time: scheduleTime,
+        description,
+        target_level: targetLevel,
+        is_live: isLive,
+      });
+
+      if (res.error) {
+        this.meetingError.set(res.error);
+        return;
+      }
+
+      this.meetingSuccess.set(
+        isLive
+          ? `"${title}" is now LIVE! Signed-in students can click to join immediately.`
+          : `"${title}" saved! Toggle "Go Live Now" whenever you're ready for students to join.`,
+      );
+      this.meetingForm.patchValue({ meetingUrl: '', description: '' });
+    } finally {
+      this.meetingSaving.set(false);
+    }
+  }
+
+  async toggleMeetingLive(meeting: LiveMeeting): Promise<void> {
+    this.meetingError.set(null);
+    const nextLive = !meeting.is_live;
+    const res = await this.authService.adminUpdateLiveMeeting(meeting.id, { is_live: nextLive });
+    if (res.error) {
+      this.meetingError.set(res.error);
+      return;
+    }
+    this.meetingSuccess.set(
+      nextLive
+        ? `"${meeting.title}" is now LIVE for students!`
+        : `"${meeting.title}" has been ended and hidden from the live banner.`,
+    );
+  }
+
+  async deleteMeeting(meeting: LiveMeeting): Promise<void> {
+    const confirmed = window.confirm(`Remove "${meeting.title}"?`);
+    if (!confirmed) return;
+    const res = await this.authService.adminDeleteLiveMeeting(meeting.id);
+    if (res.error) {
+      this.meetingError.set(res.error);
+    }
   }
 }

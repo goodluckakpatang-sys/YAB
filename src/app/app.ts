@@ -15,6 +15,7 @@ import { TeachingStudioComponent } from './components/teaching-studio/teaching-s
 import { LoginComponent } from './components/login/login';
 import { StudentProgressComponent } from './components/student-progress/student-progress';
 import { AdminDashboardComponent } from './components/admin-dashboard/admin-dashboard';
+import { LiveClassComponent } from './components/live-class/live-class';
 
 @Component({
   selector: 'app-root',
@@ -35,6 +36,7 @@ import { AdminDashboardComponent } from './components/admin-dashboard/admin-dash
     LoginComponent,
     StudentProgressComponent,
     AdminDashboardComponent,
+    LiveClassComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',

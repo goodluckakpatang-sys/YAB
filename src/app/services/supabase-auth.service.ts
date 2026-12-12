@@ -10,6 +10,8 @@ import {
   ActivityProgressRecord,
   ActivityProgressType,
   CreateAccountPayload,
+  CreateLiveMeetingPayload,
+  LiveMeeting,
   QuizAttemptRecord,
   UpdateAccountPayload,
   UserProfile,
@@ -37,10 +39,25 @@ export class SupabaseAuthService {
   readonly authReady = signal<boolean>(false);
   readonly authLoading = signal<boolean>(false);
   readonly pendingPage = signal<PageView | null>(null);
+  readonly liveMeetings = signal<LiveMeeting[]>([]);
+  readonly liveMeetingsLoading = signal<boolean>(false);
 
   readonly isAuthenticated = computed(() => !!this.profile() && !!this.session());
   readonly isAdmin = computed(() => this.profile()?.role === 'admin');
   readonly isStudent = computed(() => this.profile()?.role === 'student');
+
+  readonly activeLiveMeetings = computed(() => {
+    const prof = this.profile();
+    return this.liveMeetings().filter((m) => {
+      if (!m.is_live) return false;
+      if (!prof || prof.role === 'admin') return true;
+      return m.target_level === 'all' || m.target_level === prof.level;
+    });
+  });
+
+  readonly hasLiveMeetingNow = computed(() => this.activeLiveMeetings().length > 0);
+
+  private liveMeetingsSubscribed = false;
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
@@ -104,6 +121,8 @@ export class SupabaseAuthService {
     }
 
     this.profile.set(prof);
+    void this.fetchLiveMeetings();
+    this.subscribeToLiveMeetings();
     return prof;
   }
 
@@ -144,6 +163,122 @@ export class SupabaseAuthService {
     this.user.set(null);
     this.profile.set(null);
     this.pendingPage.set(null);
+    this.liveMeetings.set([]);
+  }
+
+  // ---- Live Meetings (Fridays & Saturdays) ----
+
+  private subscribeToLiveMeetings(): void {
+    if (!this.client || this.liveMeetingsSubscribed) return;
+    this.liveMeetingsSubscribed = true;
+    this.client
+      .channel('public:live_meetings')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'live_meetings' },
+        () => {
+          if (this.isAuthenticated()) {
+            void this.fetchLiveMeetings();
+          }
+        },
+      )
+      .subscribe();
+  }
+
+  async fetchLiveMeetings(): Promise<LiveMeeting[]> {
+    if (!this.client || !this.session()) return [];
+    this.liveMeetingsLoading.set(true);
+    try {
+      const { data, error } = await this.client
+        .from('live_meetings')
+        .select('*')
+        .order('is_live', { ascending: false })
+        .order('updated_at', { ascending: false });
+
+      if (error || !data) return [];
+      const meetings = data as LiveMeeting[];
+      this.liveMeetings.set(meetings);
+      return meetings;
+    } finally {
+      this.liveMeetingsLoading.set(false);
+    }
+  }
+
+  async adminCreateLiveMeeting(
+    payload: CreateLiveMeetingPayload,
+  ): Promise<{ meeting?: LiveMeeting; error?: string }> {
+    const prof = this.profile();
+    if (!this.client || !prof || prof.role !== 'admin') {
+      return { error: 'Admin access required.' };
+    }
+
+    const url = payload.meeting_url.trim();
+    if (!/^https?:\/\//i.test(url)) {
+      return { error: 'Meeting link must start with https:// or http://' };
+    }
+
+    const { data, error } = await this.client
+      .from('live_meetings')
+      .insert({
+        title: payload.title.trim(),
+        day_of_week: payload.day_of_week,
+        meeting_url: url,
+        schedule_time: payload.schedule_time?.trim() || null,
+        description: payload.description?.trim() || null,
+        target_level: payload.target_level,
+        is_live: payload.is_live,
+        created_by: prof.id,
+      })
+      .select('*')
+      .single();
+
+    if (error || !data) {
+      return { error: error?.message ?? 'Could not save live meeting.' };
+    }
+
+    await this.fetchLiveMeetings();
+    return { meeting: data as LiveMeeting };
+  }
+
+  async adminUpdateLiveMeeting(
+    id: string,
+    updates: Partial<CreateLiveMeetingPayload>,
+  ): Promise<{ error?: string }> {
+    if (!this.client || !this.isAdmin()) {
+      return { error: 'Admin access required.' };
+    }
+
+    if (updates.meeting_url !== undefined && !/^https?:\/\//i.test(updates.meeting_url.trim())) {
+      return { error: 'Meeting link must start with https:// or http://' };
+    }
+
+    const { error } = await this.client
+      .from('live_meetings')
+      .update({
+        ...(updates.title !== undefined ? { title: updates.title.trim() } : {}),
+        ...(updates.day_of_week !== undefined ? { day_of_week: updates.day_of_week } : {}),
+        ...(updates.meeting_url !== undefined ? { meeting_url: updates.meeting_url.trim() } : {}),
+        ...(updates.schedule_time !== undefined ? { schedule_time: updates.schedule_time?.trim() || null } : {}),
+        ...(updates.description !== undefined ? { description: updates.description?.trim() || null } : {}),
+        ...(updates.target_level !== undefined ? { target_level: updates.target_level } : {}),
+        ...(updates.is_live !== undefined ? { is_live: updates.is_live } : {}),
+      })
+      .eq('id', id);
+
+    if (error) return { error: error.message };
+    await this.fetchLiveMeetings();
+    return {};
+  }
+
+  async adminDeleteLiveMeeting(id: string): Promise<{ error?: string }> {
+    if (!this.client || !this.isAdmin()) {
+      return { error: 'Admin access required.' };
+    }
+
+    const { error } = await this.client.from('live_meetings').delete().eq('id', id);
+    if (error) return { error: error.message };
+    await this.fetchLiveMeetings();
+    return {};
   }
 
   // ---- Student & Own Progress Methods ----
