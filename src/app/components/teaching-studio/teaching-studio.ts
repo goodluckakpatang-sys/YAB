@@ -890,9 +890,9 @@ export class TeachingStudioComponent implements OnInit {
   readonly quizOrder = TEACHING_QUIZ_ORDER;
 
   readonly ageTiers: { level: DifficultyLevel; ageRange: string; shortName: string }[] = [
-    { level: 'level1', ageRange: 'Ages 7–9', shortName: 'Little Coders' },
-    { level: 'level2', ageRange: 'Ages 10–11', shortName: 'Junior Creators' },
-    { level: 'level3', ageRange: 'Ages 12–14', shortName: 'Young Developers' }
+    { level: 'level1', ageRange: 'Ages 7–10', shortName: 'Little Coders' },
+    { level: 'level2', ageRange: 'Ages 11–13', shortName: 'Junior Creators' },
+    { level: 'level3', ageRange: 'Ages 14–17', shortName: 'Young Developers' }
   ];
 
   readonly stageDefinitions: { step: TeachingStage; label: string; sub: string }[] = [

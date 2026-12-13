@@ -145,7 +145,7 @@ type AgeTrackMode = 'junior' | 'full';
                 [class.shadow-xs]="ageMode() === 'junior'"
                 [class.text-amber-900]="ageMode() !== 'junior'"
               >
-                Ages 7–9 · Tag Focus
+                Ages 7–10 · Tag Focus
               </button>
               <button
                 type="button"
@@ -156,7 +156,7 @@ type AgeTrackMode = 'junior' | 'full';
                 [class.shadow-xs]="ageMode() === 'full'"
                 [class.text-amber-900]="ageMode() !== 'full'"
               >
-                Ages 10–14 · Full HTML + Styles
+                Ages 11–17 · Full HTML + Styles
               </button>
             </div>
           }

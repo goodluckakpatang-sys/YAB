@@ -544,7 +544,7 @@ type AgeTrackMode = 'junior' | 'full';
                         [class.text-slate-950]="ageMode() === 'junior'"
                         [class.text-amber-900]="ageMode() !== 'junior'"
                       >
-                        Ages 7–9 · Simple Tags
+                        Ages 7–10 · Simple Tags
                       </button>
                       <button
                         type="button"
@@ -554,7 +554,7 @@ type AgeTrackMode = 'junior' | 'full';
                         [class.text-white]="ageMode() === 'full'"
                         [class.text-amber-900]="ageMode() !== 'full'"
                       >
-                        Ages 10–14 · Full Styles
+                        Ages 11–17 · Full Styles
                       </button>
                     </div>
                   </div>

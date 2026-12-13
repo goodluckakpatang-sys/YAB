@@ -190,7 +190,7 @@ interface CharFeedback {
                   [class.shadow-sm]="juniorMode()"
                   [class.text-slate-600]="!juniorMode()"
                 >
-                  Junior (7–9)
+                  Junior (7–10)
                 </button>
                 <button
                   type="button"
@@ -201,7 +201,7 @@ interface CharFeedback {
                   [class.shadow-sm]="!juniorMode()"
                   [class.text-slate-600]="juniorMode()"
                 >
-                  Standard (10–14)
+                  Standard (11–17)
                 </button>
               </div>
 
@@ -665,7 +665,7 @@ export class ResearchLabComponent {
 
   openProject(project: ResearchLabProject): void {
     const age = this.authService.profile()?.age;
-    this.juniorMode.set(age !== null && age !== undefined && age <= 9);
+    this.juniorMode.set(age !== null && age !== undefined && age <= 10);
     this.activeProject.set(project);
     this.showTargetPreview.set(false);
     this.statusBanner.set(null);

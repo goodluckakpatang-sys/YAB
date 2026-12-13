@@ -289,7 +289,7 @@ import { DifficultyLevel, QuizCategoryMode, QuizId } from '../../models/quiz.mod
           <!-- B. Age Dropdown -->
           <div class="space-y-2">
             <label for="age" class="block text-sm font-bold text-slate-800">
-              Age (7 to 14 Years) <span class="text-rose-500">*</span>
+              Age (7 to 17 Years) <span class="text-rose-500">*</span>
             </label>
             <div class="relative">
               <select
@@ -399,7 +399,7 @@ export class RegisterComponent implements OnInit {
   readonly quizService = inject(QuizService);
   readonly authService = inject(SupabaseAuthService);
 
-  readonly availableAges = [7, 8, 9, 10, 11, 12, 13, 14];
+  readonly availableAges = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 
   readonly availableClasses = [
     'Primary 1',
@@ -411,12 +411,15 @@ export class RegisterComponent implements OnInit {
     'JSS 1',
     'JSS 2',
     'JSS 3',
+    'SS 1',
+    'SS 2',
+    'SS 3',
     'Other'
   ];
 
   readonly registerForm = new FormGroup({
     fullName: new FormControl('', [Validators.required, Validators.minLength(2)]),
-    age: new FormControl<number | ''>('', [Validators.required, Validators.min(7), Validators.max(14)]),
+    age: new FormControl<number | ''>('', [Validators.required, Validators.min(7), Validators.max(17)]),
     studentClass: new FormControl('', [Validators.required])
   });
 
@@ -473,7 +476,7 @@ export class RegisterComponent implements OnInit {
 
   onAgeChange(): void {
     const ageVal = Number(this.registerForm.get('age')?.value);
-    if (ageVal >= 7 && ageVal <= 14) {
+    if (ageVal >= 7 && ageVal <= 17) {
       const level = this.quizService.getDifficultyForAge(ageVal);
       this.detectedLevel.set(level);
       this.detectedLevelInfo.set(LEVEL_INFO[level]);
@@ -495,7 +498,7 @@ export class RegisterComponent implements OnInit {
       if (!nameVal) {
         this.formError.set('Please enter your full name for your certificate.');
       } else if (!ageVal) {
-        this.formError.set('Please select your age between 7 and 14 years.');
+        this.formError.set('Please select your age between 7 and 17 years.');
       } else if (!classVal) {
         this.formError.set('Please choose your school class.');
       } else {
@@ -508,8 +511,8 @@ export class RegisterComponent implements OnInit {
     const age = Number(this.registerForm.get('age')?.value);
     const sClass = this.registerForm.get('studentClass')?.value || '';
 
-    if (age < 7 || age > 14) {
-      this.formError.set('This competition is specially designed for students aged 7 to 14.');
+    if (age < 7 || age > 17) {
+      this.formError.set('This competition is specially designed for students aged 7 to 17.');
       return;
     }
 

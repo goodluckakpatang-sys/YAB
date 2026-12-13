@@ -720,10 +720,10 @@ export class QuizService {
         existing.level === level
           ? existing.age
           : level === 'level1'
-            ? 8
+            ? 9
             : level === 'level2'
-              ? 10
-              : 13;
+              ? 12
+              : 15;
 
       this.student.set({
         ...existing,
@@ -747,10 +747,10 @@ export class QuizService {
     this.startQuizRegistration(quizId, mode);
   }
 
-  // Determine difficulty level by age
+  // Determine difficulty level by age (Ages 7–17)
   getDifficultyForAge(age: number): DifficultyLevel {
-    if (age <= 9) return 'level1';
-    if (age <= 11) return 'level2';
+    if (age <= 10) return 'level1';
+    if (age <= 13) return 'level2';
     return 'level3';
   }
 

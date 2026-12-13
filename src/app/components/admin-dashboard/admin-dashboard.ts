@@ -284,10 +284,10 @@ interface StudentRowSummary {
               formControlName="targetLevel"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 text-sm"
             >
-              <option value="all">All Ages (7–14)</option>
-              <option value="level1">Little Coders (Ages 7–9)</option>
-              <option value="level2">Junior Web Creators (Ages 10–11)</option>
-              <option value="level3">Young Web Developers (Ages 12–14)</option>
+              <option value="all">All Ages (7–17)</option>
+              <option value="level1">Little Coders (Ages 7–10)</option>
+              <option value="level2">Junior Web Creators (Ages 11–13)</option>
+              <option value="level3">Young Web Developers (Ages 14–17)</option>
             </select>
           </div>
 
@@ -522,7 +522,7 @@ interface StudentRowSummary {
 
           @if (createRole() === 'student') {
             <div class="space-y-1">
-              <label for="c-age" class="block text-xs font-bold text-slate-700">Age (7–14) *</label>
+              <label for="c-age" class="block text-xs font-bold text-slate-700">Age (7–17) *</label>
               <select
                 id="c-age"
                 formControlName="age"
@@ -981,7 +981,7 @@ export class AdminDashboardComponent implements OnInit {
   readonly authService = inject(SupabaseAuthService);
   private readonly sanitizer = inject(DomSanitizer);
 
-  readonly availableAges = [7, 8, 9, 10, 11, 12, 13, 14];
+  readonly availableAges = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
   readonly availableClasses = [
     'Primary 1',
     'Primary 2',
@@ -992,6 +992,9 @@ export class AdminDashboardComponent implements OnInit {
     'JSS 1',
     'JSS 2',
     'JSS 3',
+    'SS 1',
+    'SS 2',
+    'SS 3',
     'Other',
   ];
 
@@ -1199,7 +1202,7 @@ export class AdminDashboardComponent implements OnInit {
     }
 
     if (role === 'student' && (!ageVal || !studentClass)) {
-      this.createError.set('Please select the student age (7–14) and school class.');
+      this.createError.set('Please select the student age (7–17) and school class.');
       return;
     }
 

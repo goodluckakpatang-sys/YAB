@@ -157,7 +157,7 @@ import { QuizService } from '../../services/quiz';
             [class.shadow-sm]="quizService.selectedLeaderboardFilter() === 'level1'"
             [class.text-slate-600]="quizService.selectedLeaderboardFilter() !== 'level1'"
           >
-            Little Coders (7–9)
+            Little Coders (7–10)
           </button>
 
           <button
@@ -169,7 +169,7 @@ import { QuizService } from '../../services/quiz';
             [class.shadow-sm]="quizService.selectedLeaderboardFilter() === 'level2'"
             [class.text-slate-600]="quizService.selectedLeaderboardFilter() !== 'level2'"
           >
-            Junior Creators (10–11)
+            Junior Creators (11–13)
           </button>
 
           <button
@@ -181,7 +181,7 @@ import { QuizService } from '../../services/quiz';
             [class.shadow-sm]="quizService.selectedLeaderboardFilter() === 'level3'"
             [class.text-slate-600]="quizService.selectedLeaderboardFilter() !== 'level3'"
           >
-            Young Developers (12–14)
+            Young Developers (14–17)
           </button>
         </div>
       </div>

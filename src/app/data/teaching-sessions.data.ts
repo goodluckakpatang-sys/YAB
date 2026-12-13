@@ -12,7 +12,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level1: {
         level: 'level1',
         levelTitle: 'Little Coders',
-        ageRange: 'Ages 7–9',
+        ageRange: 'Ages 7–10',
         durationLabel: '5 min warm-up',
         learningGoal: 'Understand websites, web browsers, angle brackets < >, closing slashes /, <h1> headings, <p> paragraphs, <body>, and .html files.',
         storyAnalogies: [
@@ -114,7 +114,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level2: {
         level: 'level2',
         levelTitle: 'Junior Web Creators',
-        ageRange: 'Ages 10–11',
+        ageRange: 'Ages 11–13',
         durationLabel: '6 min warm-up',
         learningGoal: 'Distinguish website vs webpage, identify the 3 parts of an HTML element, order headings H1–H6, and see how links and images work.',
         storyAnalogies: [
@@ -221,7 +221,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level3: {
         level: 'level3',
         levelTitle: 'Young Web Developers',
-        ageRange: 'Ages 12–14',
+        ageRange: 'Ages 14–17',
         durationLabel: '7 min warm-up',
         learningGoal: 'Master HTML5 document anatomy (<!DOCTYPE html>, <head>, <body>), attributes in start tags, .html UTF-8 saving, and debugging mismatched brackets.',
         storyAnalogies: [
@@ -335,7 +335,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level1: {
         level: 'level1',
         levelTitle: 'Little Coders',
-        ageRange: 'Ages 7–9',
+        ageRange: 'Ages 7–10',
         durationLabel: '5 min warm-up',
         learningGoal: 'Learn the 7-step HTML5 blueprint (<!DOCTYPE html>, <html>, <body>, <h1>, <p>, </body>, </html>) step by step.',
         storyAnalogies: [
@@ -432,7 +432,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level2: {
         level: 'level2',
         levelTitle: 'Junior Web Creators',
-        ageRange: 'Ages 10–11',
+        ageRange: 'Ages 11–13',
         durationLabel: '6 min warm-up',
         learningGoal: 'Understand reverse-order closing nesting (</body> before </html>), fix broken boilerplate, and build a full webpage from scratch.',
         storyAnalogies: [
@@ -530,7 +530,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level3: {
         level: 'level3',
         levelTitle: 'Young Web Developers',
-        ageRange: 'Ages 12–14',
+        ageRange: 'Ages 14–17',
         durationLabel: '7 min warm-up',
         learningGoal: 'Debug unclosed tags, avoid placing visible tags outside <body>, and write a complete HTML5 page on a blank canvas.',
         storyAnalogies: [
@@ -642,7 +642,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level1: {
         level: 'level1',
         levelTitle: 'Little Coders',
-        ageRange: 'Ages 7–9',
+        ageRange: 'Ages 7–10',
         durationLabel: '5 min warm-up',
         learningGoal: 'Master the <img> tag (no closing tag!), src image filename, alt fallback words, and width/height sizing.',
         storyAnalogies: [
@@ -742,7 +742,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level2: {
         level: 'level2',
         levelTitle: 'Junior Web Creators',
-        ageRange: 'Ages 10–11',
+        ageRange: 'Ages 11–13',
         durationLabel: '6 min warm-up',
         learningGoal: 'Explain empty (self-closing) tags, count all 4 attributes (src, alt, width, height), and debug broken <img> markup.',
         storyAnalogies: [
@@ -846,7 +846,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level3: {
         level: 'level3',
         levelTitle: 'Young Web Developers',
-        ageRange: 'Ages 12–14',
+        ageRange: 'Ages 14–17',
         durationLabel: '7 min warm-up',
         learningGoal: 'Understand void element architecture, why width & height prevent layout shift, quoting syntax, and embedding <img> in a full HTML5 page.',
         storyAnalogies: [
@@ -958,7 +958,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level1: {
         level: 'level1',
         levelTitle: 'Little Coders',
-        ageRange: 'Ages 7–9',
+        ageRange: 'Ages 7–10',
         durationLabel: '5 min warm-up',
         learningGoal: 'Learn the <a> tag, href="https://..." attribute, clickable visible link text, and closing </a>.',
         storyAnalogies: [
@@ -1052,7 +1052,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level2: {
         level: 'level2',
         levelTitle: 'Junior Web Creators',
-        ageRange: 'Ages 10–11',
+        ageRange: 'Ages 11–13',
         durationLabel: '6 min warm-up',
         learningGoal: 'Know that <a> stands for Anchor, compare <a>...</a> container vs empty <img>, compare href vs src, and spot hyperlink bugs.',
         storyAnalogies: [
@@ -1153,7 +1153,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level3: {
         level: 'level3',
         levelTitle: 'Young Web Developers',
-        ageRange: 'Ages 12–14',
+        ageRange: 'Ages 14–17',
         durationLabel: '7 min warm-up',
         learningGoal: 'Master Hypertext Reference (href), https:// absolute URLs, inline links inside <p>, avoiding empty link text, and full HTML5 page integration.',
         storyAnalogies: [
@@ -1265,7 +1265,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level1: {
         level: 'level1',
         levelTitle: 'Little Coders',
-        ageRange: 'Ages 7–9',
+        ageRange: 'Ages 7–10',
         durationLabel: '5 min warm-up',
         learningGoal: 'Use the style="..." attribute with background-color, color, font-family, font-size, and text-align.',
         storyAnalogies: [
@@ -1365,7 +1365,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level2: {
         level: 'level2',
         levelTitle: 'Junior Web Creators',
-        ageRange: 'Ages 10–11',
+        ageRange: 'Ages 11–13',
         durationLabel: '6 min warm-up',
         learningGoal: 'Distinguish CSS property vs value, style page-wide <body> background vs individual tags, and debug punctuation inside style="...".',
         storyAnalogies: [
@@ -1467,7 +1467,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level3: {
         level: 'level3',
         levelTitle: 'Young Web Developers',
-        ageRange: 'Ages 12–14',
+        ageRange: 'Ages 14–17',
         durationLabel: '7 min warm-up',
         learningGoal: 'Master multi-declaration CSS semicolons, body vs element layering, debugging 3 CSS bugs at once, and building a styled HTML5 page.',
         storyAnalogies: [
@@ -1573,7 +1573,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level1: {
         level: 'level1',
         levelTitle: 'Little Coders',
-        ageRange: 'Ages 7–9',
+        ageRange: 'Ages 7–10',
         durationLabel: '5 min warm-up',
         learningGoal: 'Understand where attributes go (ALWAYS start tag), name="value" format, href, src, alt, width, height, style, lang, and title tooltips.',
         storyAnalogies: [
@@ -1669,7 +1669,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level2: {
         level: 'level2',
         levelTitle: 'Junior Web Creators',
-        ageRange: 'Ages 10–11',
+        ageRange: 'Ages 11–13',
         durationLabel: '6 min warm-up',
         learningGoal: 'Compare Relative vs Absolute URLs in src, add country codes like lang="en-US", follow lowercase naming, and test broken-image fallback.',
         storyAnalogies: [
@@ -1767,7 +1767,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level3: {
         level: 'level3',
         levelTitle: 'Young Web Developers',
-        ageRange: 'Ages 12–14',
+        ageRange: 'Ages 14–17',
         durationLabel: '7 min warm-up',
         learningGoal: 'Distinguish /images/... vs images/... relative URLs, spot unquoted space bugs, nest single/double quotes, and combine all 8 attributes cleanly.',
         storyAnalogies: [
@@ -1878,7 +1878,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level1: {
         level: 'level1',
         levelTitle: 'Little Coders',
-        ageRange: 'Ages 7–9',
+        ageRange: 'Ages 7–10',
         durationLabel: '5 min warm-up',
         learningGoal: 'Learn what CSS stands for, how cascading parent colors flow to children, and the 3 ways to style HTML—inline style="", internal <style> in <head>, and external styles.css.',
         storyAnalogies: [
@@ -1986,7 +1986,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level2: {
         level: 'level2',
         levelTitle: 'Junior Web Creators',
-        ageRange: 'Ages 10–11',
+        ageRange: 'Ages 11–13',
         durationLabel: '6 min warm-up',
         learningGoal: 'Combine internal <style> and external <link rel="stylesheet" href="styles.css">, style color, font-family, and font-size, and distinguish padding (inside border) from margin (outside border).',
         storyAnalogies: [
@@ -2093,7 +2093,7 @@ export const TEACHING_SESSIONS: Record<QuizId, TeachingSessionSpec> = {
       level3: {
         level: 'level3',
         levelTitle: 'Young Web Developers',
-        ageRange: 'Ages 12–14',
+        ageRange: 'Ages 14–17',
         durationLabel: '7 min warm-up',
         learningGoal: 'Master CSS cascade/inheritance, pure .css syntax without HTML tags, full URL vs root-relative (/html/styles.css) vs same-folder (styles.css) paths, and complete multi-rule stylesheets.',
         storyAnalogies: [

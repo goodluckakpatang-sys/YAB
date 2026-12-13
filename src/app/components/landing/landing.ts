@@ -35,7 +35,7 @@ import { QuizService } from '../../services/quiz';
             <!-- Quick highlights -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
               <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-center">
-                <div class="text-xl font-extrabold text-indigo-700 font-heading">7–14</div>
+                <div class="text-xl font-extrabold text-indigo-700 font-heading">7–17</div>
                 <div class="text-xs font-medium text-slate-600">Ages Welcome</div>
               </div>
               <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-100 text-center">
@@ -833,7 +833,7 @@ p &#123;
           <div class="rounded-3xl p-6 bg-gradient-to-b from-emerald-50/50 to-white border-2 border-emerald-100 hover:border-emerald-300 transition-all space-y-4">
             <div class="flex items-center justify-between">
               <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                Ages 7–9
+                Ages 7–10
               </span>
               <span class="text-xs font-semibold text-slate-400">Level 1</span>
             </div>
@@ -852,7 +852,7 @@ p &#123;
           <div class="rounded-3xl p-6 bg-gradient-to-b from-blue-50/50 to-white border-2 border-blue-100 hover:border-blue-300 transition-all space-y-4">
             <div class="flex items-center justify-between">
               <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
-                Ages 10–11
+                Ages 11–13
               </span>
               <span class="text-xs font-semibold text-slate-400">Level 2</span>
             </div>
@@ -871,7 +871,7 @@ p &#123;
           <div class="rounded-3xl p-6 bg-gradient-to-b from-purple-50/50 to-white border-2 border-purple-100 hover:border-purple-300 transition-all space-y-4">
             <div class="flex items-center justify-between">
               <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800">
-                Ages 12–14
+                Ages 14–17
               </span>
               <span class="text-xs font-semibold text-slate-400">Level 3</span>
             </div>

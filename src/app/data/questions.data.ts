@@ -62,19 +62,19 @@ export const QUIZ_CATALOG: Record<QuizId, QuizMeta> = {
 export const LEVEL_INFO: Record<DifficultyLevel, { name: string; ageRange: string; description: string; badgeColor: string }> = {
   level1: {
     name: 'Little Coders',
-    ageRange: 'Ages 7–9',
+    ageRange: 'Ages 7–10',
     description: 'Fun, gentle questions with short words and friendly illustrations to explore websites and HTML.',
     badgeColor: 'emerald'
   },
   level2: {
     name: 'Junior Web Creators',
-    ageRange: 'Ages 10–11',
+    ageRange: 'Ages 11–13',
     description: 'Explore HTML tags, webpage structure, headings, links, pictures, and browser essentials.',
     badgeColor: 'blue'
   },
   level3: {
     name: 'Young Web Developers',
-    ageRange: 'Ages 12–14',
+    ageRange: 'Ages 14–17',
     description: 'Read real code snippets, master attributes like href, src and alt, spot errors, and build website layouts.',
     badgeColor: 'purple'
   }
