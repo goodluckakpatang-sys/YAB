@@ -9,19 +9,20 @@ import { PageView } from '../../models/quiz.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatIconModule],
   template: `
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 md:gap-6">
-        
-        <!-- Zone 1: Brand Wordmark -->
-        <button 
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
+      <!-- Top Bar: Brand + Auth Actions -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+        <!-- Brand Wordmark -->
+        <button
+          type="button"
           (click)="navigate('landing')"
           class="flex items-center gap-2.5 text-left text-slate-900 hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 group focus:outline-none cursor-pointer"
         >
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-amber-500 flex items-center justify-center text-white shadow-sm shadow-indigo-200">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-amber-500 flex items-center justify-center text-white shadow-sm shadow-indigo-200">
             <mat-icon class="text-xl">code</mat-icon>
           </div>
           <div>
-            <div class="font-bold text-base sm:text-lg tracking-tight font-heading leading-tight text-slate-900">
+            <div class="font-bold text-sm sm:text-lg tracking-tight font-heading leading-tight text-slate-900">
               Young App Builders
             </div>
             <div class="text-[11px] font-medium text-amber-600 hidden sm:block leading-none">
@@ -30,89 +31,11 @@ import { PageView } from '../../models/quiz.model';
           </div>
         </button>
 
-        <!-- Zone 2: Navigation Links -->
-        <nav class="hidden lg:flex items-center gap-5 text-sm font-semibold text-slate-600">
-          @if (authService.isAuthenticated()) {
-            <button
-              (click)="navigate('progress')"
-              [class.text-indigo-600]="quizService.currentPage() === 'progress'"
-              class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer inline-flex items-center gap-1"
-            >
-              <mat-icon class="text-base">insights</mat-icon>
-              <span>My Progress</span>
-            </button>
-            <button
-              (click)="navigate('live-class')"
-              [class.text-emerald-700]="quizService.currentPage() === 'live-class' || authService.hasLiveMeetingNow()"
-              class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer inline-flex items-center gap-1.5"
-            >
-              @if (authService.hasLiveMeetingNow()) {
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              } @else {
-                <mat-icon class="text-base">videocam</mat-icon>
-              }
-              <span>Live Class</span>
-            </button>
-          }
-          <button 
-            (click)="openLessons()"
-            [class.text-indigo-600]="quizService.currentPage() === 'teaching'"
-            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer"
-          >
-            Lessons
-          </button>
-          <button 
-            (click)="openProject1()"
-            [class.text-indigo-600]="quizService.currentPage() === 'project1'"
-            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer"
-          >
-            Project 1
-          </button>
-          <button 
-            (click)="navigate('research-lab')"
-            [class.text-indigo-600]="quizService.currentPage() === 'research-lab'"
-            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer inline-flex items-center gap-1"
-          >
-            <mat-icon class="text-base text-violet-600">science</mat-icon>
-            <span>Research Lab</span>
-          </button>
-          <button 
-            (click)="openTypingLab()"
-            [class.text-indigo-600]="quizService.currentPage() === 'typing'"
-            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer"
-          >
-            Typing Lab
-          </button>
-          <button 
-            (click)="openCareers()"
-            [class.text-indigo-600]="quizService.currentPage() === 'careers'"
-            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer"
-          >
-            Careers
-          </button>
-          <button 
-            (click)="navigate('leaderboard')"
-            [class.text-indigo-600]="quizService.currentPage() === 'leaderboard'"
-            class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer"
-          >
-            Leaderboard
-          </button>
-          @if (authService.isAdmin()) {
-            <button
-              (click)="navigate('admin')"
-              [class.text-indigo-600]="quizService.currentPage() === 'admin'"
-              class="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer inline-flex items-center gap-1 text-amber-700"
-            >
-              <mat-icon class="text-base">admin_panel_settings</mat-icon>
-              <span>Admin</span>
-            </button>
-          }
-        </nav>
-
-        <!-- Zone 3: Auth & Primary Action -->
+        <!-- Auth & Primary Action -->
         <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
           @if (!authService.isAuthenticated()) {
             <button
+              type="button"
               (click)="navigate('login')"
               class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 rounded-xl shadow-sm shadow-indigo-300 transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
             >
@@ -120,58 +43,164 @@ import { PageView } from '../../models/quiz.model';
               <span>Sign In</span>
             </button>
           } @else {
-            @if (authService.hasLiveMeetingNow()) {
-              <button
-                (click)="navigate('live-class')"
-                class="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-extrabold text-white bg-emerald-600 rounded-xl cursor-pointer"
-              >
-                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-                <span>LIVE</span>
-              </button>
-            }
-            @if (authService.isAdmin()) {
-              <button
-                (click)="navigate('admin')"
-                class="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl cursor-pointer"
-              >
-                <mat-icon class="text-sm">admin_panel_settings</mat-icon>
-                <span>Admin</span>
-              </button>
-            } @else {
-              <button
-                (click)="navigate('progress')"
-                class="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl cursor-pointer"
-              >
-                <mat-icon class="text-sm">insights</mat-icon>
-                <span>Progress</span>
-              </button>
-            }
-
             @if (quizService.currentPage() === 'quiz') {
-              <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/60 rounded-lg px-2.5 py-1.5 hidden sm:inline-flex items-center gap-1">
-                <mat-icon class="text-sm">timer</mat-icon> Challenge in Progress
+              <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/60 rounded-lg px-2.5 py-1.5 inline-flex items-center gap-1">
+                <mat-icon class="text-sm">timer</mat-icon>
+                <span class="hidden sm:inline">Challenge in Progress</span>
               </span>
             } @else {
               <button
+                type="button"
                 (click)="navigate('register')"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 rounded-xl shadow-sm shadow-indigo-300 transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+                class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 rounded-xl shadow-sm shadow-indigo-300 transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <mat-icon class="text-base">rocket_launch</mat-icon>
-                <span class="hidden sm:inline">Start Quiz</span>
+                <span>Start Quiz</span>
               </button>
             }
 
             <button
+              type="button"
               (click)="signOut()"
               title="Sign Out"
-              class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-bold text-slate-600 hover:text-rose-700 bg-slate-100 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-bold text-slate-600 hover:text-rose-700 bg-slate-100 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
             >
               <mat-icon class="text-base">logout</mat-icon>
-              <span class="hidden xl:inline">{{ authService.profile()?.username }}</span>
+              <span class="hidden sm:inline">{{ authService.profile()?.username }}</span>
             </button>
           }
         </div>
+      </div>
 
+      <!-- Always-Visible Navigation List (Displayed on ALL Screen Sizes) -->
+      <div class="border-t border-slate-100 bg-slate-50/90">
+        <nav
+          aria-label="Primary Navigation"
+          class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-xs sm:text-sm font-semibold text-slate-600"
+        >
+          @if (authService.isAuthenticated()) {
+            <button
+              type="button"
+              (click)="navigate('progress')"
+              [class.bg-indigo-600]="quizService.currentPage() === 'progress'"
+              [class.text-white]="quizService.currentPage() === 'progress'"
+              [class.shadow-xs]="quizService.currentPage() === 'progress'"
+              [class.hover:bg-white]="quizService.currentPage() !== 'progress'"
+              class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <mat-icon class="text-base">insights</mat-icon>
+              <span>My Progress</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="navigate('live-class')"
+              [class.bg-emerald-600]="quizService.currentPage() === 'live-class'"
+              [class.text-white]="quizService.currentPage() === 'live-class'"
+              [class.bg-emerald-50]="quizService.currentPage() !== 'live-class' && authService.hasLiveMeetingNow()"
+              [class.text-emerald-800]="quizService.currentPage() !== 'live-class' && authService.hasLiveMeetingNow()"
+              [class.border]="quizService.currentPage() !== 'live-class' && authService.hasLiveMeetingNow()"
+              [class.border-emerald-200]="quizService.currentPage() !== 'live-class' && authService.hasLiveMeetingNow()"
+              [class.hover:bg-white]="quizService.currentPage() !== 'live-class' && !authService.hasLiveMeetingNow()"
+              class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+            >
+              @if (authService.hasLiveMeetingNow()) {
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" [class.bg-white]="quizService.currentPage() === 'live-class'"></span>
+              } @else {
+                <mat-icon class="text-base">videocam</mat-icon>
+              }
+              <span>Live Class</span>
+            </button>
+          }
+
+          <button
+            type="button"
+            (click)="openLessons()"
+            [class.bg-indigo-600]="quizService.currentPage() === 'teaching'"
+            [class.text-white]="quizService.currentPage() === 'teaching'"
+            [class.hover:bg-white]="quizService.currentPage() !== 'teaching'"
+            class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <mat-icon class="text-base">school</mat-icon>
+            <span>Lessons</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="openProject1()"
+            [class.bg-indigo-600]="quizService.currentPage() === 'project1'"
+            [class.text-white]="quizService.currentPage() === 'project1'"
+            [class.hover:bg-white]="quizService.currentPage() !== 'project1'"
+            class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <mat-icon class="text-base">web</mat-icon>
+            <span>Project 1</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="navigate('research-lab')"
+            [class.bg-violet-600]="quizService.currentPage() === 'research-lab'"
+            [class.text-white]="quizService.currentPage() === 'research-lab'"
+            [class.hover:bg-white]="quizService.currentPage() !== 'research-lab'"
+            class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <mat-icon class="text-base" [class.text-violet-600]="quizService.currentPage() !== 'research-lab'">science</mat-icon>
+            <span>Research Lab</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="openTypingLab()"
+            [class.bg-indigo-600]="quizService.currentPage() === 'typing'"
+            [class.text-white]="quizService.currentPage() === 'typing'"
+            [class.hover:bg-white]="quizService.currentPage() !== 'typing'"
+            class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <mat-icon class="text-base">keyboard</mat-icon>
+            <span>Typing Lab</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="openCareers()"
+            [class.bg-indigo-600]="quizService.currentPage() === 'careers'"
+            [class.text-white]="quizService.currentPage() === 'careers'"
+            [class.hover:bg-white]="quizService.currentPage() !== 'careers'"
+            class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <mat-icon class="text-base">explore</mat-icon>
+            <span>Careers</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="navigate('leaderboard')"
+            [class.bg-indigo-600]="quizService.currentPage() === 'leaderboard'"
+            [class.text-white]="quizService.currentPage() === 'leaderboard'"
+            [class.hover:bg-white]="quizService.currentPage() !== 'leaderboard'"
+            class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <mat-icon class="text-base">emoji_events</mat-icon>
+            <span>Leaderboard</span>
+          </button>
+
+          @if (authService.isAdmin()) {
+            <button
+              type="button"
+              (click)="navigate('admin')"
+              [class.bg-amber-600]="quizService.currentPage() === 'admin'"
+              [class.text-white]="quizService.currentPage() === 'admin'"
+              [class.text-amber-800]="quizService.currentPage() !== 'admin'"
+              [class.bg-amber-50]="quizService.currentPage() !== 'admin'"
+              [class.hover:bg-amber-100]="quizService.currentPage() !== 'admin'"
+              class="px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 font-bold"
+            >
+              <mat-icon class="text-base">admin_panel_settings</mat-icon>
+              <span>Admin</span>
+            </button>
+          }
+        </nav>
       </div>
     </header>
   `
