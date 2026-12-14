@@ -353,8 +353,8 @@ export class SupabaseAuthService {
       return { unlocked: false, unlockAt: null, countdownLabel: null, reason: 'unscheduled-locked' };
     }
 
-    const unlockMs = new Date(record.unlock_at).getTime();
-    if (Number.isNaN(unlockMs) || nowMs >= unlockMs) {
+    const unlockDate = new Date(record.unlock_at);
+    if (Number.isNaN(unlockDate.getTime())) {
       return {
         unlocked: true,
         unlockAt: record.unlock_at,
@@ -363,20 +363,25 @@ export class SupabaseAuthService {
       };
     }
 
-    const diffMs = unlockMs - nowMs;
-    const totalMins = Math.ceil(diffMs / 60_000);
-    const days = Math.floor(totalMins / (60 * 24));
-    const hours = Math.floor((totalMins % (60 * 24)) / 60);
-    const mins = totalMins % 60;
+    const nowDate = new Date(nowMs);
+    const todayStart = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
+    const unlockDayStart = new Date(
+      unlockDate.getFullYear(),
+      unlockDate.getMonth(),
+      unlockDate.getDate(),
+    ).getTime();
 
-    let countdownLabel = '';
-    if (days > 0) {
-      countdownLabel = hours > 0 ? `Unlocks in ${days}d ${hours}h` : `Unlocks in ${days}d`;
-    } else if (hours > 0) {
-      countdownLabel = mins > 0 ? `Unlocks in ${hours}h ${mins}m` : `Unlocks in ${hours}h`;
-    } else {
-      countdownLabel = totalMins <= 1 ? 'Unlocks in 1 min' : `Unlocks in ${totalMins} min`;
+    if (todayStart >= unlockDayStart) {
+      return {
+        unlocked: true,
+        unlockAt: record.unlock_at,
+        countdownLabel: null,
+        reason: 'unlocked-by-schedule',
+      };
     }
+
+    const daysAway = Math.round((unlockDayStart - todayStart) / (24 * 60 * 60 * 1000));
+    const countdownLabel = daysAway <= 1 ? 'Unlocks tomorrow' : `Unlocks in ${daysAway} days`;
 
     return {
       unlocked: false,
@@ -448,6 +453,48 @@ export class SupabaseAuthService {
     const { error } = await this.client
       .from('research_lab_unlocks')
       .upsert(rows, { onConflict: 'user_id,project_id' });
+    if (error) return { error: error.message };
+    return {};
+  }
+
+  async adminBulkSetProjectUnlockForStudents(
+    projectId: string,
+    userIds: string[],
+    unlockAtIso: string,
+  ): Promise<{ error?: string }> {
+    const adminId = this.profile()?.id;
+    if (!this.client || !adminId || !this.isAdmin()) {
+      return { error: 'Admin access required.' };
+    }
+    if (userIds.length === 0) return {};
+
+    const rows = userIds.map((uid) => ({
+      user_id: uid,
+      project_id: projectId,
+      unlock_at: unlockAtIso,
+      created_by: adminId,
+    }));
+    const { error } = await this.client
+      .from('research_lab_unlocks')
+      .upsert(rows, { onConflict: 'user_id,project_id' });
+    if (error) return { error: error.message };
+    return {};
+  }
+
+  async adminBulkRemoveProjectUnlockForStudents(
+    projectId: string,
+    userIds: string[],
+  ): Promise<{ error?: string }> {
+    if (!this.client || !this.isAdmin()) {
+      return { error: 'Admin access required.' };
+    }
+    if (userIds.length === 0) return {};
+
+    const { error } = await this.client
+      .from('research_lab_unlocks')
+      .delete()
+      .eq('project_id', projectId)
+      .in('user_id', userIds);
     if (error) return { error: error.message };
     return {};
   }

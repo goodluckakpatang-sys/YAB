@@ -177,8 +177,8 @@ interface CharFeedback {
                   <div class="rounded-xl bg-amber-50/80 border border-amber-200/80 p-3 text-xs text-amber-950 space-y-0.5">
                     @if (unlockState.unlockAt) {
                       <div class="font-extrabold flex items-center gap-1 text-amber-900">
-                        <mat-icon class="text-sm">schedule</mat-icon>
-                        <span>Unlocks {{ unlockState.unlockAt | date:'EEE, MMM d · h:mm a' }}</span>
+                        <mat-icon class="text-sm">event</mat-icon>
+                        <span>Unlocks {{ unlockState.unlockAt | date:'EEE, MMM d, y' }}</span>
                       </div>
                       <div class="text-[11px] text-amber-800">{{ unlockState.countdownLabel }} — focus on your unlocked project first!</div>
                     } @else {
