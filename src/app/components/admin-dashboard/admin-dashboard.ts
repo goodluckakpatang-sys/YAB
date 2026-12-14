@@ -12,6 +12,7 @@ import {
   MeetingTargetLevel,
   QuizAttemptRecord,
   ResearchLabProgressRecord,
+  ResearchLabUnlockRecord,
   UserProfile,
   UserRole,
 } from '../../models/auth.model';
@@ -854,6 +855,120 @@ interface StudentRowSummary {
             </div>
           </div>
 
+          <!-- Per-Student Research Lab Unlock Scheduler -->
+          <div class="space-y-4 pt-3 border-t border-slate-100">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
+                  <mat-icon class="text-base">lock_clock</mat-icon>
+                  <span>Research Lab Unlock Schedule for {{ detail.profile.full_name }}</span>
+                </h4>
+                <p class="text-xs text-slate-500">
+                  Choose the exact day &amp; time this student can unlock each project so they pace their learning cleanly.
+                </p>
+              </div>
+
+              <!-- 1-Click Auto-Space Weekly Helper -->
+              <div class="flex flex-wrap items-center gap-2 bg-indigo-50/70 border border-indigo-200/70 rounded-xl p-2">
+                <input
+                  type="datetime-local"
+                  [value]="weeklyStartDateTime()"
+                  (input)="weeklyStartDateTime.set($any($event.target).value)"
+                  aria-label="Weekly schedule start date and time"
+                  class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-xs text-slate-700"
+                />
+                <button
+                  type="button"
+                  (click)="autoScheduleWeekly(detail.profile)"
+                  [disabled]="unlockSaving() || !weeklyStartDateTime()"
+                  class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                >
+                  Auto-Space Weekly (1–10)
+                </button>
+              </div>
+            </div>
+
+            @if (unlockMessage()) {
+              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center justify-between">
+                <span>{{ unlockMessage() }}</span>
+                <button type="button" (click)="unlockMessage.set(null)" class="text-emerald-700 cursor-pointer">
+                  <mat-icon class="text-base">close</mat-icon>
+                </button>
+              </div>
+            }
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+              @for (proj of researchLabProjects; track proj.id) {
+                @let unlockRec = getStudentUnlockRecord(detail.profile.id, proj.id);
+                @let status = getAdminProjectUnlockStatus(proj.order, unlockRec);
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-3 flex flex-col gap-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-extrabold text-slate-900">#{{ proj.order }} {{ proj.title }}</div>
+                      <div class="text-[11px] text-slate-500">
+                        @if (unlockRec) {
+                          Scheduled: <strong>{{ unlockRec.unlock_at | date:'EEE, MMM d, y · h:mm a' }}</strong>
+                        } @else if (proj.order === 1) {
+                          Open by default (Project #1)
+                        } @else {
+                          Locked until you set a date &amp; time
+                        }
+                      </div>
+                    </div>
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase shrink-0"
+                      [class.bg-emerald-100]="status === 'unlocked'"
+                      [class.text-emerald-800]="status === 'unlocked'"
+                      [class.bg-amber-100]="status === 'scheduled'"
+                      [class.text-amber-900]="status === 'scheduled'"
+                      [class.bg-slate-200]="status === 'locked'"
+                      [class.text-slate-600]="status === 'locked'"
+                    >
+                      {{ status === 'unlocked' ? 'Unlocked' : (status === 'scheduled' ? 'Scheduled' : 'Locked') }}
+                    </span>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <input
+                      type="datetime-local"
+                      [value]="getDraftDateTime(detail.profile.id, proj.id, unlockRec)"
+                      (input)="setDraftDateTime(detail.profile.id, proj.id, $any($event.target).value)"
+                      [attr.aria-label]="'Unlock date and time for ' + proj.title"
+                      class="flex-1 min-w-[175px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800"
+                    />
+                    <button
+                      type="button"
+                      (click)="saveProjectUnlockSchedule(detail.profile, proj.id)"
+                      [disabled]="unlockSaving()"
+                      class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      (click)="unlockProjectNow(detail.profile, proj.id)"
+                      [disabled]="unlockSaving()"
+                      class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      Unlock Now
+                    </button>
+                    @if (unlockRec && proj.order > 1) {
+                      <button
+                        type="button"
+                        (click)="lockProject(detail.profile, proj.id)"
+                        [disabled]="unlockSaving()"
+                        class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold cursor-pointer"
+                        title="Remove unlock schedule (re-lock)"
+                      >
+                        Lock
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
           @if (detail.researchProjects.length > 0) {
             <div class="space-y-2.5 pt-2 border-t border-slate-100">
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-violet-700">Saved Research Lab Websites</h4>
@@ -1012,8 +1127,15 @@ export class AdminDashboardComponent implements OnInit {
   readonly allAttempts = signal<QuizAttemptRecord[]>([]);
   readonly allActivities = signal<ActivityProgressRecord[]>([]);
   readonly allResearchProgress = signal<ResearchLabProgressRecord[]>([]);
+  readonly allResearchUnlocks = signal<ResearchLabUnlockRecord[]>([]);
   readonly selectedStudentId = signal<string | null>(null);
   readonly previewResearchProject = signal<ResearchLabProgressRecord | null>(null);
+
+  readonly researchLabProjects = RESEARCH_LAB_PROJECTS;
+  readonly unlockSaving = signal(false);
+  readonly unlockMessage = signal<string | null>(null);
+  readonly unlockDraftInputs = signal<Record<string, string>>({});
+  readonly weeklyStartDateTime = signal<string>(this.getDefaultWeeklyStartInput());
 
   readonly resetTarget = signal<UserProfile | null>(null);
   readonly resetPasswordValue = signal('');
@@ -1138,11 +1260,12 @@ export class AdminDashboardComponent implements OnInit {
   async loadAllData(): Promise<void> {
     this.loading.set(true);
     try {
-      const [profiles, attempts, activities, research] = await Promise.all([
+      const [profiles, attempts, activities, research, unlocks] = await Promise.all([
         this.authService.adminFetchAllProfiles(),
         this.authService.adminFetchAllQuizAttempts(),
         this.authService.adminFetchAllActivityProgress(),
         this.authService.adminFetchAllResearchLabProgress(),
+        this.authService.adminFetchAllResearchLabUnlocks(),
         this.authService.fetchInstructors(),
         this.authService.fetchLiveMeetings(),
       ]);
@@ -1150,6 +1273,7 @@ export class AdminDashboardComponent implements OnInit {
       this.allAttempts.set(attempts);
       this.allActivities.set(activities);
       this.allResearchProgress.set(research);
+      this.allResearchUnlocks.set(unlocks);
     } finally {
       this.loading.set(false);
     }
@@ -1473,5 +1597,157 @@ export class AdminDashboardComponent implements OnInit {
 
   safeHtml(html: string): SafeHtml {
     return this.sanitizer.bypassSecurityTrustHtml(html);
+  }
+
+  private toDateTimeLocalValue(iso: string): string {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  private getDefaultWeeklyStartInput(): string {
+    const d = new Date();
+    d.setHours(16, 0, 0, 0);
+    return this.toDateTimeLocalValue(d.toISOString());
+  }
+
+  getStudentUnlockRecord(userId: string, projectId: string): ResearchLabUnlockRecord | null {
+    return (
+      this.allResearchUnlocks().find((u) => u.user_id === userId && u.project_id === projectId) ??
+      null
+    );
+  }
+
+  getAdminProjectUnlockStatus(
+    projectOrder: number,
+    record: ResearchLabUnlockRecord | null,
+  ): 'unlocked' | 'scheduled' | 'locked' {
+    if (!record) {
+      return projectOrder === 1 ? 'unlocked' : 'locked';
+    }
+    const ms = new Date(record.unlock_at).getTime();
+    return Number.isNaN(ms) || Date.now() >= ms ? 'unlocked' : 'scheduled';
+  }
+
+  getDraftDateTime(
+    userId: string,
+    projectId: string,
+    record: ResearchLabUnlockRecord | null,
+  ): string {
+    const key = `${userId}_${projectId}`;
+    const drafts = this.unlockDraftInputs();
+    if (drafts[key] !== undefined) return drafts[key];
+    return record ? this.toDateTimeLocalValue(record.unlock_at) : '';
+  }
+
+  setDraftDateTime(userId: string, projectId: string, value: string): void {
+    const key = `${userId}_${projectId}`;
+    this.unlockDraftInputs.set({ ...this.unlockDraftInputs(), [key]: value });
+  }
+
+  async saveProjectUnlockSchedule(profile: UserProfile, projectId: string): Promise<void> {
+    this.unlockMessage.set(null);
+    const existing = this.getStudentUnlockRecord(profile.id, projectId);
+    const rawVal = this.getDraftDateTime(profile.id, projectId, existing);
+    if (!rawVal) {
+      this.unlockMessage.set('Please pick a date and time first, or click "Unlock Now".');
+      return;
+    }
+    const parsed = new Date(rawVal);
+    if (Number.isNaN(parsed.getTime())) {
+      this.unlockMessage.set('Invalid date/time selected.');
+      return;
+    }
+
+    this.unlockSaving.set(true);
+    try {
+      const res = await this.authService.adminSetProjectUnlock(
+        profile.id,
+        projectId,
+        parsed.toISOString(),
+      );
+      if (res.error) {
+        this.unlockMessage.set(`Could not save schedule: ${res.error}`);
+        return;
+      }
+      this.unlockMessage.set(
+        `Scheduled ${this.getResearchProjectTitle(projectId)} for ${profile.full_name}.`,
+      );
+      this.allResearchUnlocks.set(await this.authService.adminFetchAllResearchLabUnlocks());
+    } finally {
+      this.unlockSaving.set(false);
+    }
+  }
+
+  async unlockProjectNow(profile: UserProfile, projectId: string): Promise<void> {
+    this.unlockMessage.set(null);
+    this.unlockSaving.set(true);
+    try {
+      const nowIso = new Date().toISOString();
+      const res = await this.authService.adminSetProjectUnlock(profile.id, projectId, nowIso);
+      if (res.error) {
+        this.unlockMessage.set(`Could not unlock: ${res.error}`);
+        return;
+      }
+      this.setDraftDateTime(profile.id, projectId, this.toDateTimeLocalValue(nowIso));
+      this.unlockMessage.set(
+        `Unlocked ${this.getResearchProjectTitle(projectId)} immediately for ${profile.full_name}!`,
+      );
+      this.allResearchUnlocks.set(await this.authService.adminFetchAllResearchLabUnlocks());
+    } finally {
+      this.unlockSaving.set(false);
+    }
+  }
+
+  async lockProject(profile: UserProfile, projectId: string): Promise<void> {
+    this.unlockMessage.set(null);
+    this.unlockSaving.set(true);
+    try {
+      const res = await this.authService.adminRemoveProjectUnlock(profile.id, projectId);
+      if (res.error) {
+        this.unlockMessage.set(`Could not lock: ${res.error}`);
+        return;
+      }
+      this.setDraftDateTime(profile.id, projectId, '');
+      this.unlockMessage.set(
+        `Locked ${this.getResearchProjectTitle(projectId)} for ${profile.full_name}.`,
+      );
+      this.allResearchUnlocks.set(await this.authService.adminFetchAllResearchLabUnlocks());
+    } finally {
+      this.unlockSaving.set(false);
+    }
+  }
+
+  async autoScheduleWeekly(profile: UserProfile): Promise<void> {
+    this.unlockMessage.set(null);
+    const rawStart = this.weeklyStartDateTime();
+    if (!rawStart) return;
+    const startDate = new Date(rawStart);
+    if (Number.isNaN(startDate.getTime())) return;
+
+    this.unlockSaving.set(true);
+    try {
+      const schedules = this.researchLabProjects.map((proj, index) => {
+        const dt = new Date(startDate.getTime() + index * 7 * 24 * 60 * 60 * 1000);
+        return { projectId: proj.id, unlockAtIso: dt.toISOString() };
+      });
+      const res = await this.authService.adminBulkSetProjectUnlocks(profile.id, schedules);
+      if (res.error) {
+        this.unlockMessage.set(`Weekly schedule failed: ${res.error}`);
+        return;
+      }
+      const nextDrafts = { ...this.unlockDraftInputs() };
+      for (const s of schedules) {
+        nextDrafts[`${profile.id}_${s.projectId}`] = this.toDateTimeLocalValue(s.unlockAtIso);
+      }
+      this.unlockDraftInputs.set(nextDrafts);
+      this.unlockMessage.set(
+        `Scheduled Projects 1–10 weekly for ${profile.full_name} starting ${startDate.toLocaleString()}!`,
+      );
+      this.allResearchUnlocks.set(await this.authService.adminFetchAllResearchLabUnlocks());
+    } finally {
+      this.unlockSaving.set(false);
+    }
   }
 }

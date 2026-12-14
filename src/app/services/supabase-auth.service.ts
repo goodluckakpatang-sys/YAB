@@ -14,8 +14,10 @@ import {
   Instructor,
   LiveMeeting,
   LiveMeetingPopupAlert,
+  ProjectUnlockState,
   QuizAttemptRecord,
   ResearchLabProgressRecord,
+  ResearchLabUnlockRecord,
   UpdateAccountPayload,
   UserProfile,
 } from '../models/auth.model';
@@ -46,6 +48,7 @@ export class SupabaseAuthService {
   readonly liveMeetings = signal<LiveMeeting[]>([]);
   readonly liveMeetingsLoading = signal<boolean>(false);
   readonly myResearchLabProgress = signal<ResearchLabProgressRecord[]>([]);
+  readonly myResearchLabUnlocks = signal<ResearchLabUnlockRecord[]>([]);
   readonly nowTick = signal<number>(Date.now());
   readonly dismissedPopupKeys = signal<Record<string, boolean>>({});
 
@@ -209,6 +212,7 @@ export class SupabaseAuthService {
     void this.fetchInstructors();
     void this.fetchLiveMeetings();
     void this.fetchMyResearchLabProgress();
+    void this.fetchMyResearchLabUnlocks();
     this.subscribeToLiveMeetings();
     return prof;
   }
@@ -253,6 +257,7 @@ export class SupabaseAuthService {
     this.instructors.set([]);
     this.liveMeetings.set([]);
     this.myResearchLabProgress.set([]);
+    this.myResearchLabUnlocks.set([]);
   }
 
   // ---- Research Lab Cloud Sync ----
@@ -314,6 +319,137 @@ export class SupabaseAuthService {
       .order('updated_at', { ascending: false });
     if (error || !data) return [];
     return data as ResearchLabProgressRecord[];
+  }
+
+  // ---- Per-Student Research Lab Unlock Scheduling ----
+
+  async fetchMyResearchLabUnlocks(): Promise<ResearchLabUnlockRecord[]> {
+    const uid = this.profile()?.id;
+    if (!this.client || !uid) return [];
+    const { data, error } = await this.client
+      .from('research_lab_unlocks')
+      .select('*')
+      .eq('user_id', uid)
+      .order('unlock_at', { ascending: true });
+    if (error || !data) return [];
+    const rows = data as ResearchLabUnlockRecord[];
+    this.myResearchLabUnlocks.set(rows);
+    return rows;
+  }
+
+  getProjectUnlockState(projectId: string, projectOrder: number): ProjectUnlockState {
+    if (this.isAdmin()) {
+      return { unlocked: true, unlockAt: null, countdownLabel: null, reason: 'admin' };
+    }
+
+    const nowMs = this.nowTick();
+    const record = this.myResearchLabUnlocks().find((u) => u.project_id === projectId);
+
+    if (!record) {
+      // Project #1 is open by default unless admin schedules a future date; #2-#10 stay locked until scheduled
+      if (projectOrder === 1) {
+        return { unlocked: true, unlockAt: null, countdownLabel: null, reason: 'default-open' };
+      }
+      return { unlocked: false, unlockAt: null, countdownLabel: null, reason: 'unscheduled-locked' };
+    }
+
+    const unlockMs = new Date(record.unlock_at).getTime();
+    if (Number.isNaN(unlockMs) || nowMs >= unlockMs) {
+      return {
+        unlocked: true,
+        unlockAt: record.unlock_at,
+        countdownLabel: null,
+        reason: 'unlocked-by-schedule',
+      };
+    }
+
+    const diffMs = unlockMs - nowMs;
+    const totalMins = Math.ceil(diffMs / 60_000);
+    const days = Math.floor(totalMins / (60 * 24));
+    const hours = Math.floor((totalMins % (60 * 24)) / 60);
+    const mins = totalMins % 60;
+
+    let countdownLabel = '';
+    if (days > 0) {
+      countdownLabel = hours > 0 ? `Unlocks in ${days}d ${hours}h` : `Unlocks in ${days}d`;
+    } else if (hours > 0) {
+      countdownLabel = mins > 0 ? `Unlocks in ${hours}h ${mins}m` : `Unlocks in ${hours}h`;
+    } else {
+      countdownLabel = totalMins <= 1 ? 'Unlocks in 1 min' : `Unlocks in ${totalMins} min`;
+    }
+
+    return {
+      unlocked: false,
+      unlockAt: record.unlock_at,
+      countdownLabel,
+      reason: 'scheduled-future',
+    };
+  }
+
+  async adminFetchAllResearchLabUnlocks(): Promise<ResearchLabUnlockRecord[]> {
+    if (!this.client || !this.isAdmin()) return [];
+    const { data, error } = await this.client
+      .from('research_lab_unlocks')
+      .select('*')
+      .order('unlock_at', { ascending: true });
+    if (error || !data) return [];
+    return data as ResearchLabUnlockRecord[];
+  }
+
+  async adminSetProjectUnlock(
+    userId: string,
+    projectId: string,
+    unlockAtIso: string,
+  ): Promise<{ error?: string }> {
+    const adminId = this.profile()?.id;
+    if (!this.client || !adminId || !this.isAdmin()) {
+      return { error: 'Admin access required.' };
+    }
+    const { error } = await this.client.from('research_lab_unlocks').upsert(
+      {
+        user_id: userId,
+        project_id: projectId,
+        unlock_at: unlockAtIso,
+        created_by: adminId,
+      },
+      { onConflict: 'user_id,project_id' },
+    );
+    if (error) return { error: error.message };
+    return {};
+  }
+
+  async adminRemoveProjectUnlock(userId: string, projectId: string): Promise<{ error?: string }> {
+    if (!this.client || !this.isAdmin()) {
+      return { error: 'Admin access required.' };
+    }
+    const { error } = await this.client
+      .from('research_lab_unlocks')
+      .delete()
+      .eq('user_id', userId)
+      .eq('project_id', projectId);
+    if (error) return { error: error.message };
+    return {};
+  }
+
+  async adminBulkSetProjectUnlocks(
+    userId: string,
+    schedules: { projectId: string; unlockAtIso: string }[],
+  ): Promise<{ error?: string }> {
+    const adminId = this.profile()?.id;
+    if (!this.client || !adminId || !this.isAdmin()) {
+      return { error: 'Admin access required.' };
+    }
+    const rows = schedules.map((s) => ({
+      user_id: userId,
+      project_id: s.projectId,
+      unlock_at: s.unlockAtIso,
+      created_by: adminId,
+    }));
+    const { error } = await this.client
+      .from('research_lab_unlocks')
+      .upsert(rows, { onConflict: 'user_id,project_id' });
+    if (error) return { error: error.message };
+    return {};
   }
 
   // ---- Instructors Management ----
@@ -391,6 +527,15 @@ export class SupabaseAuthService {
         () => {
           if (this.isAuthenticated()) {
             void this.fetchLiveMeetings();
+          }
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'research_lab_unlocks' },
+        () => {
+          if (this.isAuthenticated()) {
+            void this.fetchMyResearchLabUnlocks();
           }
         },
       )

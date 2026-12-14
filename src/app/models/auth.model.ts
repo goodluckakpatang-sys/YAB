@@ -140,3 +140,20 @@ export interface ResearchLabProgressRecord {
   updated_at: string;
 }
 
+export interface ResearchLabUnlockRecord {
+  id: string;
+  user_id: string;
+  project_id: string;
+  unlock_at: string;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProjectUnlockState {
+  unlocked: boolean;
+  unlockAt: string | null;
+  countdownLabel: string | null;
+  reason: 'admin' | 'default-open' | 'unlocked-by-schedule' | 'scheduled-future' | 'unscheduled-locked';
+}
+

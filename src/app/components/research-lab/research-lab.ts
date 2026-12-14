@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MatIconModule } from '@angular/material/icon';
 import { SupabaseAuthService } from '../../services/supabase-auth.service';
@@ -20,7 +21,7 @@ interface CharFeedback {
 @Component({
   selector: 'app-research-lab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatIconModule],
+  imports: [MatIconModule, DatePipe],
   template: `
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       @if (!activeProject()) {
@@ -82,12 +83,26 @@ interface CharFeedback {
           @for (proj of filteredProjects(); track proj.id) {
             @let prog = getProjectProgress(proj.id);
             @let doneSteps = prog?.completed_steps?.length ?? 0;
-            <div class="bg-white rounded-3xl border border-slate-200 hover:border-indigo-300 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+            @let unlockState = authService.getProjectUnlockState(proj.id, proj.order);
+            <div
+              class="bg-white rounded-3xl border p-6 shadow-sm transition-all flex flex-col justify-between gap-4"
+              [class.border-slate-200]="unlockState.unlocked"
+              [class.hover:border-indigo-300]="unlockState.unlocked"
+              [class.hover:shadow-md]="unlockState.unlocked"
+              [class.border-slate-200/80]="!unlockState.unlocked"
+              [class.opacity-85]="!unlockState.unlocked"
+            >
               <div class="space-y-3">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-2.5">
-                    <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                      <mat-icon>{{ proj.icon }}</mat-icon>
+                    <div
+                      class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0"
+                      [class.bg-indigo-50]="unlockState.unlocked"
+                      [class.text-indigo-600]="unlockState.unlocked"
+                      [class.bg-slate-100]="!unlockState.unlocked"
+                      [class.text-slate-400]="!unlockState.unlocked"
+                    >
+                      <mat-icon>{{ unlockState.unlocked ? proj.icon : 'lock' }}</mat-icon>
                     </div>
                     <div>
                       <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">
@@ -99,14 +114,21 @@ interface CharFeedback {
                     </div>
                   </div>
                   <div class="flex items-center gap-1">
-                    @if (prog?.memory_mastered) {
-                      <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold" title="Memory Recall Star earned!">
-                        <mat-icon class="text-xs">star</mat-icon>
-                        <span>Mem</span>
+                    @if (!unlockState.unlocked) {
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">
+                        <mat-icon class="text-xs">lock_clock</mat-icon>
+                        <span>{{ unlockState.countdownLabel || 'Locked' }}</span>
                       </span>
-                    }
-                    @if (prog?.project_completed) {
-                      <mat-icon class="text-emerald-600 text-xl" title="Project Completed">check_circle</mat-icon>
+                    } @else {
+                      @if (prog?.memory_mastered) {
+                        <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold" title="Memory Recall Star earned!">
+                          <mat-icon class="text-xs">star</mat-icon>
+                          <span>Mem</span>
+                        </span>
+                      }
+                      @if (prog?.project_completed) {
+                        <mat-icon class="text-emerald-600 text-xl" title="Project Completed">check_circle</mat-icon>
+                      }
                     }
                   </div>
                 </div>
@@ -125,32 +147,54 @@ interface CharFeedback {
               </div>
 
               <div class="space-y-3 pt-2 border-t border-slate-100">
-                <div class="space-y-1">
-                  <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                    <span>Build Progress</span>
-                    <span class="text-indigo-700">{{ doneSteps }} / {{ proj.steps.length }} steps</span>
+                @if (unlockState.unlocked) {
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                      <span>Build Progress</span>
+                      <span class="text-indigo-700">{{ doneSteps }} / {{ proj.steps.length }} steps</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        class="h-full rounded-full bg-gradient-to-r from-indigo-600 to-teal-500 transition-all"
+                        [style.width.%]="(doneSteps / proj.steps.length) * 100"
+                      ></div>
+                    </div>
                   </div>
-                  <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div
-                      class="h-full rounded-full bg-gradient-to-r from-indigo-600 to-teal-500 transition-all"
-                      [style.width.%]="(doneSteps / proj.steps.length) * 100"
-                    ></div>
-                  </div>
-                </div>
 
-                <button
-                  type="button"
-                  (click)="openProject(proj)"
-                  class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold cursor-pointer transition-colors flex items-center justify-center gap-1.5"
-                  [class.bg-emerald-600]="prog?.project_completed"
-                  [class.hover:bg-emerald-700]="prog?.project_completed"
-                  [class.text-white]="true"
-                  [class.bg-indigo-600]="!prog?.project_completed"
-                  [class.hover:bg-indigo-700]="!prog?.project_completed"
-                >
-                  <mat-icon class="text-base">{{ prog?.project_completed ? 'auto_fix_high' : 'keyboard' }}</mat-icon>
-                  <span>{{ prog?.project_completed ? 'Customize & Review Solution' : (doneSteps > 0 ? 'Continue Building' : 'Start Building') }}</span>
-                </button>
+                  <button
+                    type="button"
+                    (click)="openProject(proj)"
+                    class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold cursor-pointer transition-colors flex items-center justify-center gap-1.5 text-white"
+                    [class.bg-emerald-600]="prog?.project_completed"
+                    [class.hover:bg-emerald-700]="prog?.project_completed"
+                    [class.bg-indigo-600]="!prog?.project_completed"
+                    [class.hover:bg-indigo-700]="!prog?.project_completed"
+                  >
+                    <mat-icon class="text-base">{{ prog?.project_completed ? 'auto_fix_high' : 'keyboard' }}</mat-icon>
+                    <span>{{ prog?.project_completed ? 'Customize & Review Solution' : (doneSteps > 0 ? 'Continue Building' : 'Start Building') }}</span>
+                  </button>
+                } @else {
+                  <div class="rounded-xl bg-amber-50/80 border border-amber-200/80 p-3 text-xs text-amber-950 space-y-0.5">
+                    @if (unlockState.unlockAt) {
+                      <div class="font-extrabold flex items-center gap-1 text-amber-900">
+                        <mat-icon class="text-sm">schedule</mat-icon>
+                        <span>Unlocks {{ unlockState.unlockAt | date:'EEE, MMM d · h:mm a' }}</span>
+                      </div>
+                      <div class="text-[11px] text-amber-800">{{ unlockState.countdownLabel }} — focus on your unlocked project first!</div>
+                    } @else {
+                      <div class="font-bold text-slate-700">Waiting for Instructor Schedule</div>
+                      <div class="text-[11px] text-slate-500">Your instructor will set your unlock day &amp; time for this project.</div>
+                    }
+                  </div>
+                  <button
+                    type="button"
+                    disabled
+                    class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-500 cursor-not-allowed flex items-center justify-center gap-1.5"
+                  >
+                    <mat-icon class="text-base">lock</mat-icon>
+                    <span>{{ unlockState.countdownLabel || 'Locked Until Scheduled' }}</span>
+                  </button>
+                }
               </div>
             </div>
           }
@@ -518,9 +562,13 @@ interface CharFeedback {
     </div>
   `,
 })
-export class ResearchLabComponent {
+export class ResearchLabComponent implements OnInit {
   readonly authService = inject(SupabaseAuthService);
   private readonly sanitizer = inject(DomSanitizer);
+
+  ngOnInit(): void {
+    void this.authService.fetchMyResearchLabUnlocks();
+  }
 
   readonly projects = RESEARCH_LAB_PROJECTS;
   readonly categories: ('All' | ResearchLabProject['category'])[] = [
@@ -664,6 +712,9 @@ export class ResearchLabComponent {
   }
 
   openProject(project: ResearchLabProject): void {
+    if (!this.authService.getProjectUnlockState(project.id, project.order).unlocked) {
+      return;
+    }
     const age = this.authService.profile()?.age;
     this.juniorMode.set(age !== null && age !== undefined && age <= 10);
     this.activeProject.set(project);
