@@ -55,6 +55,14 @@ interface StudentRowSummary {
         <div class="flex flex-wrap items-center gap-3">
           <button
             type="button"
+            (click)="openSchedulerTab()"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold shadow-sm cursor-pointer transition-colors"
+          >
+            <mat-icon class="text-base">lock_clock</mat-icon>
+            <span>Project Unlock Schedule</span>
+          </button>
+          <button
+            type="button"
             (click)="loadAllData()"
             class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer transition-colors"
           >
@@ -608,6 +616,18 @@ interface StudentRowSummary {
             </button>
             <button
               type="button"
+              (click)="openSchedulerTab()"
+              class="px-4 py-2 rounded-lg text-xs font-bold cursor-pointer transition-all inline-flex items-center gap-1"
+              [class.bg-white]="activeTab() === 'unlocks'"
+              [class.text-violet-700]="activeTab() === 'unlocks'"
+              [class.shadow-sm]="activeTab() === 'unlocks'"
+              [class.text-slate-600]="activeTab() !== 'unlocks'"
+            >
+              <mat-icon class="text-sm">lock_clock</mat-icon>
+              <span>Project Unlock Schedule</span>
+            </button>
+            <button
+              type="button"
               (click)="activeTab.set('admins')"
               class="px-4 py-2 rounded-lg text-xs font-bold cursor-pointer transition-all"
               [class.bg-white]="activeTab() === 'admins'"
@@ -709,6 +729,13 @@ interface StudentRowSummary {
                       <td class="py-3 text-right whitespace-nowrap space-x-1">
                         <button
                           type="button"
+                          (click)="openSchedulerForStudent(row.profile.id)"
+                          class="px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold cursor-pointer"
+                        >
+                          Schedule
+                        </button>
+                        <button
+                          type="button"
                           (click)="selectedStudentId.set(row.profile.id)"
                           class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer"
                         >
@@ -743,6 +770,137 @@ interface StudentRowSummary {
               </table>
             </div>
           }
+        } @else if (activeTab() === 'unlocks') {
+          <div id="admin-unlock-scheduler" class="space-y-5">
+            @if (studentSummaries().length === 0) {
+              <div class="text-center py-10 text-slate-500 text-sm">
+                Create a student account first, then pick their Research Lab project unlock dates and times here!
+              </div>
+            } @else {
+              <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 p-4 rounded-2xl bg-violet-50/70 border border-violet-200/80">
+                <div class="space-y-1 flex-1 max-w-md">
+                  <label for="sched-student" class="block text-xs font-extrabold uppercase tracking-wider text-violet-800">
+                    Select Student to Schedule
+                  </label>
+                  <select
+                    id="sched-student"
+                    [value]="schedulerStudentId()"
+                    (change)="schedulerStudentId.set($any($event.target).value)"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-violet-300 bg-white text-sm font-bold text-slate-900 focus:border-violet-600"
+                  >
+                    @for (s of studentSummaries(); track s.profile.id) {
+                      <option [value]="s.profile.id" [selected]="s.profile.id === schedulerStudentId()">
+                        {{ s.profile.full_name }} (&#64;{{ s.profile.username }} · {{ s.profile.student_class || 'Student' }})
+                      </option>
+                    }
+                  </select>
+                </div>
+
+                @if (schedulerStudentProfile(); as targetStudent) {
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div class="space-y-1">
+                      <label for="weekly-start-top" class="block text-[11px] font-bold text-violet-800">Weekly Auto-Start Date &amp; Time</label>
+                      <input
+                        id="weekly-start-top"
+                        type="datetime-local"
+                        [value]="weeklyStartDateTime()"
+                        (input)="weeklyStartDateTime.set($any($event.target).value)"
+                        class="px-3 py-2 rounded-xl border border-violet-300 bg-white text-xs text-slate-800"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      (click)="autoScheduleWeekly(targetStudent)"
+                      [disabled]="unlockSaving() || !weeklyStartDateTime()"
+                      class="mt-5 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer whitespace-nowrap"
+                    >
+                      Auto-Space Weekly (Projects 1–10)
+                    </button>
+                  </div>
+                }
+              </div>
+
+              @if (unlockMessage()) {
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center justify-between">
+                  <span>{{ unlockMessage() }}</span>
+                  <button type="button" (click)="unlockMessage.set(null)" class="text-emerald-700 cursor-pointer">
+                    <mat-icon class="text-base">close</mat-icon>
+                  </button>
+                </div>
+              }
+
+              @if (schedulerStudentProfile(); as targetStudent) {
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                  @for (proj of researchLabProjects; track proj.id) {
+                    @let unlockRec = getStudentUnlockRecord(targetStudent.id, proj.id);
+                    @let status = getAdminProjectUnlockStatus(proj.order, unlockRec);
+                    <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col gap-2.5">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <div class="text-sm font-extrabold text-slate-900">#{{ proj.order }} {{ proj.title }}</div>
+                          <div class="text-xs text-slate-500">
+                            @if (unlockRec) {
+                              Unlocks: <strong>{{ unlockRec.unlock_at | date:'EEE, MMM d, y · h:mm a' }}</strong>
+                            } @else if (proj.order === 1) {
+                              Open by default (Project #1)
+                            } @else {
+                              Locked until you choose a date &amp; time
+                            }
+                          </div>
+                        </div>
+                        <span
+                          class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase shrink-0"
+                          [class.bg-emerald-100]="status === 'unlocked'"
+                          [class.text-emerald-800]="status === 'unlocked'"
+                          [class.bg-amber-100]="status === 'scheduled'"
+                          [class.text-amber-900]="status === 'scheduled'"
+                          [class.bg-slate-200]="status === 'locked'"
+                          [class.text-slate-600]="status === 'locked'"
+                        >
+                          {{ status === 'unlocked' ? 'Unlocked' : (status === 'scheduled' ? 'Scheduled' : 'Locked') }}
+                        </span>
+                      </div>
+
+                      <div class="flex flex-wrap items-center gap-2">
+                        <input
+                          type="datetime-local"
+                          [value]="getDraftDateTime(targetStudent.id, proj.id, unlockRec)"
+                          (input)="setDraftDateTime(targetStudent.id, proj.id, $any($event.target).value)"
+                          class="flex-1 min-w-[190px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-800"
+                        />
+                        <button
+                          type="button"
+                          (click)="saveProjectUnlockSchedule(targetStudent, proj.id)"
+                          [disabled]="unlockSaving()"
+                          class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+                        >
+                          Save Date
+                        </button>
+                        <button
+                          type="button"
+                          (click)="unlockProjectNow(targetStudent, proj.id)"
+                          [disabled]="unlockSaving()"
+                          class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+                        >
+                          Unlock Now
+                        </button>
+                        @if (unlockRec && proj.order > 1) {
+                          <button
+                            type="button"
+                            (click)="lockProject(targetStudent, proj.id)"
+                            [disabled]="unlockSaving()"
+                            class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold cursor-pointer"
+                          >
+                            Lock
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            }
+          </div>
         } @else {
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -1116,7 +1274,8 @@ export class AdminDashboardComponent implements OnInit {
   readonly loading = signal(false);
   readonly submitting = signal(false);
   readonly createRole = signal<UserRole>('student');
-  readonly activeTab = signal<'students' | 'admins'>('students');
+  readonly activeTab = signal<'students' | 'unlocks' | 'admins'>('students');
+  readonly schedulerStudentId = signal<string>('');
   readonly searchQuery = signal('');
   readonly createError = signal<string | null>(null);
   readonly actionMessage = signal<string | null>(null);
@@ -1253,8 +1412,34 @@ export class AdminDashboardComponent implements OnInit {
     return this.studentSummaries().find((s) => s.profile.id === id) ?? null;
   });
 
+  readonly schedulerStudentProfile = computed<UserProfile | null>(() => {
+    const list = this.studentSummaries();
+    if (list.length === 0) return null;
+    const chosenId = this.schedulerStudentId();
+    return list.find((s) => s.profile.id === chosenId)?.profile ?? list[0].profile;
+  });
+
   ngOnInit(): void {
     void this.loadAllData();
+  }
+
+  openSchedulerTab(): void {
+    const list = this.studentSummaries();
+    if (!this.schedulerStudentId() && list.length > 0) {
+      this.schedulerStudentId.set(list[0].profile.id);
+    }
+    this.activeTab.set('unlocks');
+    setTimeout(() => {
+      document.getElementById('admin-unlock-scheduler')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  }
+
+  openSchedulerForStudent(studentId: string): void {
+    this.schedulerStudentId.set(studentId);
+    this.activeTab.set('unlocks');
+    setTimeout(() => {
+      document.getElementById('admin-unlock-scheduler')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
   }
 
   async loadAllData(): Promise<void> {
